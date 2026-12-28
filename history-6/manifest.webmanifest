@@ -2,15 +2,15 @@
   "id": "./",
   "name": "미리쏙 역사 탐험",
   "short_name": "역사 탐험",
-  "description": "지호와 아빠가 시간 나침반을 타고 구석기부터 근현대사까지 여행하는 한국사 웹툰 · 퀴즈 · 유물 카드 수집 앱",
+  "description": "반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다. 지호와 아빠가 시간 나침반을 타고 구석기부터 근현대사까지 여행하는 웹툰 · 퀴즈 · 유물 카드 수집",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fff6e2",
-  "theme_color": "#f2c230",
+  "background_color": "#eef3ec",
+  "theme_color": "#2f7d6b",
   "icons": [
     {
       "src": "icon-192.png",

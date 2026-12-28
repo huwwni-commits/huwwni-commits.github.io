@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="미리쏙 역사 탐험">
-<meta name="theme-color" content="#f2c230">
-<meta name="description" content="지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 조선·근현대사까지 12화를 여행하는 한국사 웹툰 · 퀴즈 · 유물 카드 수집 앱">
+<meta name="theme-color" content="#2f7d6b">
+<meta name="description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다. 지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 조선·근현대사까지 12화를 여행하는 웹툰 · 퀴즈 · 유물 카드 수집">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -233,6 +233,124 @@ main.reader{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset
   .fct{padding-left:36%}
   .ph.isf .pp{width:35%}
 }
+
+/* ── 타임라인·지도 디자인 (2026-12-28 적용) ──
+   왼쪽 연표 흐름선 + 지점 표시, 연녹·연청 지도 색감.
+   내용·데이터는 그대로, 스타일/레이아웃만 교체. */
+:root{
+  --bg:#eef3ec; --card:#ffffff; --ink:#22343a; --sub:#5a6d66; --line:#c9dcd2;
+  --gold:#d9a441; --gold-deep:#2f7d6b; --red:#b5523c;
+  --frame:#2f4a42; --era:#2f7d6b; --paper:#f8fbf7; --paper-ink:#22343a;
+  --map-green:#2f7d6b; --map-blue:#4a7d9b; --map-gold:#d9a441; --map-red:#b5523c;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#16211d; --card:#1e2c27; --ink:#e8f0ea; --sub:#a9bcb1; --line:#33473f; --paper:#22332c; --paper-ink:#e8f0ea}
+}
+body{
+  background:
+    radial-gradient(circle at 92% 4%, rgba(207,224,216,.55) 0 130px, transparent 131px),
+    radial-gradient(circle at 4% 96%, rgba(215,229,238,.55) 0 160px, transparent 161px),
+    var(--bg);
+}
+button:focus-visible,a:focus-visible{outline-color:var(--map-green)}
+
+/* 연표 흐름선: 본문 왼쪽 세로선 + 섹션 지점 */
+main.home, main.reader{position:relative;padding-left:44px}
+main.home::before, main.reader::before{
+  content:"";position:absolute;left:18px;top:18px;bottom:18px;width:5px;border-radius:3px;
+  background:linear-gradient(var(--map-green),var(--map-gold),var(--map-red));
+}
+main.home section, .eph, .cut, .know, .qz, .prize, .promo{position:relative}
+main.home section::before, .eph::before, .cut::before, .know::before, .qz::before{
+  content:"";position:absolute;left:-36px;top:30px;width:17px;height:17px;border-radius:50%;
+  background:#fff;border:5px solid var(--map-gold);z-index:1;
+}
+.eph::before{border-color:var(--map-green);top:38px}
+.cut::before{top:8px}
+.know::before{border-color:var(--map-blue);top:22px}
+.qz::before{border-color:var(--map-red);top:10px}
+
+/* 홈 표지: 지도 색감 헤더 */
+header.cover{background:linear-gradient(160deg,#dcebe2,#eef3ec 70%);color:var(--ink);border-bottom:3px solid var(--map-green)}
+.cover h1{color:#1e3a32}
+.cover .sub{color:var(--sub)}
+.heroCard{border:3px solid var(--frame);border-radius:20px;box-shadow:0 14px 34px rgba(47,90,80,.18)}
+.stat{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.go{background:var(--map-green);border:3px solid var(--frame);border-radius:16px;box-shadow:0 8px 20px rgba(47,125,107,.35)}
+.go:active{box-shadow:0 3px 8px rgba(47,125,107,.35)}
+main.home h2{color:#1e3a32}
+@media (prefers-color-scheme:dark){.cover h1,main.home h2{color:#e8f0ea} header.cover{background:linear-gradient(160deg,#1e2c27,#16211d 70%)} .stat{background:#22332c}}
+
+.who,.ep,.cd{border:2px solid var(--line);border-radius:20px;box-shadow:0 10px 26px rgba(47,90,80,.12)}
+.who .art{background:#dcebe2;border:2px solid var(--line);border-radius:16px}
+.ep .ic{border:2px solid var(--line);border-radius:14px}
+.ep .tag{background:#e3efe7;color:var(--map-green);border:2px solid var(--map-green)}
+.ep .tag.done{background:var(--map-green);color:#fff}
+.cd img{border:2px solid var(--line)}
+.cd.no{border-color:var(--line)}
+.cd.no .qm{border-color:var(--line);background:#f2f6f1}
+
+/* 읽기 화면: 밝은 지도 바탕 */
+body.reading{background:
+  radial-gradient(circle at 92% 2%, rgba(207,224,216,.5) 0 130px, transparent 131px),
+  radial-gradient(circle at 4% 98%, rgba(215,229,238,.5) 0 160px, transparent 161px),#eef3ec;color:var(--ink)}
+@media (prefers-color-scheme:dark){body.reading{background:#16211d;color:#e8f0ea}}
+.bar{background:#f4f8f3;color:var(--ink);border-bottom:3px solid var(--map-green)}
+.bar button{border:2px solid var(--map-green);color:var(--map-green);border-radius:999px}
+.prog{background:#d7e5ee}
+.prog i{background:linear-gradient(90deg,var(--map-green),var(--map-gold),var(--map-red))}
+.eph .no{color:var(--map-green);letter-spacing:2px;font-weight:800}
+.eph h2{color:#1e3a32}
+@media (prefers-color-scheme:dark){.eph h2{color:#fff} .bar{background:#1e2c27}}
+.eph .era{background:var(--map-green);border:0;border-radius:999px;padding:6px 14px}
+.cap{background:#fff;color:var(--map-green);border:2px solid var(--map-green);border-radius:999px;box-shadow:0 6px 16px rgba(47,90,80,.14);font-weight:800}
+.fr{border:2px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(47,90,80,.14);overflow:hidden}
+.says{background:#fbfdf9}
+.b{border:2px solid var(--frame)}
+.b.J{--bc:#e6f2e9}   /* 지호: 연녹 */
+.b.D{--bc:#e2edf5}   /* 아빠: 연청 */
+.b i{color:var(--map-green)}
+.b.D i{color:var(--map-blue)}
+.ph{border-top:2px solid var(--line)}
+.chk{background:#fdf6e3;border:2px solid var(--map-gold);border-radius:16px;box-shadow:0 8px 20px rgba(217,164,65,.18)}
+.chk b{color:#9a6b14}
+.know{background:var(--paper);border:2px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(47,90,80,.12)}
+.know h3{color:var(--map-green)}
+.know .ks{border-top:2px dashed var(--line)}
+.know h4{color:var(--map-red);filter:none}
+.know li b{background:var(--map-green)}
+.know .ks.tip{background:#fdf6e3;border:2px solid var(--map-gold)}
+.know .ks.tip h4{color:#9a6b14}
+.qz h3{color:#1e3a32}
+@media (prefers-color-scheme:dark){.qz h3{color:#fff}}
+.qz .qzsub{color:var(--sub)}
+.q{background:var(--paper);border:2px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(47,90,80,.12)}
+.q button{border:2px solid #b9cfc6;border-radius:999px;background:#fff;color:#22343a}
+.q button::before{background:#e3efe7;color:var(--map-green)}
+.q .ex{color:var(--sub)}
+.q.done .ex{border-top:2px dashed var(--line)}
+.prize{background:#fdf6e3;border:2px solid var(--map-gold);border-radius:22px;box-shadow:0 14px 34px rgba(217,164,65,.22);color:#22343a}
+.prize img{border:2px solid var(--map-gold);box-shadow:0 8px 20px rgba(217,164,65,.3)}
+.credit{color:var(--sub)}
+.nav button{background:#fff;color:var(--map-green);border:2px solid var(--map-green);border-radius:16px;box-shadow:0 8px 20px rgba(47,90,80,.14)}
+.nav button.nx{background:var(--map-green);color:#fff}
+
+/* 쏙쏙연구소 홍보 카드 + 개인정보처리방침 */
+.promo{margin:26px 0 0;background:linear-gradient(150deg,#e6f2e9,#e2edf5);border:2px solid var(--map-green);border-radius:22px;padding:18px;box-shadow:0 14px 34px rgba(47,90,80,.14);color:#22343a}
+.promo .pk{font-size:13px;font-weight:800;letter-spacing:3px;color:var(--map-green)}
+.promo h3{font:400 24px/1.3 "Jua",sans-serif;margin:6px 0 8px;color:#1e3a32}
+.promo p{margin:0 0 10px;font-size:15.5px;line-height:1.6;word-break:keep-all}
+.promo a{display:inline-block;background:var(--map-green);color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:10px 18px;margin:2px 6px 2px 0}
+.promo a.alt{background:#fff;color:var(--map-green);border:2px solid var(--map-green)}
+.appinfo{margin:10px 0 0;font-size:15.5px;line-height:1.6;color:var(--sub);word-break:keep-all;max-width:34em}
+.priv{margin:18px 0 0;font-size:14px;color:var(--sub)}
+.promo .priv a{background:none;color:var(--map-green);font-weight:700;padding:0;margin:0;text-decoration:underline;border:0}
+@media (max-width:400px){
+  main.home,main.reader{padding-left:36px}
+  main.home::before,main.reader::before{left:13px}
+  main.home section::before,.eph::before,.cut::before,.know::before,.qz::before{left:-30px;width:14px;height:14px;border-width:4px}
+}
+
 </style>
 </head>
 <body>
@@ -291,11 +409,21 @@ function home(){
   `<header class="cover"><div class="wrap">
     <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>미리쏙 역사 탐험</h1></div>
     <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 근현대사까지</p>
+    <p class="appinfo">반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다.</p>
     <div class="heroCard"><img src="assets/bg/cover.webp" width="1000" height="750" alt="시간 소용돌이 앞에서 빛나는 시간 나침반을 든 지호와 아빠"></div>
     <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/${EPISODES.length}</span><span class="stat">유물 카드 <b>${cardN}</b>/${EPISODES.length}</span></div>
     <button class="go" id="go" type="button">${started ? `이어 읽기 · ${next.no}화 ${esc(next.title)}` : '1화부터 읽기'}</button>
   </div></header>
   <main class="wrap home">
+    <section class="promo" aria-label="쏙쏙연구소 소개">
+      <div class="pk">쏙쏙연구소</div>
+      <h3>미리쏙 · 속속책도 만나 보세요</h3>
+      <p>쏙쏙연구소는 방학 40일 하루 10분, 학기 동안 뭘 배우는지 미리 알아보는 <b>미리쏙</b>과 읽기 전 질문으로 책을 여는 독서앱 <b>속속책</b>을 만들고 있어요. 이 한국사 앱은 무료로 공개합니다.</p>
+      <a href="https://www.instagram.com/mirissok.app/" target="_blank" rel="noopener">인스타그램 @mirissok.app</a>
+      <a class="alt" href="https://huwwni-commits.github.io/Study-40/" target="_blank" rel="noopener">미리쏙 보러 가기</a>
+      <p class="priv"><a href="https://huwwni-commits.github.io/Study-40/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+    </section>
+
     <section><h2>주인공 소개</h2>
       <div class="who">
         <div class="art"><img src="assets/ch/duo_show.webp" width="495" height="640" alt="지호와 아빠 캐릭터"></div>
@@ -388,6 +516,14 @@ function reader(i){
       <b>유물 카드 획득! ${esc(e.card)}</b>
       <small>목록 화면의 유물 카드에 모였어요.</small>
     </div>
+
+    <section class="promo" aria-label="쏙쏙연구소 소개">
+      <div class="pk">쏙쏙연구소</div>
+      <h3>미리쏙 · 속속책도 만나 보세요</h3>
+      <p>방학 40일 하루 10분 <b>미리쏙</b>, 읽기 전 질문으로 책을 여는 독서앱 <b>속속책</b>을 쏙쏙연구소에서 만들고 있어요.</p>
+      <a href="https://www.instagram.com/mirissok.app/" target="_blank" rel="noopener">인스타그램 @mirissok.app</a>
+      <p class="priv"><a href="https://huwwni-commits.github.io/Study-40/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+    </section>
     <p class="credit">그림: 이 미니앱을 위해 새로 그린 한국사 웹툰 일러스트 · 원본 아티팩트 「지호의 역사 탐험」을 이어받아 보강했어요.</p>
     <div class="nav">
       <button id="list" type="button">목록으로</button>
