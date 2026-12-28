@@ -1,5 +1,5 @@
-/** 미리쏙 역사 탐험 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'history6-v11';
+/** 한국사 탐험 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
+const CACHE = 'history6-v12';
 const CORE = [
   "./",
   "./index.html",

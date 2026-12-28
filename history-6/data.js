@@ -1,5 +1,5 @@
-/* 지호의 역사 탐험 — 학습 데이터 (index.html보다 먼저 읽혀요)
-   원본: 사용자 공유 클로드 아티팩트 '지호의 역사 탐험' (1~6화 · 71컷 · 퀴즈 22문제 · 유물 카드 6종)
+/* 한국사 탐험 — 학습 데이터 (index.html보다 먼저 읽혀요)
+   그림: 쏙쏙연구소
    업그레이드: 시대별 웹툰 일러스트, 화마다 '📜 오늘의 역사 기본 지식', 퀴즈 정·오답 지호 사진 리액션
    고치는 법: EPISODES 배열에서 해당 화를 고치면 화면에 바로 반영돼요.
      know: { why(시대 흐름·배경), points:[[용어, 설명]...], tip(오늘과의 연결·상식) }
@@ -263,14 +263,14 @@ const EPISODES = [
   "no": 2,
   "title": "고인돌과 첫 나라, 고조선",
   "era": "청동기 시대 · 고조선",
-  "years": "기원전 2333년 ~ 기원전 108년",
+  "years": "전승상 기원전 2333년 ~ 기원전 108년",
   "color": "#9a6424",
   "card": "비파형 동검",
   "cardSub": "고조선을 알려 주는 청동 칼",
   "cardImg": "assets/cards/ep2.webp",
   "thumb": "assets/bg/ep2-dangun.webp",
   "know": {
-   "why": "기원전 2000년 무렵 사람들은 구리와 주석을 섞어 만든 청동으로 무기와 장신구를 만들기 시작했어요. 농사로 남는 곡식이 생기자 가진 것의 차이와 계급이 나타났고, 힘센 지배자가 생겼지요. 큰 돌을 옮겨 만든 고인돌은 많은 사람을 부릴 수 있었던 지배자의 힘을 보여 줘요. 이 시기 우리 역사에 처음으로 나라가 세워지는데, 단군왕검이 세운 고조선이에요.",
+   "why": "기원전 2000년 무렵 사람들은 구리와 주석을 섞어 만든 청동으로 무기와 장신구를 만들기 시작했어요. 농사로 남는 곡식이 생기자 가진 것의 차이와 계급이 나타났고, 힘센 지배자가 생겼지요. 큰 돌을 옮겨 만든 고인돌은 많은 사람을 부릴 수 있었던 지배자의 힘을 보여 줘요. 이 시기 우리 역사에 처음으로 나라가 세워지는데, 전승에 따르면 단군왕검이 세운 고조선이에요.",
    "points": [
     [
      "비파형 동검",
@@ -289,7 +289,7 @@ const EPISODES = [
      "고조선의 법으로, 사람을 죽인 자는 사형, 남을 다치게 한 자는 곡식으로 갚게 하는 등 지금은 세 가지가 전해져요."
     ]
    ],
-   "tip": "고조선은 기원전 2333년에 세워졌다고 전해지고, 기원전 108년 한나라의 침략으로 무너질 때까지 2천 년 넘게 이어졌어요. 고조선 뒤에는 부여, 고구려, 옥저, 동예, 삼한 같은 여러 나라가 생겨났어요."
+   "tip": "고조선은 전승상 기원전 2333년에 세워졌다고 전해져요. 건국 연도는 설화와 전통적인 기년으로 전해지는 것이고, 기원전 108년 한나라의 침략으로 무너질 때까지 2천 년 넘게 이어졌다고 해요. 고조선 뒤에는 부여, 고구려, 옥저, 동예, 삼한 같은 여러 나라가 생겨났어요."
   },
   "panels": [
    {
@@ -392,7 +392,7 @@ const EPISODES = [
     ]
    },
    {
-    "cap": "기원전 2333년, 고조선 건국",
+    "cap": "전승상 기원전 2333년, 고조선 건국",
     "bg": "assets/bg/ep2-dangun.webp",
     "say": [
      [
@@ -498,7 +498,7 @@ const EPISODES = [
     "say": [
      [
       "J",
-      "고조선이 2천 년 넘게 이어졌네요!"
+      "전승대로면 2천 년 넘게 이어졌네요!"
      ],
      [
       "D",
@@ -517,7 +517,7 @@ const EPISODES = [
      "고조선"
     ],
     "a": 2,
-    "e": "기원전 2333년에 세웠다고 전해져요."
+    "e": "전승상 기원전 2333년에 세웠다고 전해져요."
    },
    {
     "q": "청동기 시대 지배자의 무덤으로, 큰 돌을 탁자처럼 올린 것은?",
@@ -561,7 +561,7 @@ const EPISODES = [
     ],
     [
      "장수왕과 장군총",
-     "장수왕은 427년 서울을 평양으로 옮기고 475년 백제의 한성을 빼앗았어요. 돌을 계단처럼 쌓은 무덤이 장군총이에요."
+     "장수왕은 427년 수도를 국내성에서 평양으로 옮겼고 475년 백제의 한성을 빼앗았어요. 돌을 계단처럼 쌓은 무덤이 장군총이에요."
     ],
     [
      "을지문덕과 살수 대첩",
@@ -573,7 +573,7 @@ const EPISODES = [
     ],
     [
      "가야의 철",
-     "가야는 철이 많이 나서 갑옷과 무기를 잘 만들었어요. 562년 대가야가 신라에 합쳐지며 가야는 역사 속으로 사라졌어요."
+     "가야는 철이 많이 나서 갑옷과 무기를 잘 만들었어요. 금관가야는 532년, 대가야는 562년에 신라에 합쳐지며 가야는 역사 속으로 사라졌어요."
     ]
    ],
    "tip": "고구려 무덤 벽화(무용총 수렵도 등)에는 말을 타고 사냥하는 모습과 옷차림이 그려져 있어, 그 시대 사람들이 어떻게 살았는지 지금도 들여다볼 수 있어요."
@@ -696,7 +696,7 @@ const EPISODES = [
     ],
     "note": [
      "장수왕",
-     "427년 서울을 평양으로 옮기고, 475년 백제의 한성을 빼앗았어요. 고구려의 전성기예요."
+     "427년 수도를 국내성에서 평양으로 옮겼고, 475년 백제의 한성을 빼앗았어요. 고구려의 전성기예요."
     ],
     "pp": "assets/ch/duo_show.webp",
     "ppos": "c xs"
@@ -799,7 +799,7 @@ const EPISODES = [
     ],
     "note": [
      "가야의 끝",
-     "562년 대가야가 신라 진흥왕에게 무너지면서 가야는 신라에 합쳐졌어요."
+     "금관가야는 532년, 대가야는 562년 진흥왕 때 신라에 합쳐졌어요. 가야 여러 나라는 이렇게 차례로 신라에 흡수됐어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
     "ppos": "r xs",
@@ -868,10 +868,10 @@ const EPISODES = [
      "부여"
     ],
     "a": 1,
-    "e": "가야는 562년 신라에 합쳐졌어요."
+    "e": "금관가야는 532년, 대가야는 562년 신라에 합쳐졌어요."
    },
    {
-    "q": "427년 고구려의 서울을 평양으로 옮긴 왕은?",
+    "q": "427년 고구려의 수도를 국내성에서 평양으로 옮긴 왕은?",
     "o": [
      "장수왕",
      "광개토대왕",
@@ -894,7 +894,7 @@ const EPISODES = [
   "cardImg": "assets/cards/ep4.webp",
   "thumb": "assets/bg/ep4-gyeongju.webp",
   "know": {
-   "why": "신라는 기원전 57년 박혁거세가 세운 나라로, 경주(서라벌)에서 약 천 년 동안 이어졌어요. 처음에는 세 나라 가운데 가장 작았지만 진흥왕 때 한강 지역까지 넓히며 힘을 키웠지요. 7세기에는 김춘추가 당나라와 손을 잡고 김유신이 싸워 백제와 고구려를 무너뜨렸어요. 이후 676년에는 당나라까지 몰아내고 우리 민족 최초의 삼국 통일을 이루었어요.",
+   "why": "신라는 기원전 57년 박혁거세가 세운 나라로, 경주(서라벌)에서 약 천 년 동안 이어졌어요. 처음에는 세 나라 가운데 가장 작았지만 진흥왕 때 한강 지역까지 넓히며 힘을 키웠지요. 7세기에는 김춘추가 당나라와 손을 잡고 김유신이 싸워 백제와 고구려를 무너뜨렸어요. 이후 676년에는 당나라까지 몰아내고 신라의 삼국 통일을 이루었어요. 다만 북쪽에서는 698년 대조영이 고구려 유민 등을 모아 발해를 세워, 남쪽의 통일 신라와 북쪽의 발해가 함께 있던 남북국 시대가 열렸어요.",
    "points": [
     [
      "골품제",
@@ -906,7 +906,7 @@ const EPISODES = [
     ],
     [
      "첨성대와 선덕여왕",
-     "선덕여왕 때 만든 첨성대는 하늘의 별을 관찰하던 곳이에요. 지금 남아 있는 동양의 천문대 가운데 가장 오래됐어요."
+     "선덕여왕 때 만든 첨성대는 하늘을 관찰하던 천문대로 알려져 있어요. 다만 정확한 기능에 대해서는 여러 견해가 있어요. 지금 남아 있는 동양의 천문대 가운데 가장 오래된 것으로 꼽혀요."
     ],
     [
      "불국사와 석굴암",
@@ -1019,7 +1019,7 @@ const EPISODES = [
      ],
      [
       "D",
-      "하늘의 별을 관찰하던 곳이야. 지금 남아 있는 동양의 천문대 가운데 가장 오래됐어."
+      "하늘을 관찰하던 곳으로 알려져 있어. 정확한 기능에 대해서는 여러 견해가 있단다."
      ]
     ],
     "note": [
@@ -1049,7 +1049,7 @@ const EPISODES = [
     "pp": "assets/ch/duo_wow.webp"
    },
    {
-    "cap": "삼국 통일로 가는 길",
+    "cap": "신라의 삼국 통일로 가는 길",
     "fact": "unify",
     "say": [
      [
@@ -1063,7 +1063,7 @@ const EPISODES = [
     ],
     "note": [
      "나당 전쟁",
-     "당나라가 신라 땅까지 넘보자 신라는 매소성(675)과 기벌포(676)에서 당군을 물리치고 통일을 이뤘어요."
+     "당나라가 신라 땅까지 넘보자 신라는 매소성(675)과 기벌포(676)에서 당군을 물리치고 신라의 삼국 통일을 이뤘어요."
     ],
     "pp": "assets/ch/duo_show.webp"
    },
@@ -1085,7 +1085,7 @@ const EPISODES = [
     ],
     "note": [
      "문무왕",
-     "삼국 통일을 완성한 왕이에요. 유언에 따라 화장해 동해 바위에 모셨다고 전해져요."
+     "신라의 삼국 통일을 완성한 왕이에요. 유언에 따라 화장해 동해 바위에 모셨다고 전해져요."
     ],
     "pp": "assets/ch/duo_wow.webp",
     "ppos": "r xs"
@@ -1249,14 +1249,14 @@ const EPISODES = [
     "e": "성골·진골·6두품 등으로 나뉘었어요."
    },
    {
-    "q": "선덕여왕 때 만든, 하늘을 관찰하던 건축물은?",
+    "q": "선덕여왕 때 만든, 하늘을 관찰하던 곳으로 알려진 건축물은?",
     "o": [
      "석굴암",
      "첨성대",
      "다보탑"
     ],
     "a": 1,
-    "e": "지금 남아 있는 동양의 천문대 가운데 가장 오래됐어요."
+    "e": "첨성대는 지금 남아 있는 동양의 천문대 가운데 가장 오래된 것으로 꼽혀요. 정확한 기능에 대해서는 여러 견해가 있어요."
    },
    {
     "q": "신라가 당나라를 몰아내고 삼국 통일을 이룬 해는?",
@@ -1266,7 +1266,7 @@ const EPISODES = [
      "935년"
     ],
     "a": 1,
-    "e": "660년은 백제가 무너진 해, 935년은 신라가 고려에 항복한 해예요."
+    "e": "660년은 백제가 무너진 해, 935년은 신라가 고려에 항복한 해예요. 676년은 신라의 삼국 통일이고, 북쪽에서는 698년 발해가 세워졌어요."
    },
    {
     "q": "완도에 청해진을 세우고 바다 무역을 이끈 사람은?",
@@ -3773,25 +3773,25 @@ const EPISODES = [
 const FACTS = {
  "golpum": "<h4>신라의 신분 제도</h4><div class=\"pyr\"><div style=\"width:34%\"><b>성골</b><small>왕이 될 수 있는 최고 신분</small></div><div style=\"width:48%\"><b>진골</b><small>왕족 · 높은 귀족</small></div><div style=\"width:62%\"><b>6두품</b><small>귀족, 벼슬은 6등급까지</small></div><div style=\"width:76%\"><b>5두품 · 4두품</b><small>낮은 귀족</small></div><div style=\"width:90%\"><b>평민 · 노비</b></div></div>",
  "jinheung": "<h4>진흥왕 (540~576년)</h4><div class=\"chips\"><div><b>553</b><span>한강 지역 차지</span></div><div><b>562</b><span>대가야 정복</span></div><div><b>화랑도</b><span>나라 조직으로 키움</span></div><div><b>순수비</b><span>넓힌 땅에 세운 비석</span></div></div>",
- "unify": "<h4>삼국 통일 연표</h4><div class=\"tl\"><div class=\"\"><b>648</b><span>김춘추, 당과 동맹</span></div><div class=\"\"><b>660</b><span>백제 멸망 · 황산벌 전투</span></div><div class=\"\"><b>668</b><span>고구려 멸망</span></div><div class=\"\"><b>675</b><span>매소성 전투 승리</span></div><div class=\"hot\"><b>676</b><span>기벌포 승리 · 삼국 통일</span></div></div>",
+ "unify": "<h4>신라의 삼국 통일 연표</h4><div class=\"tl\"><div class=\"\"><b>648</b><span>김춘추, 당과 동맹</span></div><div class=\"\"><b>660</b><span>백제 멸망 · 황산벌 전투</span></div><div class=\"\"><b>668</b><span>고구려 멸망</span></div><div class=\"\"><b>675</b><span>매소성 전투 승리</span></div><div class=\"hot\"><b>676</b><span>기벌포 승리 · 신라의 삼국 통일</span></div></div>",
  "bogo": "<h4>장보고와 청해진</h4><div class=\"chips\"><div><b>828</b><span>완도에 청해진 설치</span></div><div><b>해적 소탕</b><span>바닷길을 안전하게</span></div><div><b>무역</b><span>신라 · 당 · 일본을 잇다</span></div></div>",
  "end": "<h4>다시 셋으로</h4><div class=\"tl\"><div class=\"\"><b>900</b><span>견훤 · 후백제</span></div><div class=\"\"><b>901</b><span>궁예 · 후고구려</span></div><div class=\"\"><b>918</b><span>왕건 · 고려 건국</span></div><div class=\"hot\"><b>935</b><span>신라, 고려에 항복</span></div></div>",
  "hwang": "<h4>황룡사 9층 목탑</h4><div class=\"chips\"><div><b>약 80m</b><span>아파트 25층쯤 높이</span></div><div><b>645년</b><span>선덕여왕 때 완성</span></div><div><b>9층</b><span>주변 아홉 나라를 누르려는 뜻</span></div><div><b>1238년</b><span>몽골 침입 때 불탐</span></div></div>",
- "summary": "<h4>한눈에 보는 신라 천 년</h4><div class=\"tl\"><div class=\"\"><b>기원전 57</b><span>박혁거세 건국</span></div><div class=\"\"><b>553</b><span>진흥왕, 한강 차지</span></div><div class=\"\"><b>7세기</b><span>선덕여왕 · 첨성대</span></div><div class=\"hot\"><b>676</b><span>삼국 통일</span></div><div class=\"\"><b>751</b><span>불국사 · 석굴암</span></div><div class=\"\"><b>828</b><span>장보고 · 청해진</span></div><div class=\"\"><b>935</b><span>고려에 항복</span></div></div>",
+ "summary": "<h4>한눈에 보는 신라 천 년</h4><div class=\"tl\"><div class=\"\"><b>기원전 57</b><span>박혁거세 건국</span></div><div class=\"\"><b>553</b><span>진흥왕, 한강 차지</span></div><div class=\"\"><b>7세기</b><span>선덕여왕 · 첨성대</span></div><div class=\"hot\"><b>676</b><span>신라의 삼국 통일</span></div><div class=\"\"><b>751</b><span>불국사 · 석굴암</span></div><div class=\"\"><b>828</b><span>장보고 · 청해진</span></div><div class=\"\"><b>935</b><span>고려에 항복</span></div></div>",
  "paleo": "<h4>구석기 사람들의 생활</h4><div class=\"chips\"><div><b>뗀석기</b><span>돌을 깨뜨려 만든 도구</span></div><div><b>사냥 · 채집</b><span>짐승을 잡고 열매를 땀</span></div><div><b>이동 생활</b><span>먹을 것을 따라 옮겨 다님</span></div><div><b>동굴 · 막집</b><span>잠시 머무는 집</span></div></div>",
  "comb": "<h4>빗살무늬 토기</h4><div class=\"chips\"><div><b>뾰족한 바닥</b><span>모래땅에 꽂아 세웠어요</span></div><div><b>빗살 무늬</b><span>빗으로 그은 듯한 줄무늬</span></div><div><b>쓰임</b><span>곡식 담기 · 음식 끓이기</span></div><div><b>대표 유적</b><span>서울 암사동</span></div></div>",
  "vs": "<h4>구석기 vs 신석기</h4><table class=\"cmp\"><tr><th></th><th>구석기</th><th>신석기</th></tr><tr><td>도구</td><td>뗀석기</td><td>간석기 · 토기</td></tr><tr><td>먹을거리</td><td>사냥 · 채집</td><td>농사 시작</td></tr><tr><td>사는 곳</td><td>동굴 · 막집</td><td>움집</td></tr><tr><td>생활</td><td>옮겨 다님</td><td>한곳에 정착</td></tr></table>",
  "sum1": "<h4>한눈에 보는 선사 시대</h4><div class=\"tl\"><div class=\"\"><b>70만 년 전</b><span>구석기 시대 시작</span></div><div class=\"hot\"><b>1만 년 전</b><span>신석기 시대 시작</span></div><div class=\"\"><b>신석기</b><span>농사 · 움집 · 토기</span></div><div class=\"\"><b>기원전 2000</b><span>청동기 시대 시작</span></div></div>",
  "bipa": "<h4>비파형 동검</h4><div class=\"chips\"><div><b>모양</b><span>악기 비파를 닮았어요</span></div><div><b>재료</b><span>구리 + 주석 = 청동</span></div><div><b>주인</b><span>힘센 지배자</span></div><div><b>단서</b><span>고조선 세력 범위를 알려 줘요</span></div></div>",
  "law8": "<h4>고조선의 8조법</h4><div class=\"laws\"><div><b>①</b>사람을 죽인 자는 사형</div><div><b>②</b>남을 다치게 한 자는 곡식으로 갚는다</div><div><b>③</b>도둑질한 자는 노비가 된다</div></div>",
- "gjend": "<h4>고조선 2천 년</h4><div class=\"tl\"><div class=\"\"><b>기원전 2333</b><span>단군왕검, 고조선 건국</span></div><div class=\"\"><b>기원전 194</b><span>위만이 왕이 됨</span></div><div class=\"hot\"><b>기원전 108</b><span>한나라의 침략으로 멸망</span></div></div>",
+ "gjend": "<h4>전승으로 보는 고조선</h4><div class=\"tl\"><div class=\"\"><b>기원전 2333</b><span>전승상 단군왕검, 고조선 건국</span></div><div class=\"\"><b>기원전 194</b><span>위만이 왕이 됨</span></div><div class=\"hot\"><b>기원전 108</b><span>한나라의 침략으로 멸망</span></div></div>",
  "nations": "<h4>고조선 뒤에 생긴 나라들</h4><div class=\"chips\"><div><b>부여</b><span>만주 쑹화강 일대</span></div><div><b>고구려</b><span>압록강 일대</span></div><div><b>옥저 · 동예</b><span>동해안</span></div><div><b>삼한</b><span>마한 · 진한 · 변한</span></div></div>",
- "sum2": "<h4>한눈에 보는 청동기와 고조선</h4><div class=\"tl\"><div class=\"hot\"><b>기원전 2333</b><span>고조선 건국</span></div><div class=\"\"><b>기원전 2000</b><span>청동기 · 고인돌</span></div><div class=\"\"><b>기원전 194</b><span>위만 조선</span></div><div class=\"\"><b>기원전 108</b><span>고조선 멸망</span></div><div class=\"\"><b>그 뒤</b><span>부여 · 고구려 · 옥저 · 동예 · 삼한</span></div></div>",
+ "sum2": "<h4>한눈에 보는 청동기와 고조선</h4><div class=\"tl\"><div class=\"hot\"><b>기원전 2333</b><span>전승상 고조선 건국</span></div><div class=\"\"><b>기원전 2000</b><span>청동기 · 고인돌</span></div><div class=\"\"><b>기원전 194</b><span>위만 조선</span></div><div class=\"\"><b>기원전 108</b><span>고조선 멸망</span></div><div class=\"\"><b>그 뒤</b><span>부여 · 고구려 · 옥저 · 동예 · 삼한</span></div></div>",
  "salsu": "<h4>고구려, 중국을 막아 내다</h4><div class=\"chips\"><div><b>612</b><span>을지문덕 · 살수 대첩 (수나라)</span></div><div><b>645</b><span>안시성 전투 (당나라)</span></div></div>",
  "baekje": "<h4>백제의 발자취</h4><div class=\"tl\"><div class=\"\"><b>기원전 18</b><span>온조, 한강 가에 건국</span></div><div class=\"hot\"><b>4세기</b><span>근초고왕 · 전성기</span></div><div class=\"\"><b>475</b><span>웅진(공주)으로 천도</span></div><div class=\"\"><b>538</b><span>사비(부여)로 천도</span></div></div>",
  "bjart": "<h4>백제의 보물</h4><div class=\"chips\"><div><b>금동 대향로</b><span>부여 · 봉황이 앉은 향로</span></div><div><b>무령왕릉</b><span>공주 · 벽돌로 쌓은 무덤</span></div><div><b>정림사지 5층 석탑</b><span>부여</span></div><div><b>왕인</b><span>일본에 학문을 전함</span></div></div>",
- "end3": "<h4>삼국 통일로</h4><div class=\"tl\"><div class=\"\"><b>660</b><span>백제 멸망 · 황산벌 전투</span></div><div class=\"\"><b>668</b><span>고구려 멸망</span></div><div class=\"hot\"><b>676</b><span>신라, 삼국 통일</span></div></div>",
- "sum3": "<h4>한눈에 보는 삼국 시대</h4><div class=\"tl\"><div class=\"\"><b>기원전 57</b><span>신라 건국</span></div><div class=\"\"><b>기원전 37</b><span>고구려 건국</span></div><div class=\"\"><b>기원전 18</b><span>백제 건국</span></div><div class=\"hot\"><b>391</b><span>광개토대왕 즉위</span></div><div class=\"\"><b>427</b><span>장수왕, 평양 천도</span></div><div class=\"\"><b>562</b><span>가야, 신라에 합쳐짐</span></div><div class=\"\"><b>612</b><span>살수 대첩</span></div></div>",
+ "end3": "<h4>신라의 삼국 통일로</h4><div class=\"tl\"><div class=\"\"><b>660</b><span>백제 멸망 · 황산벌 전투</span></div><div class=\"\"><b>668</b><span>고구려 멸망</span></div><div class=\"hot\"><b>676</b><span>신라의 삼국 통일</span></div></div>",
+ "sum3": "<h4>한눈에 보는 삼국 시대</h4><div class=\"tl\"><div class=\"\"><b>기원전 57</b><span>신라 건국</span></div><div class=\"\"><b>기원전 37</b><span>고구려 건국</span></div><div class=\"\"><b>기원전 18</b><span>백제 건국</span></div><div class=\"hot\"><b>391</b><span>광개토대왕 즉위</span></div><div class=\"\"><b>427</b><span>장수왕, 평양 천도</span></div><div class=\"\"><b>532·562</b><span>금관가야·대가야, 신라에 합쳐짐</span></div><div class=\"\"><b>612</b><span>살수 대첩</span></div></div>",
  "gking": "<h4>고려를 튼튼하게</h4><div class=\"chips\"><div><b>태조 왕건</b><span>호족을 끌어안음</span></div><div><b>광종 956</b><span>노비안검법</span></div><div><b>광종 958</b><span>과거제 실시</span></div><div><b>성종</b><span>유교로 나라를 다스림</span></div></div>",
  "georan": "<h4>거란을 물리친 고려</h4><div class=\"tl\"><div class=\"hot\"><b>993</b><span>서희의 외교 담판 · 강동 6주</span></div><div class=\"\"><b>1010</b><span>거란 2차 침입</span></div><div class=\"hot\"><b>1019</b><span>강감찬 · 귀주 대첩</span></div><div class=\"\"><b>1033</b><span>천리장성 쌓기 시작</span></div></div>",
  "byeok": "<h4>국제 무역항 벽란도</h4><div class=\"chips\"><div><b>송</b><span>비단 · 책</span></div><div><b>아라비아</b><span>향료 · 상아</span></div><div><b>고려</b><span>인삼 · 종이 · 청자</span></div><div><b>KOREA</b><span>\"고려\"가 세계에 알려짐</span></div></div>",
@@ -3803,7 +3803,7 @@ const FACTS = {
  "wihwa": "<h4>위화도 회군</h4><div class=\"tl\"><div class=\"\"><b>1388</b><span>명나라가 북쪽 땅을 요구</span></div><div class=\"\"><b></b><span>최영 · 우왕: 요동을 치자!</span></div><div class=\"\"><b></b><span>이성계: 4불가론으로 반대</span></div><div class=\"hot\"><b></b><span>위화도에서 군대를 돌림</span></div><div class=\"\"><b></b><span>최영을 몰아내고 권력을 잡음</span></div></div>",
  "twom": "<h4>두 사람의 선택</h4><div class=\"chips\"><div><b>정몽주</b><span>고려를 지키며 고쳐 나가자</span></div><div><b>정도전</b><span>새 나라를 세우자</span></div></div>",
  "end6": "<h4>고려에서 조선으로</h4><div class=\"tl\"><div class=\"\"><b>1388</b><span>위화도 회군</span></div><div class=\"\"><b>1391</b><span>과전법 실시</span></div><div class=\"hot\"><b>1392</b><span>이성계, 조선 건국</span></div><div class=\"\"><b>1394</b><span>한양으로 서울을 옮김</span></div></div>",
- "sum6": "<h4>지호의 역사 여행 총정리</h4><div class=\"tl\"><div class=\"\"><b>70만 년 전</b><span>구석기 시대</span></div><div class=\"\"><b>기원전 2333</b><span>고조선</span></div><div class=\"\"><b>기원전 57~</b><span>삼국 시대</span></div><div class=\"\"><b>676</b><span>신라의 삼국 통일</span></div><div class=\"\"><b>918</b><span>고려 건국</span></div><div class=\"hot\"><b>1392</b><span>조선 건국</span></div></div>",
+ "sum6": "<h4>지호의 역사 여행 총정리</h4><div class=\"tl\"><div class=\"\"><b>70만 년 전</b><span>구석기 시대</span></div><div class=\"\"><b>기원전 2333</b><span>전승상 고조선</span></div><div class=\"\"><b>기원전 57~</b><span>삼국 시대</span></div><div class=\"\"><b>676</b><span>신라의 삼국 통일</span></div><div class=\"\"><b>918</b><span>고려 건국</span></div><div class=\"hot\"><b>1392</b><span>조선 건국</span></div></div>",
  "joseon": "<h4>조선의 출발</h4><div class=\"chips\"><div><b>1392</b><span>이성계, 조선 건국</span></div><div><b>1394</b><span>한양으로 수도를 옮김</span></div><div><b>경복궁</b><span>조선의 으뜸 궁궐</span></div><div><b>유교</b><span>예와 법을 소중히 여김</span></div></div>",
  "hunmin": "<h4>훈민정음, 한글의 시작</h4><div class=\"chips\"><div><b>1443</b><span>훈민정음 창제</span></div><div><b>1446</b><span>해례본을 펴냄</span></div><div><b>28자</b><span>자음 17 · 모음 11</span></div><div><b>세계기록유산</b><span>1997년 유네스코 등재</span></div></div>",
  "sejong": "<h4>세종대왕이 남긴 것</h4><div class=\"tl\"><div class=\"\"><b>1418</b><span>세종, 왕이 됨</span></div><div class=\"\"><b>1429</b><span>농사직설 편찬</span></div><div class=\"\"><b>1441</b><span>측우기 만듦</span></div><div class=\"hot\"><b>1443</b><span>훈민정음 창제</span></div><div class=\"\"><b>1446</b><span>훈민정음 해례본 펴냄</span></div></div>",

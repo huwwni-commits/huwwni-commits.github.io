@@ -7,16 +7,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="미리쏙 역사 탐험">
+<meta name="apple-mobile-web-app-title" content="한국사 탐험">
 <meta name="theme-color" content="#eef3ec">
-<meta name="description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다. 지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 조선·근현대사까지 12화를 여행하는 웹툰 · 퀴즈 · 유물 카드 수집">
+<meta name="description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 무료 앱입니다. 지호와 아빠가 시간 나침반을 타고 여행하는 웹툰 · 퀴즈 · 유물 카드 수집">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>미리쏙 역사 탐험</title>
+<title>한국사 탐험</title>
 <style>
-/* 미리쏙 역사 탐험 — 지호와 아빠의 시간 나침반 한국사 웹툰
+/* 한국사 탐험 — 지호와 아빠의 시간 나침반 한국사 웹툰
    표지: 금빛 여권 + 시간 소용돌이 표지 그림. 본문: 만화 칸(말풍선·시대 배경 일러스트·역사 확인 메모)
    + 📜 오늘의 역사 기본 지식 + 아빠의 깜짝 퀴즈(정·오답 지호 사진 리액션) + 유물 카드 12종 수집.
    외부 인터넷 없이 data.js 와 assets/ 안의 그림만 읽어요. 폰트는 내장 Pretendard · Jua · Black Han Sans · Hahmlet 이름만 씁니다. */
@@ -374,7 +374,7 @@ body,body.reading{background-color:#eef3ec;color:#22343a}
 </style>
 </head>
 <body>
-<div id="app"><div class="wrap" style="padding-top:40px;font:400 22px 'Jua',sans-serif">미리쏙 역사 탐험을 여는 중…</div></div>
+<div id="app"><div class="wrap" style="padding-top:40px;font:400 22px 'Jua',sans-serif">한국사 탐험을 여는 중…</div></div>
 
 <script src="data.js"></script>
 <script>
@@ -383,6 +383,8 @@ body,body.reading{background-color:#eef3ec;color:#22343a}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app = $('app');
+/* 받침 유무로 주격 조사 이/가 자동 선택 */
+const josaIGa = s => { const c = String(s).trim().slice(-1); if(!c) return '가'; const code = c.charCodeAt(0); if(code < 0xAC00 || code > 0xD7A3) return '가'; return (code - 0xAC00) % 28 ? '이' : '가'; };
 
 /* ── 저장: 항목마다 localStorage 키 하나 ──
    hist6_read_<에피소드>  "1"  (읽은 화)
@@ -427,9 +429,9 @@ function home(){
   const started = readN > 0;
   app.innerHTML =
   `<header class="cover"><div class="wrap">
-    <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>미리쏙 역사 탐험</h1></div>
+    <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>한국사 탐험</h1></div>
     <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 근현대사까지</p>
-    <p class="appinfo">반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다.</p>
+    <p class="appinfo">반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 무료 앱입니다.</p>
     <div class="heroCard"><img src="assets/bg/cover.webp" width="1000" height="750" alt="시간 소용돌이 앞에서 빛나는 시간 나침반을 든 지호와 아빠"></div>
     <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/${EPISODES.length}</span><span class="stat">유물 카드 <b>${cardN}</b>/${EPISODES.length}</span></div>
     <button class="go" id="go" type="button">${started ? `이어 읽기 · ${next.no}화 ${esc(next.title)}` : '1화부터 읽기'}</button>
@@ -438,7 +440,7 @@ function home(){
     <section class="promo" aria-label="쏙쏙연구소 소개">
       <div class="pk">쏙쏙연구소</div>
       <h3>미리쏙 · 속닥속닥도 만나 보세요</h3>
-      <p>쏙쏙연구소는 방학 40일 하루 10분, 학기 동안 뭘 배우는지 미리 알아보는 <b>미리쏙</b>과 읽기 전 질문으로 책을 여는 독서앱 <b>속닥속닥</b>을 만들고 있어요. 이 한국사 앱은 무료로 공개합니다.</p>
+      <p>쏙쏙연구소는 방학 40일 하루 10분, 학기 동안 뭘 배우는지 미리 알아보는 <b>미리쏙</b>과 읽기 전 질문으로 책을 열고 부모와 찬반 토론하는 독서앱 속닥속닥을 만들고 있어요. 이 한국사 앱은 무료로 공개합니다.</p>
       <a href="https://www.instagram.com/mirissok.app/" target="_blank" rel="noopener">인스타그램 @mirissok.app</a>
       <a class="alt" href="https://huwwni-commits.github.io/Study-40/" target="_blank" rel="noopener">미리쏙 보러 가기</a>
       <p class="priv"><a href="https://huwwni-commits.github.io/Study-40/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
@@ -469,7 +471,7 @@ function home(){
         ? `<div class="cd"><img src="${e.cardImg}" width="420" height="420" alt="${esc(e.card)}"><b>${esc(e.card)}</b><small>${esc(e.cardSub)}</small></div>`
         : `<div class="cd no"><div class="qm" aria-hidden="true">?</div><b>???</b><small>퀴즈를 풀면 열려요</small></div>`).join('')}
       </div>
-      <p class="foot">각 화 끝의 퀴즈를 모두 맞히면 유물 카드를 받아요. 읽은 기록과 카드는 이 기기에만 저장돼요.</p>
+      <p class="foot">각 화 끝의 퀴즈를 모두 맞히면 유물 카드를 받아요. 읽은 기록과 카드는 이 기기에만 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우면 학습 기록이 사라질 수 있어요.</p>
     </section>
   </main>`;
   $('go').onclick = () => { location.hash = next.id; };
@@ -523,7 +525,7 @@ function reader(i){
     <section class="know" id="know">${knowHTML(Object.assign({sub: e.no + '화 · ' + e.era + ' (' + e.years + ')'}, e.know))}</section>
     <div class="qz">
       <h3>아빠의 깜짝 퀴즈</h3>
-      <p class="qzsub">모든 문제를 맞히면 유물 카드 <b>${esc(e.card)}</b>이(가) 열려요!</p>
+      <p class="qzsub">모든 문제를 맞히면 유물 카드 <b>${esc(e.card)}</b>${josaIGa(e.card)} 열려요!</p>
       ${e.quiz.map((q, qi) => `<div class="q" data-q="${qi}">
         <p>${qi + 1}. ${esc(q.q)}</p>
         <div class="op">${q.o.map((o, oi) => `<button type="button" data-o="${oi}" data-n="${oi + 1}">${esc(o)}</button>`).join('')}</div>
@@ -540,11 +542,11 @@ function reader(i){
     <section class="promo" aria-label="쏙쏙연구소 소개">
       <div class="pk">쏙쏙연구소</div>
       <h3>미리쏙 · 속닥속닥도 만나 보세요</h3>
-      <p>방학 40일 하루 10분 <b>미리쏙</b>, 읽기 전 질문으로 책을 여는 독서앱 <b>속닥속닥</b>을 쏙쏙연구소에서 만들고 있어요.</p>
+      <p>방학 40일 하루 10분 <b>미리쏙</b>, 읽기 전 질문으로 책을 열고 부모와 찬반 토론하는 독서앱 속닥속닥을 쏙쏙연구소에서 만들고 있어요.</p>
       <a href="https://www.instagram.com/mirissok.app/" target="_blank" rel="noopener">인스타그램 @mirissok.app</a>
       <p class="priv"><a href="https://huwwni-commits.github.io/Study-40/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
     </section>
-    <p class="credit">그림: 이 미니앱을 위해 새로 그린 한국사 웹툰 일러스트 · 원본 아티팩트 「지호의 역사 탐험」을 이어받아 보강했어요.</p>
+    <p class="credit">그림: 쏙쏙연구소</p>
     <div class="nav">
       <button id="list" type="button">목록으로</button>
       <button class="nx" id="nx" type="button" ${i + 1 < EPISODES.length ? '' : 'hidden'}>${i + 2}화 보기 →</button>
