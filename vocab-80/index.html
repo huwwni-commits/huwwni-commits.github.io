@@ -907,7 +907,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
 
 <script>
 (function(){
- const L1=["exercise","sleep","strong","question","answer","lesson", "grade", "gym", "lunch", "rule", "careful", "tidy", "dish", "trash", "visit", "city", "town", "country", "lake", "field", "beach", "insect", "butterfly", "ant", "bee", "seed", "leaf", "breakfast", "dinner", "snack", "soup", "noodle", "fruit", "salt", "sugar", "travel", "airplane", "train", "ticket", "map", "hotel"],L3=["fever","recover","balance","opinion","reason","compare","explain","presentation", "confident", "creative", "responsible", "patient", "electricity", "gravity", "temperature", "experiment", "microscope", "telescope", "harbor"];
+ const L1=["exercise","sleep","strong","question","answer","lesson", "grade", "gym", "lunch", "rule", "tidy", "dish", "trash", "visit", "city", "town", "country", "lake", "field", "beach", "insect", "butterfly", "ant", "bee", "seed", "leaf", "breakfast", "dinner", "snack", "soup", "noodle", "fruit", "salt", "sugar", "travel", "airplane", "train", "ticket", "map", "hotel"],L3=["careful","fever","recover","balance","opinion","reason","compare","explain","presentation", "confident", "creative", "responsible", "patient", "electricity", "gravity", "temperature", "experiment", "microscope", "telescope", "harbor"];
  const levels=[{n:'1단계 기초',d:'3·4학년 · 일상·학교·음식',w:L1},
   {n:'2단계 기본',d:'5학년 · 교과서 핵심',w:WORDS.map(x=>x.en).filter(e=>!L1.includes(e)&&!L3.includes(e))},
   {n:'3단계 심화',d:'6학년 · 중학교 준비',w:L3}];
