@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="미리쏙 역사 탐험">
-<meta name="theme-color" content="#2f7d6b">
+<meta name="theme-color" content="#eef3ec">
 <meta name="description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다. 지호와 아빠가 시간 나침반을 타고 구석기·신석기부터 조선·근현대사까지 12화를 여행하는 웹툰 · 퀴즈 · 유물 카드 수집">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -22,15 +22,13 @@
    외부 인터넷 없이 data.js 와 assets/ 안의 그림만 읽어요. 폰트는 내장 Pretendard · Jua · Black Han Sans · Hahmlet 이름만 씁니다. */
 
 :root{
-  color-scheme: light dark;
+  color-scheme: light only;
   --bg:#fff6e2; --card:#fffdf7; --ink:#1c1710; --sub:#6b5c45; --line:#e7d6b0;
   --gold:#f2c230; --gold-deep:#8a5a00; --red:#d9482b;
   --ok:#177a42; --bad:#c9342b; --ok-ink:#177a42; --bad-ink:#c9342b;
   --frame:#17130f; --era:#8a6a35; --paper:#fffdf5; --paper-ink:#1c1710;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#17130f; --card:#221c14; --ink:#f5eedd; --sub:#c7b99f; --line:#3b3122; --ok-ink:#5fd196; --bad-ink:#ff8a80}
-}
+
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -82,7 +80,7 @@ main.home h2{font:400 25px/1.3 "Jua",sans-serif;margin-bottom:12px}
 .cd img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:9px;border:2px solid var(--frame)}
 .cd b{display:block;font:400 15.5px/1.25 "Jua",sans-serif;margin-top:4px;word-break:keep-all}
 .cd small{display:block;color:var(--sub);font-size:12px;line-height:1.3;margin-top:1px;word-break:keep-all}
-.cd.no{border-style:dashed;border-color:var(--sub);box-shadow:none;opacity:.7;background:var(--card)}
+.cd.no{border-style:dashed;border-color:var(--sub);box-shadow:none;opacity:1;background:var(--card)}
 .cd.no .qm{display:grid;place-items:center;aspect-ratio:1/1;border-radius:9px;border:2px dashed var(--sub);font:400 40px "Jua",sans-serif;color:var(--sub);background:var(--bg)}
 main.home .foot{color:var(--sub);font-size:14px;padding-top:22px;line-height:1.55}
 
@@ -254,9 +252,7 @@ main.reader{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset
   --frame:#2f4a42; --era:#2f7d6b; --paper:#f8fbf7; --paper-ink:#22343a;
   --map-green:#2f7d6b; --map-blue:#4a7d9b; --map-gold:#d9a441; --map-red:#b5523c;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#16211d; --card:#1e2c27; --ink:#e8f0ea; --sub:#a9bcb1; --line:#33473f; --paper:#22332c; --paper-ink:#e8f0ea}
-}
+
 body{
   background:
     radial-gradient(circle at 92% 4%, rgba(207,224,216,.55) 0 130px, transparent 131px),
@@ -290,12 +286,12 @@ header.cover{background:linear-gradient(160deg,#dcebe2,#eef3ec 70%);color:var(--
 .go{background:var(--map-green);border:3px solid var(--frame);border-radius:16px;box-shadow:0 8px 20px rgba(47,125,107,.35)}
 .go:active{box-shadow:0 3px 8px rgba(47,125,107,.35)}
 main.home h2{color:#1e3a32}
-@media (prefers-color-scheme:dark){.cover h1,main.home h2{color:#e8f0ea} header.cover{background:linear-gradient(160deg,#1e2c27,#16211d 70%)} .stat{background:#22332c}}
+
 
 .who,.ep,.cd{border:2px solid var(--line);border-radius:20px;box-shadow:0 10px 26px rgba(47,90,80,.12)}
 .who .art{background:#dcebe2;border:2px solid var(--line);border-radius:16px}
 .ep .ic{border:2px solid var(--line);border-radius:14px}
-.ep .tag{background:#e3efe7;color:var(--map-green);border:2px solid var(--map-green)}
+.ep .tag{background:#e3efe7;color:#256a5a;border:2px solid var(--map-green)}
 .ep .tag.done{background:var(--map-green);color:#fff}
 .cd img{border:2px solid var(--line)}
 .cd.no{border-color:var(--line)}
@@ -305,14 +301,14 @@ main.home h2{color:#1e3a32}
 body.reading{background:
   radial-gradient(circle at 92% 2%, rgba(207,224,216,.5) 0 130px, transparent 131px),
   radial-gradient(circle at 4% 98%, rgba(215,229,238,.5) 0 160px, transparent 161px),#eef3ec;color:var(--ink)}
-@media (prefers-color-scheme:dark){body.reading{background:#16211d;color:#e8f0ea}}
+
 .bar{background:#f4f8f3;color:var(--ink);border-bottom:3px solid var(--map-green)}
 .bar button{border:2px solid var(--map-green);color:var(--map-green);border-radius:999px}
 .prog{background:#d7e5ee}
 .prog i{background:linear-gradient(90deg,var(--map-green),var(--map-gold),var(--map-red))}
 .eph .no{color:var(--map-green);letter-spacing:2px;font-weight:800}
 .eph h2{color:#1e3a32}
-@media (prefers-color-scheme:dark){.eph h2{color:#fff} .bar{background:#1e2c27}}
+
 .eph .era{background:var(--map-green);border:0;border-radius:999px;padding:6px 14px}
 .cap{background:#fff;color:var(--map-green);border:2px solid var(--map-green);border-radius:999px;box-shadow:0 6px 16px rgba(47,90,80,.14);font-weight:800}
 .fr{border:2px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(47,90,80,.14);overflow:hidden}
@@ -320,20 +316,20 @@ body.reading{background:
 .b{border:2px solid var(--frame)}
 .b.J{--bc:#e6f2e9}   /* 지호: 연녹 */
 .b.D{--bc:#e2edf5}   /* 아빠: 연청 */
-.b i{color:var(--map-green)}
-.b.D i{color:var(--map-blue)}
+.b i{color:#256a5a}
+.b.D i{color:#3d6a86}
 .ph{border-top:2px solid var(--line)}
 .chk{background:#fdf6e3;border:2px solid var(--map-gold);border-radius:16px;box-shadow:0 8px 20px rgba(217,164,65,.18)}
-.chk b{color:#9a6b14}
+.chk b{color:#8a5f0f}
 .know{background:var(--paper);border:2px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(47,90,80,.12)}
 .know h3{color:var(--map-green)}
 .know .ks{border-top:2px dashed var(--line)}
 .know h4{color:var(--map-red);filter:none}
 .know li b{background:var(--map-green)}
 .know .ks.tip{background:#fdf6e3;border:2px solid var(--map-gold)}
-.know .ks.tip h4{color:#9a6b14}
+.know .ks.tip h4{color:#8a5f0f}
 .qz h3{color:#1e3a32}
-@media (prefers-color-scheme:dark){.qz h3{color:#fff}}
+
 .qz .qzsub{color:var(--sub)}
 .q{background:var(--paper);border:2px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(47,90,80,.12)}
 .q button{border:2px solid #b9cfc6;border-radius:999px;background:#fff;color:#22343a}
@@ -362,6 +358,19 @@ body.reading{background:
   main.home section::before,.eph::before,.cut::before,.know::before,.qz::before{left:-30px;width:14px;height:14px;border-width:4px}
 }
 
+
+/* ── 강제 밝은 배경 (기기 다크모드 무시) ── */
+:root{color-scheme:light only}
+html{background:#eef3ec}
+body,body.reading{background-color:#eef3ec;color:#22343a}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#eef3ec;--card:#ffffff;--ink:#22343a;--sub:#5a6d66;--line:#c9dcd2;--paper:#f8fbf7;--paper-ink:#22343a}
+  html,body,body.reading{background-color:#eef3ec;color:#22343a}
+  header.cover{background:linear-gradient(160deg,#dcebe2,#eef3ec 70%);color:#22343a}
+  .cover h1,main.home h2,.eph h2,.qz h3{color:#1e3a32}
+  .stat{background:#fff;color:#22343a}
+  .bar{background:#f4f8f3;color:#22343a}
+}
 </style>
 </head>
 <body>
