@@ -239,7 +239,16 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 
 /* 세련 디자인 + 단계 + 홍보 (2026-12-28) */
 :root{--bg:#f4f6fb;--paper:#ffffff;--paper2:#eef1f8;--ink:#1e2433;--sub:#626b80;--line:#dde3f0;--header:#3b4a8f;--green:#2f7d6b;--green-d:#1f5c4e;--green-soft:#e2f2ec;--yellow:#f2b544;--yellow-soft:#fdf0d3;--blue:#3b6fd4;--blue-d:#2b55a8;--blue-soft:#e4ecfc;--shadow:0 10px 26px rgba(46,58,110,.10)}
-@media(prefers-color-scheme:dark){:root{--bg:#141824;--paper:#1e2433;--paper2:#272f45;--ink:#eef1f8;--sub:#a7b0c4;--line:#333d59;--header:#2b3768}}
+@media(prefers-color-scheme:dark){:root{--bg:#141824;--paper:#1e2433;--paper2:#272f45;--ink:#eef1f8;--sub:#b6bfd2;--line:#3a4666;--header:#2b3768;--green:#2f7d6b;--green-d:#8adcb2;--green-soft:#17352b;--yellow:#f2b544;--yellow-soft:#453612;--blue:#3b6fd4;--blue-d:#a9c8ff;--blue-soft:#1c2c4d;--coral:#d9533f;--coral-d:#ffb0a1;--coral-soft:#3d211c;--shadow:0 10px 26px rgba(0,0,0,.35)}}
+/* 대비 보정: 선택·완료 상태에서도 글씨가 보이게 */
+.chip,.day-btn,.level-btn,.day-nav button,.quiz-opt{color:var(--ink)}
+.chip.active{color:#fff}
+.day-btn.active{background:var(--yellow-soft);color:var(--ink)}
+.day-btn.done{background:var(--green-soft);color:var(--ink)}
+.level-btn.active{color:var(--blue-d)}
+.level-btn.active small{color:inherit;opacity:.85}
+.wc-sit,.wc-mem,.comic-caption,.feedback{color:var(--ink)}
+.tab-btn.active{color:var(--ink)}
 body{background:radial-gradient(circle at 92% 0,rgba(180,198,245,.5) 0 140px,transparent 141px),var(--bg)}
 .topbar{background:linear-gradient(135deg,#3b4a8f,#2f7d6b)}
 .word-card,.review-box,.sum-card,.quiz-card{border-radius:22px;border-width:1px;box-shadow:var(--shadow)}
