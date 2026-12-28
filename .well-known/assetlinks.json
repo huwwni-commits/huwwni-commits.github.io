@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "com.ssokssoklab.mirissok",
-        "sha256_cert_fingerprints": ["49:63:52:A3:6B:F9:B1:B8:BF:24:5F:51:B2:DC:F2:79:E0:B3:BB:B9:C8:56:9A:9A:DE:05:89:42:40:05:ED:41"]
+        "sha256_cert_fingerprints": ["49:63:52:A3:6B:F9:B1:B8:BF:24:5F:51:B2:DC:F2:79:E0:B3:BB:B9:C8:56:9A:9A:DE:05:89:42:40:05:ED:41", "67:3E:04:20:14:19:6D:37:D7:43:96:D2:D3:E0:CB:E7:53:AE:19:76:9A:F7:0D:06:7F:8A:BE:52:65:38:C0:0E"]
       }
     }]
