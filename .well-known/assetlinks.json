@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.ssokssoklab.mirissok",
+        "sha256_cert_fingerprints": ["49:63:52:A3:6B:F9:B1:B8:BF:24:5F:51:B2:DC:F2:79:E0:B3:BB:B9:C8:56:9A:9A:DE:05:89:42:40:05:ED:41"]
+      }
+    }]
