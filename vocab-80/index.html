@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="40일 영단어 탐험">
 <title>40일 영단어 탐험</title>
-<meta name="description" content="초4~5 40일 영단어 탐험 — 하루 2단어 80단어, 발음 mp3와 2컷 만화">
+<meta name="description" content="영단어를 한 번에 다 외우기는 어려워요. 40일 영단어 탐험은 꼭 알아야 할 필수 80단어만 하루 2단어씩 가볍게 살펴보는 앱입니다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -236,6 +236,26 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1F2A26;color:#fff;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .audio-bank{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+
+/* 세련 디자인 + 단계 + 홍보 (2026-12-28) */
+:root{--bg:#f4f6fb;--paper:#ffffff;--paper2:#eef1f8;--ink:#1e2433;--sub:#626b80;--line:#dde3f0;--header:#3b4a8f;--green:#2f7d6b;--green-d:#1f5c4e;--green-soft:#e2f2ec;--yellow:#f2b544;--yellow-soft:#fdf0d3;--blue:#3b6fd4;--blue-d:#2b55a8;--blue-soft:#e4ecfc;--shadow:0 10px 26px rgba(46,58,110,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#141824;--paper:#1e2433;--paper2:#272f45;--ink:#eef1f8;--sub:#a7b0c4;--line:#333d59;--header:#2b3768}}
+body{background:radial-gradient(circle at 92% 0,rgba(180,198,245,.5) 0 140px,transparent 141px),var(--bg)}
+.topbar{background:linear-gradient(135deg,#3b4a8f,#2f7d6b)}
+.word-card,.review-box,.sum-card,.quiz-card{border-radius:22px;border-width:1px;box-shadow:var(--shadow)}
+.chip,.day-btn{border-radius:16px}
+.intro-card,.level-card,.ssok-promo{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.intro-card h2,.level-card h2,.ssok-promo h2{margin:0 0 6px;font-size:19px}
+.intro-card p,.ssok-promo p{margin:0;color:var(--sub);font-weight:600;font-size:14px;line-height:1.6}
+.level-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.level-btn{border:1.5px solid var(--line);background:var(--paper2);border-radius:16px;padding:10px 6px;font-weight:800;font-size:14px}
+.level-btn small{display:block;color:var(--sub);font-weight:700;font-size:11.5px;margin-top:2px}
+.level-btn.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-d)}
+.level-words{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.level-word{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 11px;font-weight:800;font-size:14px;min-height:40px}
+.level-word span{color:var(--sub);font-weight:700;font-size:12px}
+.ssok-promo a{color:var(--blue-d);font-weight:800}
+.footnote a{color:var(--sub)}
 </style>
 <script src="../miri/lock.js"></script>
 </head>
@@ -263,6 +283,9 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 
 <main>
   <section id="view-today">
+<section class="intro-card"><h2>필수 단어만 가볍게</h2><p>영단어를 한 번에 다 외우기는 어려워요. 40일 영단어 탐험은 꼭 알아야 할 필수 80단어만 하루 2단어씩 가볍게 살펴보는 앱입니다.</p></section>
+<section class="level-card"><h2>단계 골라 보기</h2><p class="sub">기초부터 심화까지, 내 수준에 맞는 단어를 골라 들어 보세요.</p><div class="level-row" id="levelRow"></div><div class="level-words" id="levelWords"></div></section>
+
     <div class="theme-strip" id="themeStrip"></div>
     <div class="day-row" id="dayRow"></div>
     <div class="day-head">
@@ -307,7 +330,8 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
     <div id="wordsBody"></div>
   </section>
 
-  <p class="footnote">🔊 단어 소리는 저장된 음성 파일로 재생돼요 · 인터넷 없이 동작해요</p>
+  <section class="ssok-promo"><h2>쏙쏙연구소</h2><p>방학 40일 하루 10분 미리쏙, 부모와 찬반 토론하며 읽는 독서앱 속속책을 만들고 있어요. 소식은 인스타그램 <a href="https://www.instagram.com/mirissok.app/" target="_blank" rel="noopener">@mirissok.app</a>에서 만나요.</p></section>
+<p class="footnote"><a href="https://huwwni-commits.github.io/Study-40/privacy.html">개인정보처리방침</a> · 🔊 단어 소리는 저장된 음성 파일로 재생돼요 · 인터넷 없이 동작해요</p>
 </main>
 
 <div id="audioBank" class="audio-bank" aria-hidden="true">
@@ -453,9 +477,17 @@ function setPlaying(btn, on){
   if(btn.dataset && btn.dataset.idle && btn.dataset.play) btn.innerHTML = on ? btn.dataset.play : btn.dataset.idle;
   if(btn.setAttribute) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+function speakWord(en,btn){
+  if(!('speechSynthesis' in window)){ showToast('이 단어의 소리를 찾을 수 없어요.'); return; }
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(en); u.lang='en-US'; u.rate=.85;
+    if(btn) setPlaying(btn,true);
+    u.onend=u.onerror=()=>{ if(btn) setPlaying(btn,false); };
+    speechSynthesis.speak(u);
+  }catch(e){ if(btn) setPlaying(btn,false); }
+}
 function playWord(en, btn){
   const a = document.querySelector('#audioBank audio[data-w="' + en + '"]');
-  if(!a){ showToast('이 단어의 소리를 찾을 수 없어요.'); return; }
+  if(!a){ speakWord(en,btn); return; }
   if(currentAudio && currentAudio !== a){ try { currentAudio.pause(); currentAudio.currentTime = 0; } catch(e){} }
   if(currentBtn && currentBtn !== btn) setPlaying(currentBtn, false);
   try { a.currentTime = 0; } catch(e){}
@@ -868,6 +900,23 @@ setTab(currentTab, true);
 
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+</script>
+
+<script>
+(function(){
+ const L1=["lesson", "grade", "gym", "lunch", "rule", "careful", "tidy", "dish", "trash", "visit", "city", "town", "country", "lake", "field", "beach", "insect", "butterfly", "ant", "bee", "seed", "leaf", "breakfast", "dinner", "snack", "soup", "noodle", "fruit", "salt", "sugar", "travel", "airplane", "train", "ticket", "map", "hotel"],L3=["presentation", "confident", "creative", "responsible", "patient", "electricity", "gravity", "temperature", "experiment", "microscope", "telescope", "harbor"];
+ const levels=[{n:'1단계 기초',d:'3·4학년 · 일상·학교·음식',w:L1},
+  {n:'2단계 기본',d:'5학년 · 교과서 핵심',w:WORDS.map(x=>x.en).filter(e=>!L1.includes(e)&&!L3.includes(e))},
+  {n:'3단계 심화',d:'6학년 · 중학교 준비',w:L3}];
+ const row=document.getElementById('levelRow'),box=document.getElementById('levelWords');
+ function show(i){
+   row.querySelectorAll('.level-btn').forEach((b,j)=>b.classList.toggle('active',i===j));
+   box.innerHTML=levels[i].w.map(e=>{const w=WORD_BY_EN[e];return '<button type="button" class="level-word js-listen" data-en="'+e+'" data-idle="'+e+' <span>'+(w?w.ko:'')+' 🔊</span>" data-play="♪ '+e+'" aria-label="'+e+' 발음 듣기">'+e+' <span>'+(w?w.ko:'')+' 🔊</span></button>';}).join('');
+ }
+ levels.forEach((lv,i)=>{const b=document.createElement('button');b.type='button';b.className='level-btn';
+   b.innerHTML=lv.n+'<small>'+lv.d+' · '+lv.w.length+'단어</small>';b.onclick=()=>show(i);row.appendChild(b);});
+ show(0);
+})();
 </script>
 </body>
 </html>
