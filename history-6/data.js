@@ -94,7 +94,7 @@ const EPISODES = [
      "1978년 경기도 연천 전곡리에서 주먹도끼가 발견되어 세계 학자들이 깜짝 놀랐어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "fact": "paleo",
@@ -153,7 +153,7 @@ const EPISODES = [
      "한강 가의 대표적인 신석기 마을 유적이에요. 움집 터와 빗살무늬 토기가 나왔어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "fact": "comb",
@@ -194,7 +194,7 @@ const EPISODES = [
      "돌을 갈아 매끈하고 날카롭게 만든 도구예요. 신석기 시대의 대표 도구예요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "fact": "vs",
@@ -349,7 +349,7 @@ const EPISODES = [
      "청동기 시대 지배자는 제사장 역할도 했어요. 청동 거울과 방울은 권위를 나타냈어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep2-bronze.webp",
@@ -372,7 +372,7 @@ const EPISODES = [
      "우리나라에는 고인돌이 아주 많아요. 고창·화순·강화 고인돌 유적은 2000년 유네스코 세계유산이 되었어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep2-bronze.webp",
@@ -618,7 +618,7 @@ const EPISODES = [
      "고구려 무덤 안에는 사냥, 춤, 생활 모습을 그린 벽화가 많아요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep3-goguryeo.webp",
@@ -641,7 +641,7 @@ const EPISODES = [
      "주름치마, 점무늬 옷 같은 옷차림과 집, 부엌 모습까지 그려져 있어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "cap": "391년, 광개토대왕",
@@ -778,7 +778,7 @@ const EPISODES = [
      "김수로왕의 금관가야를 중심으로 여러 나라가 연맹을 이뤘어요. 철을 왜와 낙랑에 팔았어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s",
+    "ppos": "xs",
     "bpos": "80% 50%"
    },
    {
@@ -802,7 +802,7 @@ const EPISODES = [
      "562년 대가야가 신라 진흥왕에게 무너지면서 가야는 신라에 합쳐졌어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s",
+    "ppos": "r xs",
     "bpos": "22% 55%"
    },
    {
@@ -942,7 +942,7 @@ const EPISODES = [
      "기원전 57년 박혁거세가 세웠어요. 서울 서라벌(지금의 경주)에서 약 천 년 동안 이어졌어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s",
+    "ppos": "r xs",
     "bpos": "55% 30%"
    },
    {
@@ -966,7 +966,7 @@ const EPISODES = [
      "무덤에서 금관, 금 허리띠, 귀걸이 같은 황금 유물이 많이 나와서 신라를 황금의 나라라고 불러요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r",
+    "ppos": "r xs",
     "bpos": "18% 82%"
    },
    {
@@ -1027,7 +1027,7 @@ const EPISODES = [
      "신라 최초의 여왕(632~647년)이에요. 첨성대와 황룡사 9층 목탑을 세웠어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "s",
+    "ppos": "xs",
     "bpos": "78% 45%"
    },
    {
@@ -1088,7 +1088,7 @@ const EPISODES = [
      "삼국 통일을 완성한 왕이에요. 유언에 따라 화장해 동해 바위에 모셨다고 전해져요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "cap": "751년, 통일 신라",
@@ -1112,7 +1112,7 @@ const EPISODES = [
      "751년 김대성이 짓기 시작했어요. 석굴암과 함께 1995년 유네스코 세계유산이 되었어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep4-bulguk.webp",
@@ -1135,7 +1135,7 @@ const EPISODES = [
      "1966년 석가탑 안에서 발견됐어요. 지금 남아 있는 목판 인쇄물 가운데 세계에서 가장 오래된 것으로 꼽혀요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r",
+    "ppos": "r xs",
     "bpos": "18% 55%"
    },
    {
@@ -1159,7 +1159,7 @@ const EPISODES = [
      "돌을 하나하나 깎아 둥근 천장을 만들었어요. 습기를 스스로 조절하도록 지은 과학적인 구조로도 유명해요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s",
+    "ppos": "xs",
     "bpos": "82% 18%"
    },
    {
@@ -1183,7 +1183,7 @@ const EPISODES = [
      "월지에서 나온 14면 주사위예요. 면마다 노래하기, 술 마시기 같은 벌칙이 적혀 있었어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "fact": "bogo",
@@ -1472,7 +1472,7 @@ const EPISODES = [
      "경판이 8만 1천여 장이에요. 1236년부터 1251년까지 만들었고 합천 해인사에 보관돼요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "fact": "panjeon",
@@ -1514,7 +1514,7 @@ const EPISODES = [
      "1234년 무렵 금속 활자로 찍었다는 기록이 있어요. 서양보다 200년 넘게 앞서요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "fact": "sum5",
@@ -1653,7 +1653,7 @@ const EPISODES = [
      "친원 세력을 몰아내고 빼앗긴 북쪽 땅(쌍성총관부)을 되찾았어요. 억울하게 빼앗긴 땅과 노비를 돌려주었어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep6-gongmin.webp",
@@ -1676,7 +1676,7 @@ const EPISODES = [
      "목화 덕분에 백성들이 따뜻한 무명옷과 솜이불을 쓰게 되었어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "cap": "1377년, 직지",
@@ -1743,7 +1743,7 @@ const EPISODES = [
      "최영과 이성계처럼 외적을 물리친 장군들이 힘을 얻었어요. 1380년 이성계는 황산 대첩에서 승리했어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "cap": "1388년, 위화도 회군",
@@ -1915,7 +1915,7 @@ const EPISODES = [
      "이성계는 1392년 왕이 되어 나라 이름을 조선이라 하고, 1394년 한양으로 서울을 옮겼어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep7-hanyang.webp",
@@ -1938,7 +1938,7 @@ const EPISODES = [
      "조선은 유교를 바탕으로 예와 법을 중시했어요. 궁궐 옆에는 조상에게 제사 지내는 종묘를 두었지요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "fact": "joseon",
@@ -2043,7 +2043,7 @@ const EPISODES = [
      "1441년 세종 때 만들어졌어요. 세계에서 가장 먼저 비의 양을 잰 기구로 평가받아요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep7-jangyeongsil.webp",
@@ -2066,7 +2066,7 @@ const EPISODES = [
      "앙부일구는 놋쇠로 만든 해시계, 자격루는 스스로 시각을 알려 주는 물시계예요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep7-jangyeongsil.webp",
@@ -2089,7 +2089,7 @@ const EPISODES = [
      "천문 관측 기구와 물시계, 해시계를 만들어 백성이 낮과 밤의 시간을 알게 했어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "fact": "sejong",
@@ -2309,7 +2309,7 @@ const EPISODES = [
      "1636~1637년 청의 침입으로 일어난 전쟁이에요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep8-namhansanseong.webp",
@@ -2332,7 +2332,7 @@ const EPISODES = [
      "효종과 송시열은 청을 이겨 내고자 군사력을 키우는 북벌을 준비했어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "cap": "전쟁 뒤, 달라지는 조선",
@@ -2373,7 +2373,7 @@ const EPISODES = [
      "임금이 직접 신하를 가르치는 초계문신제를 두었고, 차별을 줄이려는 노력도 기울였어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep8-hwaseong.webp",
@@ -2396,7 +2396,7 @@ const EPISODES = [
      "1796년 완성했고 1997년 유네스코 세계유산에 등재됐어요. 화성행궁과 팔달문이 유명해요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep8-hwaseong.webp",
@@ -2419,7 +2419,7 @@ const EPISODES = [
      "무거운 돌을 들어 올리는 기구예요. 수원 화성을 쌓는 데 큰 힘이 됐어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "fact": "sum8",
@@ -2558,7 +2558,7 @@ const EPISODES = [
      "1866년 프랑스가 강화도를 침입한 사건이에요. 군사들은 민가에 불을 지르며 약탈했지만 조선군이 막아 냈어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep9-ganghwa.webp",
@@ -2581,7 +2581,7 @@ const EPISODES = [
      "1871년 미국 군함이 강화도를 공격했어요. 어재연이 광성보에서 끝까지 맞서 싸웠어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r",
+    "ppos": "r xs",
     "bpos": "20% 55%"
    },
    {
@@ -3018,7 +3018,7 @@ const EPISODES = [
      "독립군을 기르기 위해 만든 학교예요. 이곳에서 군사 훈련을 받은 청년들이 독립군이 됐어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep10-cheongsanri.webp",
@@ -3041,7 +3041,7 @@ const EPISODES = [
      "1920년 6월 홍범도가 이끄는 독립군이 봉오동에서 일본군을 크게 이겼어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "cap": "1940년, 한국광복군",
@@ -3280,7 +3280,7 @@ const EPISODES = [
      "이 작전으로 서울을 되찾았고, 전선이 다시 북쪽으로 올라갔어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep11-incheon.webp",
@@ -3303,7 +3303,7 @@ const EPISODES = [
      "1950년 12월, 배들이 피란민을 태워 남쪽으로 데려갔어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "cap": "1953년, 정전협정",
@@ -3345,7 +3345,7 @@ const EPISODES = [
      "1985년부터 이산가족 찾기와 상봉이 이어졌지만, 아직 만나지 못한 가족이 많아요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "bg": "assets/bg/ep11-armistice.webp",
@@ -3368,7 +3368,7 @@ const EPISODES = [
      "2000년 남북 정상 회담, 2018년 판문점 회담처럼 남과 북은 평화를 위해 만나 왔어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "cap": "다음에는?",
@@ -3508,7 +3508,7 @@ const EPISODES = [
      "1960~70년대 섬유·신발 공장에서 시작해 철강·조선·전자·자동차 산업으로 키웠어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep12-hangang.webp",
@@ -3531,7 +3531,7 @@ const EPISODES = [
      "1970년대 농촌의 집과 길을 고치는 새마을운동이 전국에서 펼쳐졌어요."
     ],
     "pp": "assets/ch/duo_show.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "fact": "growth",
@@ -3638,7 +3638,7 @@ const EPISODES = [
      "1988년 9월 17일부터 10월 2일까지 열렸어요. '화합과 전진'을 외친 대회였어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "s"
+    "ppos": "xs"
    },
    {
     "bg": "assets/bg/ep12-olympic.webp",
@@ -3661,7 +3661,7 @@ const EPISODES = [
      "한국과 일본이 함께 열었고, 대한민국은 4강까지 올랐어요."
     ],
     "pp": "assets/ch/duo_wow.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "cap": "세계 속의 K-컬처",
@@ -3703,7 +3703,7 @@ const EPISODES = [
      "평화, 환경, 함께 나누는 성장처럼 아직 해결할 일이 많아요."
     ],
     "pp": "assets/ch/duo_cheer.webp",
-    "ppos": "r s"
+    "ppos": "r xs"
    },
    {
     "fact": "sum12",
