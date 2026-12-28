@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1E7A56">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#3b4a8f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="초등100">
 <title>초등100</title>
@@ -17,10 +18,10 @@
    고른 것: '영단어 탐험 지도' — 따뜻한 크림색 지도 종이(#FAF3E3) 바탕에
    숲 초록 길(헤더·도장), 해님 노랑(도장 버튼·강조 단어), 하늘 파랑(듣기 버튼).
    Day 50개는 주제 10곳을 지나는 오솔길이고, 만화는 흰 종이 말풍선(2컷)으로 얹는다.
-   글꼴은 제목 Jua · 본문 Pretendard. 어두운 모드에서는 밤 캠프(#12181A) 색으로 바뀐다.
+   글꼴은 제목 Jua · 본문 Pretendard. 기기 다크모드와 상관없이 항상 밝은 배경으로 고정한다.
    외부 인터넷은 쓰지 않는다: audio/*.mp3 · images/*.webp 만 읽는다. */
 :root{
-  color-scheme:light dark;
+  color-scheme:light only;
   --bg:#FAF3E3; --paper:#FFFDF6; --paper2:#F3E9D2;
   --ink:#1F2A26; --sub:#5A665E; --line:#E2D6BC;
   --header:#1E7A56;
@@ -30,18 +31,7 @@
   --coral:#D9533F; --coral-d:#B23A27; --coral-soft:#FBE6E1;
   --shadow:0 3px 0 rgba(120,95,50,.12);
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#12181A; --paper:#1C2426; --paper2:#263033;
-    --ink:#F1F0E8; --sub:#A9B4AC; --line:#34413F;
-    --header:#17553D;
-    --green:#3FA97A; --green-d:#8ADCB2; --green-soft:#1B3229;
-    --yellow:#F6C445; --yellow-soft:#3B3217;
-    --blue:#5BA8E8; --blue-d:#9CD0FF; --blue-soft:#16293B;
-    --coral:#F0705B; --coral-d:#FF9C8C; --coral-soft:#3B211C;
-    --shadow:0 3px 0 rgba(0,0,0,.35);
-  }
-}
+/* 기기 다크모드와 상관없이 항상 밝은 배경으로 고정 (2026-12-28) */
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
@@ -61,7 +51,7 @@ img{max-width:100%}
 .pill.streak{background:#FFF1C9;color:#7A4A00}
 .pill.prog{background:rgba(255,255,255,.22);color:#fff}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
-.tab-btn{min-height:46px;border-radius:12px 12px 0 0;font-weight:800;font-size:14.5px;color:rgba(255,255,255,.84);display:flex;align-items:center;justify-content:center;gap:4px}
+.tab-btn{min-height:46px;border-radius:12px 12px 0 0;font-weight:800;font-size:14.5px;color:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;gap:4px}
 .tab-btn.active{background:var(--bg);color:var(--ink)}
 main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) calc(34px + env(safe-area-inset-bottom))}
 
@@ -70,7 +60,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 .theme-strip::-webkit-scrollbar{display:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:13.5px;white-space:nowrap}
 .chip.active{background:var(--green);border-color:var(--green);color:#fff}
-.chip-cnt{font-size:11.5px;font-weight:800;opacity:.8}
+.chip-cnt{font-size:11.5px;font-weight:800;opacity:.88}
 .chip.active .chip-cnt{opacity:.95}
 .day-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 14px}
 .day-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 2px;min-height:58px}
@@ -133,7 +123,7 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 .stamp-note{margin:8px 0 0;font-size:12.5px;color:var(--sub)}
 .day-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .day-nav button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;font-size:14.5px}
-.day-nav button:disabled{opacity:.38;cursor:default}
+.day-nav button:disabled{opacity:.55;cursor:default}
 
 /* ── 만화 탭 ── */
 .comic-head{margin:6px 0 12px}
@@ -239,7 +229,6 @@ main{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-lef
 
 /* 세련 디자인 + 단계 + 홍보 (2026-12-28) */
 :root{--bg:#f4f6fb;--paper:#ffffff;--paper2:#eef1f8;--ink:#1e2433;--sub:#626b80;--line:#dde3f0;--header:#3b4a8f;--green:#2f7d6b;--green-d:#1f5c4e;--green-soft:#e2f2ec;--yellow:#f2b544;--yellow-soft:#fdf0d3;--blue:#3b6fd4;--blue-d:#2b55a8;--blue-soft:#e4ecfc;--shadow:0 10px 26px rgba(46,58,110,.10)}
-@media(prefers-color-scheme:dark){:root{--bg:#141824;--paper:#1e2433;--paper2:#272f45;--ink:#eef1f8;--sub:#b6bfd2;--line:#3a4666;--header:#2b3768;--green:#2f7d6b;--green-d:#8adcb2;--green-soft:#17352b;--yellow:#f2b544;--yellow-soft:#453612;--blue:#3b6fd4;--blue-d:#a9c8ff;--blue-soft:#1c2c4d;--coral:#d9533f;--coral-d:#ffb0a1;--coral-soft:#3d211c;--shadow:0 10px 26px rgba(0,0,0,.35)}}
 /* 대비 보정: 선택·완료 상태에서도 글씨가 보이게 */
 .chip,.day-btn,.level-btn,.day-nav button,.quiz-opt{color:var(--ink)}
 .chip.active{color:#fff}
@@ -270,6 +259,17 @@ body{background:radial-gradient(circle at 92% 0,rgba(180,198,245,.5) 0 140px,tra
 .wl-sit{color:var(--sub);font-size:13px;margin-top:3px;line-height:1.5}
 .wl-mem{color:var(--blue-d);font-size:13px;margin-top:2px;line-height:1.5}
 .panel-emoji{display:flex;align-items:center;justify-content:center;font-size:64px;min-height:180px;background:linear-gradient(135deg,var(--green-soft),var(--blue-soft));border-radius:18px}
+
+/* ── 강제 밝은 배경 고정 (2026-12-28): 다크모드 기기에서도 밝게 ── */
+html{color-scheme:light only;background:#f4f6fb}
+body{background-color:#f4f6fb;color:#1e2433}
+.day-btn,.day-btn b,.day-btn span,.chip,.level-btn,.quiz-opt,.day-nav button{color:#1e2433}
+.day-btn{background:#ffffff}
+.day-btn.done{background:#e2f2ec;color:#1e2433}
+.day-btn.active{background:#fdf0d3;color:#1e2433}
+.chip.active,.ct-go,.quiz-next{color:#ffffff}
+.level-btn.active{color:#2b55a8}
+.tab-btn.active{background:#f4f6fb;color:#1e2433}
 </style>
 </head>
 <body>

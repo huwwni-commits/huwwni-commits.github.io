@@ -1,5 +1,5 @@
 /** 초등100 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'jiho-vocab100-v9';
+const CACHE = 'jiho-vocab100-v10';
 const CORE = [
   "./",
   "./index.html",
@@ -93,7 +93,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('jiho-vocab80-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return (k.indexOf('jiho-vocab80-') === 0 || k.indexOf('jiho-vocab100-') === 0) && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
