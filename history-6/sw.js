@@ -1,5 +1,5 @@
 /** 한국사 탐험 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'history6-v13';
+const CACHE = 'history6-v14';
 const CORE = [
   "./",
   "./index.html",
