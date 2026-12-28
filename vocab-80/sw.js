@@ -1,5 +1,5 @@
 /** 초등100 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'jiho-vocab100-v11';
+const CACHE = 'jiho-vocab100-v12';
 const CORE = [
   "./",
   "./index.html",
@@ -87,6 +87,26 @@ const CORE = [
   "./audio/airport.mp3",
   "./audio/harbor.mp3",
   "./audio/direction.mp3",
+  "./audio/healthy.mp3",
+  "./audio/exercise.mp3",
+  "./audio/sleep.mp3",
+  "./audio/medicine.mp3",
+  "./audio/dentist.mp3",
+  "./audio/fever.mp3",
+  "./audio/recover.mp3",
+  "./audio/habit.mp3",
+  "./audio/balance.mp3",
+  "./audio/strong.mp3",
+  "./audio/question.mp3",
+  "./audio/answer.mp3",
+  "./audio/idea.mp3",
+  "./audio/message.mp3",
+  "./audio/remember.mp3",
+  "./audio/choose.mp3",
+  "./audio/opinion.mp3",
+  "./audio/reason.mp3",
+  "./audio/compare.mp3",
+  "./audio/explain.mp3",
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
