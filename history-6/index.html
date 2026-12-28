@@ -371,6 +371,10 @@ body,body.reading{background-color:#eef3ec;color:#22343a}
   .stat{background:#fff;color:#22343a}
   .bar{background:#f4f8f3;color:#22343a}
 }
+.bar button.tts{margin-left:auto;background:#22343a;color:#fff}
+.bar button.tts[aria-pressed="true"]{background:#c0392b}
+.finish{margin:26px 0 0;background:#e8f5e9;color:#1b3a24;border:3px solid var(--frame);border-radius:16px;padding:14px 16px;font:400 17px/1.5 "Jua",sans-serif;text-align:center;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
+.finish[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -420,8 +424,46 @@ function saveQuiz(e, i){
   }
 }
 
+/* ── 읽어 주기 (speechSynthesis) ── */
+let ttsOn = false;
+function stopTTS(){
+  ttsOn = false;
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  const b = $('tts'); if(b){ b.textContent = '🔊 읽어 주기'; b.setAttribute('aria-pressed','false'); }
+}
+function speakEpisode(e){
+  if(!('speechSynthesis' in window)) return;
+  if(ttsOn){ stopTTS(); return; }
+  const lines = [`${e.no}화. ${e.title}. ${e.era}.`];
+  e.panels.forEach(pn => {
+    if(pn.cap) lines.push(pn.cap);
+    (pn.say || []).forEach(([w,t]) => lines.push(`${who(w)}. ${t}`));
+    if(pn.label) lines.push(`${pn.label[0]}. ${pn.label[1]}`);
+    if(pn.note) lines.push(`역사 확인. ${pn.note[0]}. ${pn.note[1]}`);
+  });
+  if(e.know){
+    lines.push('오늘의 역사 기본 지식.');
+    if(e.know.why) lines.push(e.know.why);
+    (e.know.points || []).forEach(pt => lines.push(`${pt[0]}. ${pt[1]}`));
+    if(e.know.tip) lines.push(e.know.tip);
+  }
+  const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+  const ko = voices.find(v => /^ko/i.test(v.lang || ''));
+  ttsOn = true;
+  const b = $('tts'); if(b){ b.textContent = '⏹ 멈추기'; b.setAttribute('aria-pressed','true'); }
+  lines.forEach((t, idx) => {
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ko-KR'; u.rate = 0.95;
+    if(ko) u.voice = ko;
+    if(idx === lines.length - 1) u.onend = () => { if(ttsOn) stopTTS(); };
+    u.onerror = () => { if(ttsOn) stopTTS(); };
+    speechSynthesis.speak(u);
+  });
+}
+
 /* ── 홈 화면 ── */
 function home(){
+  stopTTS();
   document.body.className = '';
   const readN = EPISODES.filter(e => sv.read[e.id]).length;
   const cardN = EPISODES.filter(e => sv.cards[e.id]).length;
@@ -515,13 +557,16 @@ function knowHTML(k){
 /* ── 읽기 화면 ── */
 function reader(i){
   const e = EPISODES[i];
+  stopTTS();
   document.body.className = 'reading';
-  if(!sv.read[e.id]){ sv.read[e.id] = 1; store.set(KEY.read(e.id), '1'); }
+  /* 읽음 처리는 진입 즉시 하지 않고, 마지막 컷을 지나 완독 지점에 닿았을 때만 해요.
+     기존 기록(hist6_read_<id>)은 같은 키를 그대로 써서 이어집니다. */
 
-  app.innerHTML = `<div class="bar"><div class="wrap"><button id="back" type="button">← 목록</button><span>${e.no}화 · ${esc(e.title)}</span></div><div class="prog"><i id="pg"></i></div></div>
+  app.innerHTML = `<div class="bar"><div class="wrap"><button id="back" type="button">← 목록</button><span>${e.no}화 · ${esc(e.title)}</span><button id="tts" class="tts" type="button" aria-pressed="false">🔊 읽어 주기</button></div><div class="prog"><i id="pg"></i></div></div>
   <main class="wrap reader" style="--era:${e.color}">
     <div class="eph"><div class="no">${e.no}화</div><h2>${esc(e.title)}</h2><span class="era">${esc(e.era)} · ${esc(e.years)}</span></div>
     ${e.panels.map(panelHTML).join('')}
+    <div class="finish" id="finish" hidden>🎉 끝까지 읽었어요! 목록에 “다 읽었어요”로 표시돼요.</div>
     <section class="know" id="know">${knowHTML(Object.assign({sub: e.no + '화 · ' + e.era + ' (' + e.years + ')'}, e.know))}</section>
     <div class="qz">
       <h3>아빠의 깜짝 퀴즈</h3>
@@ -593,8 +638,42 @@ function reader(i){
     });
   });
 
-  $('back').onclick = $('list').onclick = () => { location.hash = ''; };
-  if(i + 1 < EPISODES.length) $('nx').onclick = () => { location.hash = EPISODES[i + 1].id; };
+  const ttsBtn = $('tts');
+  if('speechSynthesis' in window){
+    ttsBtn.onclick = () => speakEpisode(e);
+    if(speechSynthesis.getVoices) speechSynthesis.getVoices();
+  } else {
+    ttsBtn.disabled = true;
+    ttsBtn.textContent = '🔇 읽어 주기 없음';
+    ttsBtn.title = '이 기기에서는 음성 읽어 주기를 쓸 수 없어요';
+  }
+
+  /* 완독 판정: 마지막 컷 다음의 완독 지점(#finish)이 화면에 들어오면 읽음 처리.
+     지점은 자리를 차지하되 완독 전에는 보이지 않게 해요. */
+  const finishEl = $('finish');
+  const markRead = () => {
+    if(!sv.read[e.id]){ sv.read[e.id] = 1; store.set(KEY.read(e.id), '1'); }
+    if(finishEl){ finishEl.hidden = false; finishEl.style.visibility = ''; }
+  };
+  if(sv.read[e.id]) markRead();
+  else if(finishEl){
+    finishEl.hidden = false;
+    finishEl.style.visibility = 'hidden';
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver(entries => {
+        if(entries.some(en => en.isIntersecting)){ markRead(); io.disconnect(); }
+      }, { rootMargin: '0px 0px -10% 0px' });
+      io.observe(finishEl);
+    } else {
+      const onScroll = () => {
+        if(finishEl.getBoundingClientRect().top < innerHeight){ markRead(); removeEventListener('scroll', onScroll); }
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+    }
+  }
+
+  $('back').onclick = $('list').onclick = () => { stopTTS(); location.hash = ''; };
+  if(i + 1 < EPISODES.length) $('nx').onclick = () => { stopTTS(); location.hash = EPISODES[i + 1].id; };
   scrollTo(0, 0);
   updateProgress();
 }
