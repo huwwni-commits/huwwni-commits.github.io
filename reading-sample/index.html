@@ -486,6 +486,10 @@ html.app-parent header{background:var(--main-d)}
 .hint{margin-top:8px;background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
 .hint .small{display:block;margin-top:4px}
 .hint .linkbtn{display:inline-block;margin-top:6px;font-size:13.5px}
+.pick-note{margin:2px 0 8px;font-size:.9rem;font-weight:700;color:var(--main)}
+.about-card{background:var(--yellow-soft);border:1.5px solid var(--yellow);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.about-card ul{margin:6px 0 0;padding-left:18px}
+.about-card li{margin:4px 0;line-height:1.5;font-size:.92rem}
 .device-note{background:var(--main-soft);border:1.5px solid var(--main);border-radius:16px;padding:10px 12px;margin:0 0 12px}
 .device-note p{margin:4px 0 0;font-size:13.5px;line-height:1.55}
 .pin-card .pin-in{letter-spacing:6px;font-size:20px;text-align:center;max-width:200px}
@@ -534,7 +538,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261229e"></script>
+<script src="data.js?v=20261229f"></script>
 <script>
 (function(){
 'use strict';
@@ -1035,6 +1039,14 @@ function renderParentHome(){
     <div><h2>부모용 페이지</h2><p class="small">아이의 12권 진행을 보고, 책 요약으로 아이와 이야기하고, ③ 토론과 ④ 논술에 한마디와 별점을 남기는 곳이에요.</p></div>
     ${mascotImg('book', 'like')}
   </div>
+  <div class="about-card">
+    <b>속닥속닥은 이렇게 만들었어요</b>
+    <ul>
+      <li><b>책이 재미있어지는 질문:</b> 읽기 전·읽는 중 질문으로 책에 대한 궁금증을 먼저 키워요.</li>
+      <li><b>AI 첨삭 (준비 중):</b> 아이가 쓴 논술에서 부족한 부분을 짚어 주고, 스스로 고칠 수 있게 도와요.</li>
+      <li><b>직접 읽고 고른 12권:</b> 추천 도서 가운데 쏙쏙연구소가 직접 읽고 검토해 고른 12권이에요. 다음 12권, 그다음 12권으로 계속 늘어나요.</li>
+    </ul>
+  </div>
   <div class="device-note">
     <b>📱 이 기기의 기록만 보여요</b>
     <p>지금은 아이가 쓰는 기기·같은 브라우저에 저장된 기록만 보여요. 기기를 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 아래 <b>기록 백업</b>에서 파일로 저장해 두세요. 서버를 연결하면 부모님 휴대폰에서도 볼 수 있게 할 예정이에요.</p>
@@ -1135,6 +1147,7 @@ function renderHome(){
       </div>
       <h2 class="sec-title">12권 서재 <span class="cnt">4묶음 × 3권</span></h2>
       <p class="small" style="margin:0 0 4px">4개 주제 묶음 × 3권, 모두 12권이에요. 책을 누르면 그 책의 소개와 4단계가 열려요. 기록은 책마다 따로 저장돼요.</p>
+      <p class="pick-note">📚 쏙쏙연구소가 직접 읽어 보고 고른 12권이에요. 다음 12권도 준비하고 있어요.</p>
       <div class="shelves">
         ${THEMES.map(th => `
           <section class="shelf" style="--c:${th.color}">
