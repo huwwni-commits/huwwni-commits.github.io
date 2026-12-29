@@ -486,6 +486,8 @@ html.app-parent header{background:var(--main-d)}
 .hint{margin-top:8px;background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
 .hint .small{display:block;margin-top:4px}
 .hint .linkbtn{display:inline-block;margin-top:6px;font-size:13.5px}
+.parent-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--main-soft);border:1.5px solid var(--main);border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.parent-note p{margin:0;flex:1 1 220px;font-size:.88rem;line-height:1.5}
 .pick-note{margin:2px 0 8px;font-size:.9rem;font-weight:700;color:var(--main)}
 .about-card{background:var(--yellow-soft);border:1.5px solid var(--yellow);border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .about-card ul{margin:6px 0 0;padding-left:18px}
@@ -538,7 +540,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261229h"></script>
+<script src="data.js?v=20261229i"></script>
 <script>
 (function(){
 'use strict';
@@ -994,13 +996,13 @@ function pinSet(){
   ss.set(PIN_OPEN, '1');
   pinMode = ''; pinGate = null;
   toast('잠금 번호를 정했어요. 창을 닫으면 다시 잠겨요.');
-  go('phome');
+  if(!openPendingParentBook()) go('phome');
 }
 function pinCheck(){
   const v = pinVal('pinIn');
   if(pinHash(v) !== store.get(PIN_KEY)){ toast('번호가 맞지 않아요.'); const i = $('pinIn'); if(i){ i.value = ''; i.focus(); } return; }
   ss.set(PIN_OPEN, '1');
-  go('phome');
+  if(!openPendingParentBook()) go('phome');
 }
 function pinForgot(){ pinMode = 'forgot'; pinGate = null; renderParentHome(); }
 function pinResetCheck(){
@@ -1045,6 +1047,7 @@ function renderParentHome(){
       <li><b>책이 재미있어지는 질문:</b> 읽기 전·읽는 중 질문으로 책에 대한 궁금증을 먼저 키워요.</li>
       <li><b>AI 첨삭 (준비 중):</b> 아이가 쓴 논술에서 부족한 부분을 짚어 주고, 스스로 고칠 수 있게 도와요.</li>
       <li><b>직접 읽고 고른 12권:</b> 추천 도서 가운데 쏙쏙연구소가 직접 읽고 검토해 고른 12권이에요. 다음 12권, 그다음 12권으로 계속 늘어나요.</li>
+      <li><b>부모님도 함께하는 책 이야기:</b> 책마다 줄거리·등장인물·아이에게 물어볼 질문을 정리해 두었어요. 책을 다 읽지 않아도 아이와 책 이야기를 나눌 수 있어요. 아래 책을 누르면 볼 수 있어요.</li>
     </ul>
   </div>
   <div class="device-note">
@@ -1060,7 +1063,7 @@ function renderParentHome(){
     </div>
   </article>
   <article class="arc-card">
-    <h3>📚 책별 기록과 요약 <span class="arc-meta">누르면 그 책 요약과 아이 기록을 보고 한마디를 남겨요</span></h3>
+    <h3>📖 책별 줄거리 요약과 아이 기록 <span class="arc-meta">책을 누르면 줄거리·등장인물·물어볼 질문과 아이 기록이 나와요</span></h3>
     <div class="plist">
       ${list.map(b => {
         const n = bookProgress(b.id);
@@ -1114,6 +1117,13 @@ function renderParentHome(){
     </div>
   </div>`;
 }
+/* 아이 앱 책 화면의 '이 책 줄거리 (부모님용)': 잠금을 풀면 그 책 요약으로 바로 가요 */
+let pendingParentBook = null;
+function openPendingParentBook(){
+  if(!pendingParentBook || !pinUnlocked()) return false;
+  const id = pendingParentBook; pendingParentBook = null;
+  openParentBook(id); return true;
+}
 function openParentBook(id){
   if(!pinUnlocked()){ go('phome'); return; }
   const b = BOOKS.find(x => x.id === id);
@@ -1148,6 +1158,10 @@ function renderHome(){
       <h2 class="sec-title">12권 서재 <span class="cnt">4묶음 × 3권</span></h2>
       <p class="small" style="margin:0 0 4px">4개 주제 묶음 × 3권, 모두 12권이에요. 책을 누르면 그 책의 소개와 4단계가 열려요. 기록은 책마다 따로 저장돼요.</p>
       <p class="pick-note">📚 쏙쏙연구소가 직접 읽어 보고 고른 12권이에요. 다음 12권도 준비하고 있어요.</p>
+      <div class="parent-note">
+        <p><b>👪 부모님께</b> 12권 모두 책마다 줄거리·등장인물·아이에게 물어볼 질문을 담은 요약이 있어요. 책을 다 읽지 않아도 아이와 이야기할 수 있어요.</p>
+        <button class="btn ghost small" data-act="appParent">부모님용 책 요약 보기</button>
+      </div>
       <div class="shelves">
         ${THEMES.map(th => `
           <section class="shelf" style="--c:${th.color}">
@@ -1224,6 +1238,7 @@ function renderIntro(){
   <div class="hero-foot" style="margin-top:12px">
     <button class="linkbtn" data-go="home">← 서재로</button>
     <button class="linkbtn" data-go="archive">📚 이 책 기록 보관함${(hasFb('essay') || hasFb('debate')) ? ' · 💬 부모님 한마디' : ''}</button>
+    <button class="linkbtn" data-act="parentBook">📖 이 책 줄거리 (부모님용)</button>
   </div>`;
 }
 
@@ -2155,7 +2170,8 @@ function doAct(act){
     case 'importCancel': pendingImport = null; if($('importConfirm')) $('importConfirm').classList.add('hide'); break;
     case 'importGo': applyImport(); break;
     case 'appChild': switchApp('child'); break;
-    case 'appParent': switchApp('parent'); break;
+    case 'appParent': pendingParentBook = null; switchApp('parent'); break;
+    case 'parentBook': pendingParentBook = B.id; switchApp('parent'); openPendingParentBook(); break;
     case 'boneInsert': insertBone(); break;
     case 'otherFrame': otherFrame(); break;
     case 'pinSet': pinSet(); break;
