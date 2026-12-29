@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8467c">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="책 탐험대">
-<title>책 탐험대 (샘플)</title>
+<meta name="apple-mobile-web-app-title" content="속닥속닥">
+<title>속닥속닥 — 독서·토론·논술</title>
 <style>
-/* 책 탐험대 (샘플) — 독서토론·논술 1권 체험 미니앱
+/* 속닥속닥 — 독서·토론·논술 미니앱 (2026-12-29 이름 확정, 예전 이름: 책 탐험대)
    이 화면이 될 수 있는 것 세 가지: ① 나무 책장 ② 모눈 독서 노트 ③ 운동장 스코어보드.
    고른 것: '따뜻한 나무 책장 + 독서 노트' — 서재에는 주제 색으로 꽂힌 12권이 나무 선반에
    나란히 꽂혀 있고, 질문 카드는 종이 카드, 논술 칸은 줄 노트, 완료 도장은 빨간 잉크 낙관.
@@ -377,23 +377,38 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 .photo-viewer{position:fixed;inset:0;z-index:60;background:rgba(10,8,5,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
 .photo-viewer img{max-width:100%;max-height:calc(100% - 76px);object-fit:contain;border-radius:8px;background:#fff}
 .done-hand{display:block;width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin:10px auto 0;background:var(--card2)}
-/* 토론 받아쓰기 */
-.stt{margin-top:10px;border:1.5px dashed var(--line);border-radius:14px;padding:10px 10px 8px}
-.stt-h{margin:0 0 8px;font-size:14px;line-height:1.45}
-.stt-h b{font:400 16px "Jua","Pretendard",sans-serif;margin-right:4px}
-.stt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stt-btn.rec{background:var(--red);border-color:var(--red);color:#fff;animation:sttPulse 1.2s ease-in-out infinite}
-@keyframes sttPulse{50%{filter:brightness(1.15)}}
-@media (prefers-reduced-motion:reduce){.stt-btn.rec{animation:none}}
-.stt-live{font-size:14px;color:var(--sub);min-height:0;margin:6px 0 0;font-style:italic;overflow-wrap:anywhere}
-.stt-live:empty{display:none}
+/* 토론 정리 (주장 1줄 + 근거 2개) · 진행 질문 */
+.guide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:var(--shadow)}
+.guide h3{margin:0 0 6px;font:400 17px/1.3 "Jua","Pretendard",sans-serif}
+.guide ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5}
+.guide .small{margin:8px 0 0}
+.sum-card{background:var(--card);border:2px solid var(--main);border-radius:20px;padding:14px;margin-top:14px;box-shadow:var(--shadow)}
+.sum-card h3{margin:0 0 4px;font:400 18px/1.3 "Jua","Pretendard",sans-serif}
+.topic-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.topic-pick button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card2);font:700 13.5px "Pretendard",sans-serif;color:var(--sub)}
+.topic-pick button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.sum-q{font-size:14px;line-height:1.5;color:var(--sub);margin:0 0 8px;overflow-wrap:anywhere}
+.sum-label{display:block;font:700 13.5px/1.3 "Pretendard",sans-serif;margin:10px 0 4px}
+.sum-label .tagno{display:inline-block;min-width:22px;text-align:center;border-radius:999px;background:var(--main-soft);color:var(--accent-ink);padding:2px 7px;margin-right:4px}
+.sum-in{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px/1.4 "Pretendard",sans-serif;padding:10px 12px}
+.sum-in:focus{outline:2px solid var(--main);outline-offset:1px}
+.bone{background:var(--card);border:1.5px dashed var(--main);border-radius:18px;padding:12px 14px;margin-top:12px}
+.bone h3{margin:0 0 6px;font:400 17px/1.3 "Jua","Pretendard",sans-serif}
+.bone ol{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.bone li{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.bone li b{flex:none;font:700 12px/1.3 "Pretendard",sans-serif;border-radius:999px;padding:4px 9px;margin-top:1px;background:var(--main-soft);color:var(--accent-ink)}
+.bone li.empty span{color:var(--sub)}
+.bone .chips{margin-top:8px}
+.old-rec{margin-top:8px;font-size:13.5px;color:var(--sub)}
+.old-rec summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.old-rec p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 예전 받아쓰기 기록(기록 보관함에서만 읽기) */
 .talk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .talk:empty{display:none}
 .talk li{display:flex;gap:6px;align-items:flex-start}
 .talk .who{flex:none;font:700 12px/1.3 "Pretendard",sans-serif;border-radius:999px;padding:4px 9px;margin-top:2px;background:var(--main-soft);color:var(--accent-ink)}
 .talk .who.b{background:var(--red-soft);color:var(--red)}
 .talk .say{flex:1;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.talk .x{min-height:32px;width:32px;flex:none;color:var(--sub);font-size:14px}
 .stt-note{background:var(--yellow-soft);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;margin-top:10px}
 </style>
 </head>
@@ -401,7 +416,7 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 <header>
   <div class="top">
     <button id="btnBack" class="back hide" aria-label="뒤로 가기">←</button>
-    <h1 id="topTitle">책 탐험대</h1>
+    <h1 id="topTitle">속닥속닥</h1>
     <span id="topTag" class="top-tag">샘플 1권</span>
   </div>
 </header>
@@ -433,7 +448,7 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=20261229"></script>
 <script>
 (function(){
 'use strict';
@@ -446,7 +461,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
    read12.book.sori.debate.mode / debate.d0.side / debate.d0.note / debate.d0.text / debate.done
    read12.book.sori.essay.text / essay.c0~2 / essay.done
    read12.book.sori.fb.essay / fb.debate  (부모 코멘트: {"stars":0~5,"text":"…","at":"…"})
-   read12.book.sori.debate.d0.talk  (받아쓰기: [{"who":"a"|"b","text":"…","at":"…"}])
+   read12.book.sori.debate.sum      (토론 정리, 2026-12-29~: {"v":1,"topic":0~2,"side":"pro"|"con"|"","claim":"내 주장 1줄","reasons":["근거1","근거2"],"at":"…"})
+                                    → ④ 논술 화면에 뼈대로 보이고, 나중에 AI 코멘트를 붙일 때 이 값만 읽으면 돼요.
+   (예전 기록, 이제 새로 쓰지 않지만 지우지 않음) debate.d0.note / debate.d0.text / debate.d0.talk(받아쓰기)
    read12.book.sori.essay.photos    (손글씨 사진 목록: [{"id","at","w","h","size"}], 사진 자체는 IndexedDB 'read12-photos')
    시작할 때는 읽기만 하고, 페이지가 열릴 때 덮어쓰지 않습니다. */
 const store = {
@@ -505,6 +522,7 @@ const K = {
   debNote: i => PREFIX + 'debate.d' + i + '.note',
   debText: i => PREFIX + 'debate.d' + i + '.text',
   debTalk: i => PREFIX + 'debate.d' + i + '.talk',
+  get debSum(){ return PREFIX + 'debate.sum'; },
   get debDone(){ return PREFIX + 'debate.done'; },
   get essText(){ return PREFIX + 'essay.text'; },
   essC: i => PREFIX + 'essay.c' + i,
@@ -515,11 +533,24 @@ const K = {
 const state = {
   pre: { q: B.pre.map(() => ''), done: null },
   during: { g: [false, false, false], a: ['', '', ''], done: null },
-  debate: { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null },
+  debate: { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null },
   essay: { text: '', c: [false, false, false], photos: [], done: null },
   fb: { essay: null, debate: null }
 };
+function emptySum(){ return { v: 1, topic: 0, side: '', claim: '', reasons: ['', ''], at: '' }; }
 const jparse = raw => { if(!raw) return null; try{ const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; } };
+function sumParse(raw){
+  const o = jparse(raw), e = emptySum();
+  if(!o) return e;
+  const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+  const t = Number(o.topic);
+  e.topic = (t >= 0 && t < 3) ? Math.floor(t) : 0;
+  e.side = (o.side === 'pro' || o.side === 'con') ? o.side : '';
+  e.claim = str(o.claim, 200);
+  if(Array.isArray(o.reasons)) e.reasons = [str(o.reasons[0], 400), str(o.reasons[1], 400)];
+  e.at = str(o.at, 40);
+  return e;
+}
 function talkParse(raw){
   const o = jparse(raw);
   if(!Array.isArray(o)) return [];
@@ -544,6 +575,7 @@ function loadState(){
     state.essay.c[i] = store.get(K.essC(i)) === '1';
     state.debate.talk[i] = talkParse(store.get(K.debTalk(i)));
   }
+  state.debate.sum = sumParse(store.get(K.debSum));
   state.essay.photos = photoListParse(store.get(K.essPhotos));
   state.pre.done = jparse(store.get(K.preDone));
   state.during.done = jparse(store.get(K.durDone));
@@ -557,6 +589,7 @@ function loadState(){
 }
 
 const isoNow = () => new Date().toISOString();
+const sideName = s => s === 'pro' ? '찬성' : s === 'con' ? '반대' : '';
 function fmtDate(iso){
   if(!iso) return '';
   const d = new Date(iso);
@@ -669,7 +702,7 @@ function autoListHTML(a){
 const STAGES = [
   { k: 'pre', no: '①', nav: '읽기 전', name: '읽기 전 질문', desc: '질문 3개 · 책을 펼치기 전에 내 생각 열기' },
   { k: 'during', no: '②', nav: '읽는 중', name: '읽는 중 질문', desc: '구간 3개 · 읽은 구간 체크 + 짧은 생각' },
-  { k: 'debate', no: '③', nav: '토론', name: '토론', desc: '주제 3개 · 부모와 함께(3분 타이머) 또는 혼자 쓰기' },
+  { k: 'debate', no: '③', nav: '토론', name: '토론', desc: '찬반 카드 3장 · 부모님과 이야기 → 내 주장 1줄·근거 2개 쓰기' },
   { k: 'essay', no: '④', nav: '논술', name: '논술 쓰기', desc: '' }
 ];
 const stageDesc = s => s.k === 'pre' ? `질문 ${B.pre.length}개 · 흥미 질문 + 내용 짐작해 보기` : s.k === 'essay' ? `${kindShort()} · ${B.essay.length}자(70%=${ESSAY_NEED}자) · 조건 ${B.essay.conditions.length}가지` : s.desc;
@@ -679,14 +712,13 @@ function bookProgress(id){
 }
 function setBook(b){
   if(!playable(b)) return false;
-  if(typeof sttStop === 'function') sttStop();
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
   B = b;
   PREFIX = 'read12.book.' + b.id + '.';
   ESSAY_NEED = Math.ceil(B.essay.length * 0.7);
   state.pre = { q: B.pre.map(() => ''), done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
-  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
   loadState();
@@ -962,17 +994,57 @@ function toggleDuring(i){
   refreshDuring();
 }
 
-/* ── ③ 토론 ── */
+/* ── ③ 토론 ──
+   2026-12-29: 녹음·받아쓰기를 뺐어요. 부모님과 찬반 질문 카드로 말로 이야기하고,
+   끝나면 아이가 '내 주장 1줄 + 근거 2개'를 직접 써요. 이 세 줄이 ④ 논술의 뼈대가 돼요. */
+/* 진행 질문: 책마다 data.js 의 debateGuide(문자열 배열)가 있으면 그걸 쓰고, 없으면 아래 공통 질문을 써요. */
+const GUIDE_PARENT = [
+  '어느 쪽이 더 마음에 와닿아? 왜 그렇게 생각해?',
+  '책에서 그 생각을 받쳐 주는 장면이 있을까?',
+  '반대쪽 사람이라면 뭐라고 말할까? 그 말에는 어떻게 답할래?',
+  '이야기하면서 생각이 바뀐 부분이 있어?'
+];
+const GUIDE_ALONE = [
+  '나는 어느 쪽일까? 왜 그렇게 생각하지?',
+  '책 속 어느 장면이 내 생각을 받쳐 줄까?',
+  '반대쪽 친구는 뭐라고 할까? 나는 어떻게 답할까?'
+];
+function guideHTML(){
+  const together = state.debate.mode !== 'alone';
+  const own = Array.isArray(B.debateGuide) && B.debateGuide.length ? B.debateGuide : null;
+  const list = together ? (own || GUIDE_PARENT) : GUIDE_ALONE;
+  return `<h3>${together ? '👪 부모님 진행 질문' : '🤔 나에게 물어보기'}</h3>
+    <ol>${list.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
+    <p class="small">${together
+      ? '정답을 알려 주기보다 "왜?"를 한 번 더 물어 주세요. 부모님이 일부러 반대편을 맡아도 좋아요. 이야기는 말로만 하고, 기록은 아래 토론 정리에 아이가 직접 써요.'
+      : '혼자 생각해 본 다음, 아래 토론 정리에 내 주장과 근거를 써 봐.'}</p>`;
+}
+function oldRecHTML(i){
+  const note = state.debate.note[i].trim(), text = state.debate.text[i].trim(), talk = state.debate.talk[i];
+  if(!note && !text && !talk.length) return '';
+  return `<details class="old-rec"><summary>📎 예전에 써 둔 메모 보기</summary>
+    ${note ? `<p>${esc(state.debate.note[i])}</p>` : ''}
+    ${text ? `<p>${esc(state.debate.text[i])}</p>` : ''}
+    ${talk.length ? `<p>받아쓰기 ${talk.length}줄은 기록 보관함에서 볼 수 있어요.</p>` : ''}
+  </details>`;
+}
+function sumTopicHTML(){
+  const S = state.debate.sum, d = B.debate[S.topic];
+  if(!d) return '';
+  const side = state.debate.side[S.topic];
+  return `<p class="sum-q"><b>토론 ${S.topic + 1}</b> ${esc(d.q)}${d.sides && side ? `<br>내 입장: <b>${sideName(side)}</b> — ${esc(d.sides[side])}` : ''}</p>`;
+}
 function renderDebate(){
+  const S = state.debate.sum;
   $('view-debate').innerHTML = `
   <div class="stage-head">
     <span class="sh-no">③</span>
-    <div><h2>토론</h2><p class="small">부모님과 함께 이야기하거나, 혼자 내 생각을 써 봐. 정답보다 '왜 그렇게 생각했는지'가 중요해.</p></div>
+    <div><h2>토론</h2><p class="small">찬반 질문 카드로 부모님과 말로 이야기해 봐. 이야기가 끝나면 내 주장 1줄과 근거 2개를 직접 써. 정답보다 '왜 그렇게 생각했는지'가 중요해.</p></div>
     ${mascotImg('book', 'idea')}
   </div>
   <div class="seg" aria-label="토론 방식">
-    <button class="seg-btn" data-mode="together" aria-pressed="false">👪 함께 토론 모드<small>부모님과 · 찬반 + 3분 타이머</small></button>
-    <button class="seg-btn" data-mode="alone" aria-pressed="false">✏️ 혼자 답 쓰기<small>내 생각을 글로</small></button>
+    <button class="seg-btn" data-mode="together" aria-pressed="false">👪 부모님과 토론<small>진행 질문 + 3분 타이머</small></button>
+    <button class="seg-btn" data-mode="alone" aria-pressed="false">✏️ 혼자 생각하기<small>나에게 물어보기</small></button>
   </div>
   <div id="timerBox" class="timer">
     <div id="timerFace" class="timer-face">03:00</div>
@@ -984,31 +1056,38 @@ function renderDebate(){
     </div>
     <p class="small" style="margin:8px 0 0">한 주제를 이야기할 때 3분을 재 보세요.</p>
   </div>
-  <div id="sttNote" class="stt-note">${SR
-    ? '🎙 <b>말로 받아쓰기</b>: 주제마다 차례 버튼을 누르고 말하면 글로 적혀요. 말소리는 글자로 바꾸기 위해 브라우저 회사 서버(크롬은 구글)로 보내지고, 녹음 파일은 저장하지 않아요. <b>이름·주소 같은 개인정보는 말하지 말아요.</b>'
-    : '🎙 이 브라우저에서는 말로 받아쓰기를 쓸 수 없어요. 안드로이드 휴대폰의 크롬에서 열면 쓸 수 있어요. 메모 칸에 직접 적어 주세요.'}</div>
+  <div id="guideBox" class="guide"></div>
   ${B.debate.map((d, i) => {
     const pc = !!d.sides;
     return `
     <div class="qcard" id="debCard${i}">
       <div class="dur-top" style="margin-bottom:2px">
         <span class="qno">토론 ${i + 1}</span>
-        <span class="type-chip">${pc ? '찬·반' : '이야기해요'}</span>
+        <span class="type-chip">${pc ? '찬·반 카드' : '이야기해요'}</span>
       </div>
       <p class="qtext">${esc(d.q)}</p>
-      <div class="tg-block" id="tgBlock${i}">
-        ${pc ? `<div class="side-row">
-          <button class="side pro" data-side="pro" data-i="${i}" aria-pressed="${state.debate.side[i] === 'pro'}">찬성<small>${esc(d.sides.pro)}</small></button>
-          <button class="side con" data-side="con" data-i="${i}" aria-pressed="${state.debate.side[i] === 'con'}">반대<small>${esc(d.sides.con)}</small></button>
-        </div>` : `<p class="small" style="margin:0 0 8px">찬성·반대로 갈리는 주제가 아니라, 함께 이야기해 보는 주제예요.</p>`}
-        <textarea class="ta" data-field="debnote" data-i="${i}" rows="2" aria-label="토론 ${i + 1} 우리 의견 메모" placeholder="우리 의견: 누가 어떤 말을 했나요?">${esc(state.debate.note[i])}</textarea>
-        ${sttBlockHTML(i)}
-      </div>
-      <div class="al-block" id="alBlock${i}">
-        <textarea class="ta" data-field="debtext" data-i="${i}" rows="3" aria-label="토론 ${i + 1} 내 생각 쓰기" placeholder="내 생각을 자유롭게 써 보세요">${esc(state.debate.text[i])}</textarea>
-      </div>
+      ${pc ? `<div class="side-row">
+        <button class="side pro" data-side="pro" data-i="${i}" aria-pressed="${state.debate.side[i] === 'pro'}">찬성<small>${esc(d.sides.pro)}</small></button>
+        <button class="side con" data-side="con" data-i="${i}" aria-pressed="${state.debate.side[i] === 'con'}">반대<small>${esc(d.sides.con)}</small></button>
+      </div>` : `<p class="small" style="margin:0">찬성·반대로 갈리는 주제가 아니라, 함께 이야기해 보는 주제예요.</p>`}
+      ${oldRecHTML(i)}
     </div>`;
   }).join('')}
+  <article class="sum-card" id="sumCard">
+    <h3>📝 토론 정리: 내 주장 1줄 + 근거 2개</h3>
+    <p class="small" style="margin:0">이야기한 주제 하나를 골라 내 말로 정리해 봐. 이 세 줄이 ④ 논술의 뼈대가 돼요.</p>
+    <div class="topic-pick" role="group" aria-label="정리할 토론 주제">
+      ${B.debate.map((d, i) => `<button data-sumtopic="${i}" aria-pressed="${S.topic === i}">토론 ${i + 1}</button>`).join('')}
+    </div>
+    <div id="sumTopic">${sumTopicHTML()}</div>
+    <label class="sum-label" for="sumClaim"><span class="tagno">주장</span>내 주장 1줄</label>
+    <input class="sum-in" id="sumClaim" data-field="sumclaim" maxlength="120" autocomplete="off" placeholder="나는 ~라고 생각한다." value="${esc(S.claim)}">
+    <label class="sum-label" for="sumR0"><span class="tagno">①</span>근거 1</label>
+    <textarea class="ta" id="sumR0" data-field="sumreason" data-i="0" rows="2" maxlength="300" placeholder="왜냐하면 … (책 장면을 하나 넣어 봐)">${esc(S.reasons[0])}</textarea>
+    <label class="sum-label" for="sumR1"><span class="tagno">②</span>근거 2</label>
+    <textarea class="ta" id="sumR1" data-field="sumreason" data-i="1" rows="2" maxlength="300" placeholder="또 다른 까닭은 …">${esc(S.reasons[1])}</textarea>
+    <p class="arc-meta" id="sumSaved" style="margin:6px 0 0">쓰는 대로 자동 저장돼요</p>
+  </article>
   ${fbViewHTML('debate')}
   <div class="stage-foot">
     <button class="btn primary big" id="debDoneBtn" data-act="debDone"></button>
@@ -1024,13 +1103,10 @@ function applyMode(){
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
   });
-  for(let i = 0; i < 3; i++){
-    const tg = $('tgBlock' + i), al = $('alBlock' + i);
-    if(tg) tg.classList.toggle('hide', !together);
-    if(al) al.classList.toggle('hide', together);
-  }
   const tb = $('timerBox');
   if(tb) tb.classList.toggle('hide', !together);
+  const gb = $('guideBox');
+  if(gb) gb.innerHTML = guideHTML();
   renderTimer();
 }
 function refreshDebate(){
@@ -1044,7 +1120,7 @@ function setMode(mode){
   if(mode !== 'together' && mode !== 'alone') return;
   state.debate.mode = mode;
   store.set(K.mode, mode);
-  if(mode === 'alone'){ pauseTimer(); sttStop(); }
+  if(mode === 'alone') pauseTimer();
   applyMode();
 }
 function pickSide(i, side){
@@ -1053,127 +1129,39 @@ function pickSide(i, side){
   if(v) store.set(K.debSide(i), v); else store.del(K.debSide(i));
   const card = $('debCard' + i);
   if(card) card.querySelectorAll('.side').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.side === v)));
+  if(state.debate.sum.topic === i) saveSum();
 }
+/* 토론 정리 저장: read12.book.<책>.debate.sum 하나에 JSON으로. 입장(side)은 고른 주제의 찬반 선택을 함께 담아요. */
+function saveSum(){
+  const S = state.debate.sum;
+  S.side = state.debate.side[S.topic] || '';
+  S.at = isoNow();
+  if(!S.claim.trim() && !S.reasons[0].trim() && !S.reasons[1].trim()) store.del(K.debSum);
+  else store.set(K.debSum, JSON.stringify({ v: 1, topic: S.topic, side: S.side, claim: S.claim, reasons: [S.reasons[0], S.reasons[1]], at: S.at }));
+  const sv = $('sumSaved');
+  if(sv) sv.textContent = S.claim.trim() || S.reasons[0].trim() || S.reasons[1].trim() ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
+  const st = $('sumTopic');
+  if(st) st.innerHTML = sumTopicHTML();
+}
+function pickSumTopic(i){
+  if(!(i >= 0 && i < B.debate.length)) return;
+  state.debate.sum.topic = i;
+  document.querySelectorAll('[data-sumtopic]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.sumtopic) === i)));
+  saveSum();
+}
+const sumFilled = () => { const S = state.debate.sum; return [S.claim, S.reasons[0], S.reasons[1]].filter(x => x.trim()).length; };
 
-/* ── 토론 말로 받아쓰기 (브라우저 음성 인식, 한국어) ──
-   녹음 파일은 만들지 않고, 글자로 바뀐 말만 주제별로 저장해요. */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-const stt = { rec: null, on: false, want: false, i: -1, who: '', turn: 0, quick: 0, startedAt: 0 };
+/* 예전 받아쓰기 기록(2026-12-29 전) — 기록 보관함에서 읽기만 해요. */
 function whoName(i, who){
   const d = B.debate[i];
   if(d && d.sides) return who === 'a' ? '찬성' : '반대';
   return who === 'a' ? '나' : '부모님';
 }
-function talkListHTML(i, editable){
-  return state.debate.talk[i].map((x, k) => `<li>
+function talkListHTML(i){
+  return state.debate.talk[i].map(x => `<li>
       <span class="who ${x.who}">${whoName(i, x.who)}</span>
       <span class="say">${esc(x.text)}</span>
-      ${editable ? `<button class="x" data-talkdel="${i}" data-k="${k}" aria-label="이 줄 지우기">✕</button>` : ''}
     </li>`).join('');
-}
-function sttBlockHTML(i){
-  if(!SR) return '';
-  return `<div class="stt" id="stt${i}">
-    <p class="stt-h"><b>🎙 말로 받아쓰기</b><span class="small">말할 사람 차례를 누르고 말해요. 한 번 더 누르면 멈춰요.</span></p>
-    <div class="stt-row">
-      <button class="btn ghost small stt-btn" data-stt="${i}" data-who="a" aria-pressed="false">🎤 ${whoName(i, 'a')} 차례</button>
-      <button class="btn ghost small stt-btn" data-stt="${i}" data-who="b" aria-pressed="false">🎤 ${whoName(i, 'b')} 차례</button>
-    </div>
-    <p class="stt-live" id="sttLive${i}" aria-live="polite"></p>
-    <ul class="talk" id="talk${i}">${talkListHTML(i, true)}</ul>
-  </div>`;
-}
-function sttUI(){
-  document.querySelectorAll('.stt-btn').forEach(b => {
-    const on = stt.on && Number(b.dataset.stt) === stt.i && b.dataset.who === stt.who;
-    b.classList.toggle('rec', on);
-    b.setAttribute('aria-pressed', String(on));
-    const i = Number(b.dataset.stt);
-    b.textContent = (on ? '⏹ 듣는 중… ' : '🎤 ') + whoName(i, b.dataset.who) + (on ? '' : ' 차례');
-  });
-}
-function sttLive(t){
-  const el = $('sttLive' + stt.i);
-  if(el) el.textContent = t ? '🎧 ' + t : '';
-}
-function saveTalk(i){
-  const arr = state.debate.talk[i];
-  if(arr.length) store.set(K.debTalk(i), JSON.stringify(arr)); else store.del(K.debTalk(i));
-  const ul = $('talk' + i);
-  if(ul) ul.innerHTML = talkListHTML(i, true);
-}
-function sttAdd(t){
-  t = String(t || '').trim();
-  if(!t || stt.i < 0) return;
-  const arr = state.debate.talk[stt.i];
-  const last = arr[arr.length - 1];
-  if(last && last.who === stt.who && last.turn === stt.turn){ last.text += ' ' + t; }
-  else arr.push({ who: stt.who, text: t, at: isoNow(), turn: stt.turn });
-  saveTalk(stt.i);
-}
-function sttMake(){
-  const r = new SR();
-  r.lang = 'ko-KR';
-  r.continuous = false;      // 안드로이드 크롬에서 같은 말이 겹쳐 적히는 문제를 피하려고 한 마디씩 듣고 다시 켜요.
-  r.interimResults = true;
-  r.maxAlternatives = 1;
-  r.onresult = e => {
-    let interim = '';
-    for(let k = e.resultIndex; k < e.results.length; k++){
-      const res = e.results[k];
-      if(res.isFinal) sttAdd(res[0].transcript); else interim += res[0].transcript;
-    }
-    sttLive(interim);
-  };
-  r.onerror = e => {
-    const er = e && e.error;
-    if(er === 'not-allowed' || er === 'service-not-allowed'){ stt.want = false; toast('마이크를 쓸 수 있게 허락해 주세요. 주소창 옆 설정에서 바꿀 수 있어요.'); }
-    else if(er === 'network'){ stt.want = false; toast('받아쓰기는 인터넷이 연결돼 있어야 해요.'); }
-    else if(er === 'audio-capture'){ stt.want = false; toast('마이크를 찾지 못했어요.'); }
-  };
-  r.onend = () => {
-    if(stt.rec !== r) return;
-    sttLive('');
-    if(stt.want){
-      stt.quick = (Date.now() - stt.startedAt < 1000) ? stt.quick + 1 : 0;
-      if(stt.quick < 5){
-        try{ stt.startedAt = Date.now(); r.start(); return; }catch(err){}
-      }
-    }
-    stt.rec = null; stt.on = false; stt.want = false;
-    sttUI();
-  };
-  return r;
-}
-function sttStart(i, who){
-  if(!SR || !(i >= 0 && i < 3) || (who !== 'a' && who !== 'b')) return;
-  if(stt.on && stt.i === i){
-    if(stt.who === who){ sttStop(); return; }
-    stt.who = who; stt.turn++;
-    sttUI();
-    return;
-  }
-  if(stt.on) sttStop();
-  stt.i = i; stt.who = who; stt.turn++; stt.want = true; stt.quick = 0;
-  let r;
-  try{ r = sttMake(); stt.rec = r; stt.startedAt = Date.now(); r.start(); stt.on = true; }
-  catch(err){ stt.rec = null; stt.on = false; stt.want = false; toast('받아쓰기를 시작하지 못했어요.'); }
-  sttUI();
-}
-function sttStop(){
-  stt.want = false;
-  const r = stt.rec;
-  stt.rec = null; stt.on = false;
-  if(r){ try{ r.stop(); }catch(err){} }
-  sttLive('');
-  sttUI();
-}
-function delTalk(i, k){
-  const arr = state.debate.talk[i];
-  if(!arr || !arr[k]) return;
-  if(!window.confirm('이 줄을 지울까요?')) return;
-  arr.splice(k, 1);
-  saveTalk(i);
 }
 
 /* ── 3분 타이머 ── */
@@ -1228,6 +1216,39 @@ function resetTimer(){
 }
 
 /* ── ④ 논술 쓰기 ── */
+/* ③ 토론 정리(주장 1줄 + 근거 2개)를 논술의 뼈대로 보여 줘요. 본문이 비어 있으면 뼈대를 본문에 넣을 수 있어요. */
+function boneHTML(){
+  const S = state.debate.sum;
+  const n = sumFilled();
+  const row = (tag, v, ph) => `<li class="${v.trim() ? '' : 'empty'}"><b>${tag}</b><span>${v.trim() ? esc(v) : ph}</span></li>`;
+  return `<h3>🦴 ③ 토론에서 만든 뼈대</h3>
+    ${n ? `<p class="small" style="margin:0 0 8px">토론 ${S.topic + 1}에서 정리한 내 생각이에요. 논술 주제에 맞게 고쳐 쓰고, 마무리를 붙이면 한 편이 돼요.</p>` : `<p class="small" style="margin:0 0 8px">③ 토론에서 내 주장 1줄과 근거 2개를 써 두면 여기에 보여요.</p>`}
+    <ol>
+      ${row('주장', S.claim, '아직 비어 있어요')}
+      ${row('근거 1', S.reasons[0], '아직 비어 있어요')}
+      ${row('근거 2', S.reasons[1], '아직 비어 있어요')}
+    </ol>
+    <div class="chips">
+      ${n && !(state.essay.text || '').trim() ? '<button class="linkbtn" data-act="boneInsert" style="font-size:13px">✍️ 뼈대를 본문에 넣고 시작하기</button>' : ''}
+      <button class="linkbtn" data-go="debate" style="font-size:13px">③ 토론 정리 고치기</button>
+    </div>`;
+}
+function insertBone(){
+  const S = state.debate.sum;
+  if((state.essay.text || '').trim() || !sumFilled()) return;
+  const parts = [S.claim.trim()];
+  if(S.reasons[0].trim()) parts.push('첫째, ' + S.reasons[0].trim());
+  if(S.reasons[1].trim()) parts.push('둘째, ' + S.reasons[1].trim());
+  const t = parts.filter(Boolean).join('\n\n') + '\n\n';
+  state.essay.text = t;
+  store.set(K.essText, t);
+  const ta = $('essayText');
+  if(ta){ ta.value = t; ta.focus(); try{ ta.setSelectionRange(t.length, t.length); }catch(e){} }
+  updateEssayLive();
+  const bb = $('boneBox');
+  if(bb) bb.innerHTML = boneHTML();
+  toast('뼈대를 넣었어요. 주제에 맞게 다듬고 마무리를 써 보자!');
+}
 function renderEssay(){
   const e = B.essay;
   $('view-essay').innerHTML = `
@@ -1245,6 +1266,7 @@ function renderEssay(){
     </div>
     <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
   </article>
+  <div id="boneBox" class="bone">${boneHTML()}</div>
   ${fbViewHTML('essay')}
   <article class="editor">
     <div class="counter">
@@ -1571,7 +1593,6 @@ function renderArchive(){
   const rec = state.essay.done;
   const { withSp, noSp } = essayCounts();
   const cc = state.essay.c.filter(Boolean).length;
-  const sideName = s => s === 'pro' ? '찬성' : s === 'con' ? '반대' : '';
   const auto = essayAuto();
   const fbBlock = t => isParent() ? fbEditHTML(t) : fbViewHTML(t);
 
@@ -1606,19 +1627,25 @@ function renderArchive(){
 
   <article class="arc-card">
     <h3>③ 토론 <span class="arc-meta">${state.debate.done ? fmtDate(state.debate.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
+    <div class="arc-item">
+      <p class="arc-q">📝 토론 정리 (토론 ${state.debate.sum.topic + 1})</p>
+      ${sumFilled() ? `
+        ${state.debate.sum.claim.trim() ? `<p class="arc-a"><span class="arc-meta">내 주장</span><br>${esc(state.debate.sum.claim)}</p>` : ''}
+        ${state.debate.sum.reasons.map((r, k) => r.trim() ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">근거 ${k + 1}</span><br>${esc(r)}</p>` : '').join('')}`
+        : '<p class="arc-a empty">아직 쓰지 않았어요.</p>'}
+    </div>
     ${B.debate.map((d, i) => {
       const side = state.debate.side[i], note = state.debate.note[i].trim(), text = state.debate.text[i].trim();
       const talk = state.debate.talk[i];
-      const has = !!(side || note || text || talk.length);
+      const old = !!(note || text || talk.length);
       return `
       <div class="arc-item">
         <p class="arc-q">토론 ${i + 1}. ${esc(d.q)}</p>
-        ${!has ? '<p class="arc-a empty">아직 답이 없어요.</p>' : `
-          ${side ? `<p class="arc-meta">입장: ${sideName(side)} — ${esc((d.sides && d.sides[side]) || '')}</p>` : ''}
+        ${side ? `<p class="arc-meta">입장: ${sideName(side)} — ${esc((d.sides && d.sides[side]) || '')}</p>` : (d.sides ? '<p class="arc-meta">입장을 고르지 않았어요.</p>' : '')}
+        ${old ? `<p class="arc-meta" style="margin-top:6px">📎 예전 기록</p>
           ${note ? `<p class="arc-a"><span class="arc-meta">함께 토론 메모</span><br>${esc(state.debate.note[i])}</p>` : ''}
           ${text ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">혼자 쓴 답</span><br>${esc(state.debate.text[i])}</p>` : ''}
-          ${talk.length ? `<p class="arc-meta" style="margin-top:6px">🎙 받아쓰기 ${talk.length}줄</p><ul class="talk">${talkListHTML(i, false)}</ul>` : ''}
-        `}
+          ${talk.length ? `<p class="arc-meta" style="margin-top:6px">🎙 받아쓰기 ${talk.length}줄</p><ul class="talk">${talkListHTML(i)}</ul>` : ''}` : ''}
       </div>`;
     }).join('')}
     ${fbBlock('debate')}
@@ -1673,7 +1700,7 @@ function renderArchive(){
     <p class="small" style="margin:0 0 10px">이 기기에 저장된 12권 모든 책의 답안과 완료 표시를 한꺼번에 지워요.</p>
     <button class="btn danger" id="btnReset" data-act="resetShow">전체 기록 초기화</button>
     <div id="resetConfirm" class="confirm hide">
-      <p style="margin:0"><b>정말 모두 지울까요?</b><br>12권 모든 책의 읽기 전·읽는 중·토론·논술에 쓴 답, 받아쓰기, 손글씨 사진, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
+      <p style="margin:0"><b>정말 모두 지울까요?</b><br>12권 모든 책의 읽기 전·읽는 중·토론·논술에 쓴 답, 토론 정리, 손글씨 사진, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
       <div class="row">
         <button class="btn ghost" data-act="resetCancel">취소</button>
         <button class="btn danger solid" data-act="resetGo">모두 지우기</button>
@@ -1691,9 +1718,14 @@ function fillSample(){
     if(S.pre[i] != null && state.pre.q[i] != null){ if(!state.pre.q[i].trim()){ state.pre.q[i] = S.pre[i]; store.set(K.preQ(i), S.pre[i]); } else kept++; }
     if(!state.during.a[i].trim()){ state.during.a[i] = S.during[i]; store.set(K.durA(i), S.during[i]); } else kept++;
     if(!state.during.g[i]){ state.during.g[i] = true; store.set(K.durG(i), '1'); }
-    if(!state.debate.note[i].trim()){ state.debate.note[i] = S.debateNote[i]; store.set(K.debNote(i), S.debateNote[i]); } else kept++;
-    if(!state.debate.text[i].trim()){ state.debate.text[i] = S.debateText[i]; store.set(K.debText(i), S.debateText[i]); } else kept++;
     if(B.debate[i].sides && !state.debate.side[i]){ state.debate.side[i] = S.debateSide[i]; store.set(K.debSide(i), S.debateSide[i]); }
+  }
+  if(S.debateSum){
+    if(!sumFilled()){
+      const sm = state.debate.sum;
+      sm.topic = Number(S.debateSum.topic) || 0; sm.claim = S.debateSum.claim || ''; sm.reasons = [(S.debateSum.reasons || [])[0] || '', (S.debateSum.reasons || [])[1] || ''];
+      saveSum();
+    } else kept++;
   }
   if(!state.essay.text.trim()){ state.essay.text = S.essay; store.set(K.essText, S.essay); } else kept++;
   for(let i = 0; i < B.essay.conditions.length; i++){
@@ -1708,13 +1740,12 @@ function fillSample(){
 
 /* ── 전체 초기화 ── */
 function resetAll(){
-  sttStop();
   store.keys().forEach(k => store.del(k));
   pdb.clear().catch(() => {});
   forgetPhotoURLs();
   state.pre = { q: B.pre.map(() => ''), done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
-  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
@@ -1742,7 +1773,7 @@ async function exportRecords(){
   const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = '책탐험대-기록-' + ymd + '.json';
+  a.download = '속닥속닥-기록-' + ymd + '.json';
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -1756,7 +1787,7 @@ function readImportFile(file){
     const o = jparse(r.result);
     const ok = o && o.app === BACKUP_APP && o.data && typeof o.data === 'object'
       && Object.keys(o.data).every(k => k.indexOf('read12.') === 0 && typeof o.data[k] === 'string');
-    if(!ok){ pendingImport = null; pendingPhotos = null; toast('책 탐험대 기록 파일이 아니에요. 다른 파일을 골라 주세요.'); return; }
+    if(!ok){ pendingImport = null; pendingPhotos = null; toast('속닥속닥 기록 파일이 아니에요. 다른 파일을 골라 주세요.'); return; }
     pendingImport = o.data;
     pendingPhotos = Array.isArray(o.photos)
       ? o.photos.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id) && typeof x.data === 'string' && x.data.indexOf('data:image/') === 0).slice(0, 12)
@@ -1772,7 +1803,6 @@ async function applyImport(){
   if(!pendingImport) return;
   const data = pendingImport, photos = pendingPhotos || [];
   pendingImport = null; pendingPhotos = null;
-  sttStop();
   store.keys().forEach(k => store.del(k));
   Object.keys(data).forEach(k => store.set(k, data[k]));
   forgetPhotoURLs();
@@ -1788,7 +1818,7 @@ async function applyImport(){
   }catch(e){}
   state.pre = { q: B.pre.map(() => ''), done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
-  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
   clearInterval(timer.id); timer.id = null; timer.running = false; timer.left = 180;
@@ -1841,7 +1871,7 @@ function closeModal(){ $('modal').classList.add('hide'); }
 
 /* ── 화면 전환 ── */
 const PARENT = { home: null, intro: 'home', pre: 'intro', during: 'intro', debate: 'intro', essay: 'intro', done: 'intro', archive: 'home' };
-const TITLES = { home: '책 탐험대', intro: '책 소개', pre: '① 읽기 전 질문', during: '② 읽는 중 질문', debate: '③ 토론', essay: '④ 논술 쓰기', done: '완성!', archive: '기록 보관함' };
+const TITLES = { home: '속닥속닥', intro: '책 소개', pre: '① 읽기 전 질문', during: '② 읽는 중 질문', debate: '③ 토론', essay: '④ 논술 쓰기', done: '완성!', archive: '기록 보관함' };
 let cur = 'home';
 function updateTopTag(){
   const tag = $('topTag');
@@ -1857,7 +1887,7 @@ function go(view){
     const nb = BOOKS.find(b => b.id === store.get(BOOK_KEY) && playable(b)) || BOOKS.find(playable);
     if(nb) setBook(nb);
   }
-  if(cur === 'debate' && view !== 'debate'){ pauseTimer(); sttStop(); }
+  if(cur === 'debate' && view !== 'debate') pauseTimer();
   cur = view;
   ss.set('read12.ui.view', view);
   document.querySelectorAll('.view').forEach(v => v.classList.add('hide'));
@@ -1903,7 +1933,12 @@ function doAct(act){
     case 'parentOff': ss.set(PARENT_KEY, ''); renderArchive(); toast('부모 모드를 껐어요.'); break;
     case 'preDone': if(state.pre.done) toast('①단계는 이미 완료했어요!'); else setDone('pre'); break;
     case 'durDone': if(state.during.done) toast('②단계는 이미 완료했어요!'); else setDone('during'); break;
-    case 'debDone': if(state.debate.done) toast('③단계는 이미 완료했어요!'); else setDone('debate'); break;
+    case 'boneInsert': insertBone(); break;
+    case 'debDone':
+      if(state.debate.done) toast('③단계는 이미 완료했어요!');
+      else if(!state.debate.sum.claim.trim()){ toast('토론 정리에 내 주장 1줄을 먼저 써 볼까?'); const c = $('sumClaim'); if(c){ c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.focus({ preventScroll: true }); } }
+      else { if(sumFilled() < 3) toast('근거도 2개 채우면 ④ 논술이 훨씬 쉬워져요.'); setDone('debate'); }
+      break;
     case 'essaySubmit': submitEssay(); break;
     case 'writeMore': $('essayShort').innerHTML = ''; if($('essayText')) $('essayText').focus(); break;
     case 'submitAnyway': saveEssayDone(true); break;
@@ -1918,14 +1953,13 @@ function doAct(act){
 
 /* ── 이벤트 (한 곳에서 위임) ── */
 document.addEventListener('click', e => {
-  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-stt],[data-talkdel],[data-open],[data-oldbook]');
+  const tg = e.target.closest('[data-go],[data-book],[data-side],[data-mode],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-sumtopic],[data-open],[data-oldbook]');
   if(!tg) return;
   if(tg.dataset.open){ openBook(tg.dataset.open); return; }
   if(tg.dataset.oldbook){ openRetired(tg.dataset.oldbook); return; }
   if(tg.dataset.photoDel){ delPhoto(tg.dataset.photoDel); return; }
   if(tg.dataset.photoOpen){ openPhoto(tg.dataset.photoOpen); return; }
-  if(tg.dataset.stt){ sttStart(Number(tg.dataset.stt), tg.dataset.who); return; }
-  if(tg.dataset.talkdel){ delTalk(Number(tg.dataset.talkdel), Number(tg.dataset.k)); return; }
+  if(tg.dataset.sumtopic){ pickSumTopic(Number(tg.dataset.sumtopic)); return; }
   if(tg.dataset.go){ go(tg.dataset.go); return; }
   if(tg.dataset.book){ openBookModal(tg.dataset.book); return; }
   if(tg.dataset.side){ pickSide(Number(tg.dataset.i), tg.dataset.side); return; }
@@ -1941,8 +1975,8 @@ document.addEventListener('input', e => {
   const i = Number(t.dataset.i);
   if(t.dataset.field === 'pre'){ state.pre.q[i] = t.value; store.set(K.preQ(i), t.value); }
   else if(t.dataset.field === 'dur'){ state.during.a[i] = t.value; store.set(K.durA(i), t.value); }
-  else if(t.dataset.field === 'debnote'){ state.debate.note[i] = t.value; store.set(K.debNote(i), t.value); }
-  else if(t.dataset.field === 'debtext'){ state.debate.text[i] = t.value; store.set(K.debText(i), t.value); }
+  else if(t.dataset.field === 'sumclaim'){ state.debate.sum.claim = t.value; saveSum(); }
+  else if(t.dataset.field === 'sumreason' && (i === 0 || i === 1)){ state.debate.sum.reasons[i] = t.value; saveSum(); }
   else if(t.dataset.field === 'essay'){ state.essay.text = t.value; store.set(K.essText, t.value); updateEssayLive(); }
   else if(t.dataset.field === 'fb' && FB_NAME[t.dataset.t]){ setFbText(t.dataset.t, t.value); }
 });
@@ -1964,7 +1998,6 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && $('photoViewer')){ closePhoto(); return; }
   if(e.key === 'Escape' && !$('modal').classList.contains('hide')) closeModal();
 });
-document.addEventListener('visibilitychange', () => { if(document.hidden) sttStop(); });
 
 /* ── 시작 ── */
 function init(){
