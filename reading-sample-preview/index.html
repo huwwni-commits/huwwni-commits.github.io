@@ -1,0 +1,2411 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f3a68">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="속닥속닥">
+<title>속닥속닥 미리보기 — 독서·토론·논술</title>
+<style>
+/* 속닥속닥 — 독서·토론·논술 미니앱 (2026-12-29 이름 확정, 예전 이름: 책 탐험대)
+   2026-12-29 디자인 C안(정훈님 결정): 남색 + 노랑 포인트, 다크 모드와 상관없이 항상 밝은 화면.
+   바탕 #f5f7fb · 카드 #fff · 남색 #1f3a68(진한 #142848) · 노랑 #fcc419(연노랑 #fff3bf) · 글씨 #1a2233.
+   찬성 초록 #177a42 · 반대 빨강 #c9342b. 서재 위 '내 책장 n/12', ①② 질문은 한 화면에 하나씩,
+   ③ 토론은 찬반 보드 + 진행자 카드 + 생각 뼈대 그림, 부모님 화면 따로, 첨삭 결과 자리(AI는 아직 없음).
+   2026-12-29 오후(정훈님 피드백): 첫 화면 = 서재(12권 + 내 책장), 책을 누르면 책 화면(소개·4단계 지도 합침),
+   단계 완료 버튼 없이 다 쓰면 저절로 완료, ③ 토론은 부모님 토론·찬반 대신 '생각 키우기'(주제 고르기 → 장면 → 내 생각 →
+   다른 생각 → 주장 1줄·근거 2개), 부모님 화면은 아이 앱에서 빼고 부모용 페이지(parent.html = index.html?app=parent)로.
+   2026-12-29 저녁(5곳 피드백): ③ 맨 앞에 '읽은 후 정리'(인물 관계·줄거리), ③은 모든 칸을 써야 완료(빈 칸 안내),
+   '다른 사람이라면?'에 책 인물 힌트·문장 틀, 생각 키우기 주제 1번은 ④ 논술과 이어지는 추천 주제,
+   부모용 페이지에 4자리 잠금·같은 기기 안내·책별 요약(부모님용)·초기화는 맨 아래에 따로.
+   글씨는 제목 Jua · 본문 Pretendard(기기에 있을 때만, 없으면 기본 글꼴).
+   외부 인터넷은 쓰지 않아요: data.js · assets/mascot/*.webp 만 읽습니다.
+   캐릭터: 책(읽기·토론) · 연필(논술 쓰기) · 지우개(자동 점검·고쳐쓰기), 표정 6가지
+   (basic 기본 · thinking 생각 중 · praise 칭찬 · idea 힌트 · curious 궁금 · like 격려).
+   그림 경로와 이름은 아래 스크립트의 MASCOT 한 곳에서만 정해요. */
+
+:root{
+  color-scheme: light;
+  /* 2026-12-29 C안: 남색 + 노랑 포인트, 항상 밝게 */
+  --bg:#f5f7fb; --card:#ffffff; --card2:#f0f3f9;
+  --ink:#1a2233; --sub:#55607a; --line:#dce2ee; --line2:#e9edf5;
+  --main:#1f3a68; --main-d:#142848; --main-soft:#e6ecf6; --accent-ink:#1f3a68;
+  --yellow:#fcc419; --yellow-soft:#fff3bf;
+  --red:#c9342b; --red-soft:#fde8e5;
+  --ok:#177a42; --ok-soft:#e1f4e9;
+  --wood:#9aa8c2; --wood-d:#6b7a99;
+  --shadow:0 2px 0 rgba(31,58,104,.08);
+  --lineh:28px;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;border-radius:14px;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.hide{display:none!important}
+
+/* ── 머리말 ── */
+header{position:sticky;top:0;z-index:30;background:var(--main);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.top{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.back{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;line-height:1}
+.back:active{transform:scale(.95)}
+#topTitle{flex:1;min-width:0;margin:0;font:400 clamp(21px,5.6vw,26px)/1.15 "Jua","Pretendard",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-tag{flex:none;font-weight:700;font-size:12px;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(34px + env(safe-area-inset-bottom))}
+.small{font-size:13.5px;color:var(--sub);line-height:1.5}
+h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-title .cnt{font:700 12px/1.3 "Pretendard",sans-serif;color:var(--sub);background:var(--card);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+
+/* ── 버튼 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:14px;font:700 16px/1.25 "Pretendard",sans-serif;border:2px solid transparent;background:var(--card2);color:var(--ink);transition:transform .06s, filter .15s;text-align:center}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.primary{background:var(--main);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.primary:active{filter:brightness(.94)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--card);border-color:var(--red);color:var(--red)}
+.btn.danger.solid{background:var(--red);color:#fff}
+.btn.big{width:100%;min-height:56px;font:400 21px "Jua","Pretendard",sans-serif}
+.btn.small{min-height:44px;padding:7px 14px;font-size:14.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.done{background:var(--main-soft);color:var(--accent-ink);border-color:var(--main);box-shadow:none}
+.linkbtn{min-height:44px;padding:6px 8px;font:700 13.5px "Pretendard",sans-serif;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;border-radius:10px}
+
+.pill{display:inline-block;font:700 12px/1.35 "Pretendard",sans-serif;color:var(--accent-ink);background:var(--main-soft);padding:4px 10px;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.chip{font:700 12.5px/1.35 "Pretendard",sans-serif;color:var(--sub);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+
+/* ── 책 표지(책등) ── */
+.cover{position:relative;display:flex;flex-direction:column;color:#fff;overflow:hidden;border-radius:5px 10px 10px 5px;padding:9px 8px 9px 14px;
+  background:linear-gradient(155deg, rgba(255,255,255,.20), rgba(0,0,0,.24)), var(--c,#1a7d52);
+  box-shadow:inset 7px 0 0 rgba(0,0,0,.18), inset -2px 0 0 rgba(255,255,255,.22), 0 4px 8px rgba(0,0,0,.20);
+  text-align:left;transition:transform .08s}
+.cover .no{font:700 10.5px/1 "Pretendard",sans-serif;opacity:.85;letter-spacing:.03em}
+.cover .em{font-size:24px;line-height:1;margin:5px 0 4px}
+.cover .nm{font:400 13px/1.22 "Jua","Pretendard",sans-serif;word-break:keep-all}
+.cover .au{font:600 10.5px/1.2 "Pretendard",sans-serif;opacity:.92;margin-top:auto;padding-top:4px}
+.cover .ribbon{position:absolute;top:5px;right:-1px;background:var(--yellow);color:#3a2a00;font:700 9.5px/1 "Pretendard",sans-serif;padding:4px 6px;border-radius:6px 0 0 6px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cover .ribbon.soon{background:rgba(255,255,255,.92);color:#3a2f20}
+.hero-cover{flex:none;width:108px;aspect-ratio:3/4.25;padding:11px 10px 11px 17px}
+.hero-cover .no{font-size:11.5px}
+.hero-cover .em{font-size:34px;margin:8px 0 6px}
+.hero-cover .nm{font-size:15px;line-height:1.25}
+.hero-cover .au{font-size:11.5px}
+.hero-cover .ribbon{font-size:10px;padding:4px 7px;top:7px}
+
+/* ── 서재(홈) ── */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow)}
+.hero-top{display:flex;gap:14px;align-items:flex-start}
+.hero-info{flex:1;min-width:0}
+.hero-info h2{font:400 24px/1.2 "Jua","Pretendard",sans-serif;margin:6px 0 3px;word-break:keep-all}
+.meta{font-size:13px;color:var(--sub);margin:0;line-height:1.45}
+.sum{font-size:14.5px;line-height:1.55;margin:8px 0 0;word-break:keep-all}
+.prog{margin-top:14px}
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:14px;margin-bottom:6px}
+.prog-head b{font:400 19px "Jua","Pretendard",sans-serif}
+.bar{height:10px;border-radius:999px;background:var(--line2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:var(--main);border-radius:999px;transition:width .35s}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;border-radius:12px;background:var(--card2);border:1.5px dashed var(--line);font:700 12px/1.2 "Pretendard",sans-serif;color:var(--sub);text-align:center}
+.st b{font:400 16px "Jua","Pretendard",sans-serif;display:block;line-height:1.1}
+.st.done{background:var(--main);border:1.5px solid var(--main);color:#fff}
+.st.done b::after{content:" ✓"}
+.st.now{border:2px solid var(--main);background:var(--card);color:var(--ink)}
+.cta-row{display:grid;gap:8px;margin-top:14px}
+.cta-row .btn.ghost{min-height:46px}
+.hero-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+.sec{margin-top:26px}
+.shelves{display:grid;gap:14px;margin-top:12px}
+.shelf{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 12px 12px;box-shadow:var(--shadow)}
+.shelf-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.theme-chip{font:400 14px/1.2 "Jua","Pretendard",sans-serif;color:#fff;background:var(--c);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.shelf-head h3{font:400 18px/1.2 "Jua","Pretendard",sans-serif;margin:0}
+.theme-q{flex-basis:100%;margin:0;font-size:13px;color:var(--sub);line-height:1.45}
+.shelf-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end;padding:0 3px 13px;position:relative}
+.shelf-books::after{content:"";position:absolute;left:-7px;right:-7px;bottom:0;height:9px;border-radius:4px;background:linear-gradient(180deg,var(--wood),var(--wood-d));box-shadow:0 3px 4px rgba(0,0,0,.18)}
+.bk{display:block;padding:0;background:none;border:0;text-align:left;border-radius:8px 8px 4px 4px}
+.bk .cover{width:100%;aspect-ratio:3/4.3}
+.bk .cover .nm{font-size:clamp(11px,3.25vw,13.5px)}
+.bk.now .cover{outline:3px solid var(--yellow);outline-offset:2px}
+.bk.soon .cover{filter:saturate(.82) brightness(.97)}
+.bk:active .cover{transform:translateY(2px)}
+.bk.now:active .cover{transform:translateY(2px)}
+
+/* ── 책 소개 & 4단계 지도 ── */
+.brief{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.bi-top{display:flex;gap:14px;align-items:flex-start}
+.brief .sum,.brief .why{margin-top:12px}
+.brief .sum b,.why b{display:block;font:400 15px/1.3 "Jua","Pretendard",sans-serif;color:var(--accent-ink);margin-bottom:2px}
+.brief .sum{font-size:14.5px;line-height:1.55;margin-bottom:0}
+.why{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
+.why p{margin:0}
+.map{display:grid;gap:8px}
+.map-step{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;min-height:68px;box-shadow:var(--shadow);width:100%}
+.map-step:active{transform:translateY(1px)}
+.mp-no{flex:none;width:40px;height:40px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:400 20px "Jua","Pretendard",sans-serif}
+.mp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mp-main b{font:400 18px/1.25 "Jua","Pretendard",sans-serif;color:var(--ink)}
+.mp-main small{font-size:12.5px;line-height:1.4;color:var(--sub)}
+.mp-state{flex:none;font:700 11.5px/1.2 "Pretendard",sans-serif;color:var(--sub);background:var(--card2);border-radius:999px;padding:5px 8px;white-space:nowrap}
+.map-step.done .mp-no{background:var(--ok)}
+.map-step.done .mp-state{color:var(--ok);background:var(--ok-soft)}
+.map-step.next{border:2px solid var(--yellow);background:var(--yellow-soft)}
+.map-step.next .mp-state{color:var(--ink);background:rgba(255,255,255,.55)}
+
+/* ── 단계 바로 가기 ── */
+.stepnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.stepnav button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:700 12px/1.2 "Pretendard",sans-serif;color:var(--sub);padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stepnav button b{font:400 17px/1.1 "Jua","Pretendard",sans-serif;display:block}
+.stepnav button.on{border-color:var(--main);background:var(--main);color:#fff}
+.stepnav button.done:not(.on){border-color:var(--main);color:var(--accent-ink);background:var(--main-soft)}
+
+/* ── 단계 머리 & 질문 카드 ── */
+.stage-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.sh-no{flex:none;width:44px;height:44px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font:400 22px "Jua","Pretendard",sans-serif}
+.stage-head h2{font:400 23px/1.2 "Jua","Pretendard",sans-serif;margin:1px 0 2px}
+.stage-head .small{margin:0}
+.stage-head>div{flex:1;min-width:0}
+
+/* ── 마스코트: 책=읽기·토론 · 연필=논술 · 지우개=자동 점검, 화면마다 하나씩 ── */
+.mascot{display:block;flex:none;width:64px;height:64px;object-fit:contain}
+.qtag{display:inline-block;margin-left:6px;font:700 12px/1.2 "Pretendard",sans-serif;color:#5f3dc4;background:#eee6ff;border-radius:999px;padding:4px 9px;vertical-align:1px}
+.crew{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 14px 8px 8px;margin:0 0 12px;box-shadow:var(--shadow)}
+.crew .imgs{display:flex;flex:none}
+.crew .imgs .mascot{width:58px;height:58px;margin-right:-12px}
+.crew p{margin:0 0 0 12px;font:400 16px/1.4 "Jua","Pretendard",sans-serif;color:var(--ink);word-break:keep-all}
+.shelf-head .mascot{width:52px;height:52px;margin:-6px -4px -6px auto}
+.shelf{border-top:5px solid var(--c)}
+.old-books .on{border-color:var(--main);color:var(--accent-ink)}
+.stage-head .mascot{width:60px;height:60px;margin:-8px -4px -6px 0}
+.hero-guide{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:16px;padding:6px 12px 6px 4px;margin-top:12px}
+.hero-guide p{margin:0;font:400 16px/1.4 "Jua","Pretendard",sans-serif;color:var(--ink);word-break:keep-all}
+.ac-head{display:flex;gap:8px;align-items:center}
+.ac-head>div{flex:1;min-width:0}
+.ac-head .mascot{width:58px;height:58px;margin:-4px 0 -4px -6px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--shadow)}
+.qcard.dur.read{border-color:var(--main);background:linear-gradient(0deg,var(--main-soft),var(--main-soft)) padding-box,var(--card) border-box}
+.qno{display:inline-block;font:400 14px/1.2 "Jua","Pretendard",sans-serif;color:#fff;background:var(--main);border-radius:999px;padding:4px 11px}
+.type-chip{font:700 11.5px/1.2 "Pretendard",sans-serif;color:var(--accent-ink);background:var(--main-soft);border-radius:999px;padding:4px 9px}
+.qtext{font:700 16.5px/1.5 "Pretendard",sans-serif;margin:6px 0 10px;word-break:keep-all}
+.ta{width:100%;min-height:76px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font:16px/1.55 "Pretendard",sans-serif;padding:10px 12px;display:block;word-break:normal;overflow-wrap:anywhere}
+.ta::placeholder{color:var(--sub);opacity:.78}
+.ta:focus{outline:3px solid var(--yellow);outline-offset:1px;border-color:var(--main)}
+.stage-foot{display:grid;gap:8px;margin-top:14px}
+
+.dur-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.range-chip{font:700 12.5px/1.35 "Pretendard",sans-serif;color:var(--accent-ink);background:var(--main-soft);padding:5px 10px;border-radius:12px;max-width:100%}
+.toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:5px 12px 5px 7px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:700 13.5px "Pretendard",sans-serif;color:var(--sub)}
+.toggle .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent;background:var(--card2);line-height:1}
+.toggle[aria-checked="true"]{border-color:var(--main);color:var(--accent-ink);background:var(--main-soft)}
+.toggle[aria-checked="true"] .tick{background:var(--main);border-color:var(--main);color:#fff}
+
+/* ── 토론 ── */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:5px;margin-top:10px}
+.seg-btn{min-height:56px;border-radius:12px;font:700 14px/1.2 "Pretendard",sans-serif;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.seg-btn small{font-weight:600;font-size:10.5px;opacity:.85;line-height:1.2}
+.seg-btn.on{background:var(--main);color:#fff}
+.side-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 8px}
+.side{min-height:62px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font:700 16px/1.2 "Pretendard",sans-serif;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:var(--ink)}
+.side small{font-weight:600;font-size:11.5px;color:var(--sub);line-height:1.25}
+.side.pro[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.side.pro[aria-pressed="true"] small{color:rgba(255,255,255,.92)}
+.side.con[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.side.con[aria-pressed="true"] small{color:rgba(255,255,255,.92)}
+
+/* ── 논술 ── */
+.brief .kind{display:inline-block;font:400 14px/1.25 "Jua","Pretendard",sans-serif;color:#fff;background:var(--main);padding:5px 11px;border-radius:999px}
+.topic{font:400 20px/1.4 "Jua","Pretendard",sans-serif;margin:10px 0 10px;word-break:keep-all}
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brief-box{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;color:var(--sub)}
+.brief-box b{display:block;font-size:11.5px;color:var(--sub);font-weight:700;margin-bottom:1px}
+.brief-box .big{font:400 19px "Jua","Pretendard",sans-serif;color:var(--ink)}
+.cond-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.cond-tags span{font-size:12.5px;font-weight:700;background:var(--yellow-soft);color:var(--ink);border-radius:8px;padding:4px 9px}
+.editor{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.counter{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:8px}
+.counter b{font:400 18px "Jua","Pretendard",sans-serif;color:var(--ink)}
+.essay-bar i{background:linear-gradient(90deg,#d99e00,var(--yellow))}
+.essay-bar i.ok{background:linear-gradient(90deg,var(--main),#ff922b)}
+.essay-bar .mark{position:absolute;top:-2px;bottom:-2px;left:70%;width:2px;background:var(--ink);opacity:.45}
+.ta.essay-ta{min-height:290px;font-size:16px;line-height:var(--lineh);padding:8px 12px;border-radius:12px;
+  background-color:var(--card2);
+  background-image:repeating-linear-gradient(180deg, transparent 0 27px, var(--line2) 27px 28px);
+  background-position:0 7px}
+.ta.essay-ta:focus{background-color:var(--card)}
+.checks{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow)}
+.checks h3{font:400 18px "Jua","Pretendard",sans-serif;margin:0 0 2px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.checks h3 .cnt2{font:700 12.5px "Pretendard",sans-serif;color:var(--sub)}
+.chk{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 0;cursor:pointer;font-size:15.5px;font-weight:600;border-bottom:1px dashed var(--line);position:relative}
+.chk:last-child{border-bottom:0}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chk .box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--card2);display:grid;place-items:center;color:transparent;font-size:16px;font-weight:800;line-height:1}
+.chk input:checked + .box{background:var(--main);border-color:var(--main);color:#fff}
+.chk input:focus-visible + .box{outline:3px solid var(--yellow);outline-offset:2px}
+.chk.auto{cursor:default;color:var(--sub);font-weight:700}
+.chk.auto .box{border-style:dashed;color:var(--sub);font-weight:700}
+.chk.auto.ok{color:var(--accent-ink)}
+.chk.auto.ok .box{background:var(--ok-soft);border:2px solid var(--ok);color:var(--ok)}
+.chk.auto small{font-weight:600;font-size:12px;color:var(--sub)}
+.submit-row{margin-top:14px;display:grid;gap:6px}
+.autochk .lead{margin:0 0 4px}
+.autochk .chk{align-items:flex-start;padding:8px 0}
+.autochk .chk .box{margin-top:2px}
+.autochk .chk small{display:block;font-size:13px;line-height:1.45;margin-top:2px}
+.autochk .chk b{font-weight:800}
+
+/* ── 부모 코멘트 ── */
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--yellow-soft);border:1.5px solid var(--yellow);text-align:left}
+.fb-title{display:block;font:400 16px/1.3 "Jua","Pretendard",sans-serif;margin-bottom:2px}
+.fb-text{margin:4px 0 2px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.stars{display:flex;gap:2px;margin:2px 0 6px}
+.star{width:44px;height:44px;font-size:27px;line-height:1;color:var(--line);display:grid;place-items:center;border-radius:10px}
+.star.on{color:var(--yellow)}
+.stars-ro{color:var(--yellow);font-size:18px;letter-spacing:1px}
+.fb .ta{background:var(--card)}
+.fb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+
+.react-banner{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--main);border-radius:18px;padding:12px;margin-top:12px;box-shadow:var(--shadow)}
+.react-banner.frown{border-color:var(--red)}
+.react-img{flex:none;width:84px;height:84px;object-fit:contain}
+.react-banner .rb-title{font:400 19px/1.35 "Jua","Pretendard",sans-serif;display:block}
+.react-banner p{font-size:13.5px;margin:3px 0 8px;line-height:1.5;color:var(--sub)}
+.react-banner .row{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── 완료 화면 ── */
+.done-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 16px 18px;text-align:center;box-shadow:var(--shadow)}
+.stamp-wrap{position:relative;width:168px;height:168px;margin:0 auto 12px}
+.done-photo{width:168px;height:168px;object-fit:contain;border-radius:50%;background:var(--main-soft);padding:10px;box-sizing:border-box;display:block}
+.done-photo.frown{background:var(--yellow-soft)}
+.stamp{position:absolute;right:-18px;bottom:-12px;border:3px solid var(--red);color:var(--red);background:rgba(255,253,247,.93);font:400 21px/1.2 "Jua","Pretendard",sans-serif;padding:6px 12px;border-radius:10px;letter-spacing:2px;animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stampIn{0%{transform:rotate(-12deg) scale(2.4);opacity:0}70%{transform:rotate(-12deg) scale(.94);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
+.done-card h2{font:400 28px/1.2 "Jua","Pretendard",sans-serif;margin:8px 0 4px}
+.done-msg{font-size:14.5px;color:var(--sub);margin:0 auto 10px;max-width:310px;line-height:1.55}
+.done-quote{background:var(--card2);border-left:4px solid var(--main);border-radius:8px;padding:9px 12px;text-align:left;font-size:13.5px;line-height:1.55;margin:10px 0;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+.done-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 14px}
+.done-actions{display:grid;gap:8px}
+.done-actions .btn.ghost{min-height:46px}
+
+/* ── 기록 보관함 ── */
+.arc-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.arc-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-top:10px;box-shadow:var(--shadow)}
+.arc-card h3{font:400 19px/1.3 "Jua","Pretendard",sans-serif;margin:0 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.arc-meta{font-size:12px;color:var(--sub);font-weight:600;line-height:1.4}
+.arc-item{padding:10px 0;border-bottom:1px dashed var(--line)}
+.arc-item:last-child{border-bottom:0;padding-bottom:2px}
+.arc-q{font-size:13.5px;font-weight:700;line-height:1.5;margin:0 0 4px;color:var(--ink);word-break:keep-all}
+.arc-a{font-size:14.5px;line-height:1.6;white-space:pre-wrap;margin:0;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+.arc-a.empty{color:var(--sub);font-style:italic}
+.arc-essay{font-size:15px;line-height:1.72;white-space:pre-wrap;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:6px;word-break:normal;overflow-wrap:anywhere}
+.danger{margin-top:20px;background:var(--card);border:1.5px solid var(--red);border-radius:18px;padding:14px}
+.danger h3{font:400 18px "Jua","Pretendard",sans-serif;margin:0 0 2px;color:var(--red)}
+.danger .btn{margin-top:2px}
+.confirm{margin-top:10px;background:var(--red-soft);border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+.confirm .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.backup .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.backup .confirm{background:var(--yellow-soft)}
+.parent{margin-top:20px;background:var(--card2);border:1.5px dashed var(--line);border-radius:18px;padding:14px}
+.parent h3{font:400 18px "Jua","Pretendard",sans-serif;margin:0 0 2px}
+.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.hold.holding{background:var(--yellow-soft);border-color:var(--yellow)}
+
+/* ── 책 소개 모달 ── */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal-back{position:absolute;inset:0;background:rgba(20,15,8,.55)}
+.sheet{position:relative;width:100%;max-width:480px;max-height:86vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:slideUp .22s ease-out}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}
+.sheet .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:18px;font-weight:800;display:grid;place-items:center}
+.sheet h3{font:400 23px/1.3 "Jua","Pretendard",sans-serif;margin:8px 30px 4px 0;word-break:keep-all}
+.sheet .meta{margin-bottom:8px}
+.sheet .sum{font-size:15px;margin:8px 0}
+.modal-note{background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin:10px 0 12px}
+.modal-note b{display:block;font:400 15px "Jua","Pretendard",sans-serif;margin-bottom:2px}
+.sheet .btn.big{font-size:19px;min-height:52px}
+@media (min-width:520px){.modal{align-items:center;padding:16px}.sheet{border-radius:22px}}
+
+/* ── 토스트 ── */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;max-width:calc(100vw - 32px);background:#221b12;color:#fff;font:700 14px/1.45 "Pretendard",sans-serif;padding:11px 16px;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center;animation:toastIn .2s}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ── 넓은 화면 ── */
+@media (min-width:760px){
+  html[data-wide] .top, html[data-wide] main{max-width:880px}
+  html[data-wide] .shelves{grid-template-columns:1fr 1fr}
+  html[data-wide] #view-intro, html[data-wide] #view-pre, html[data-wide] #view-during,
+  html[data-wide] #view-debate, html[data-wide] #view-essay, html[data-wide] #view-done,
+  html[data-wide] #view-archive, html[data-wide] .stepnav{max-width:680px;margin-left:auto;margin-right:auto}
+  html[data-wide] .hero-top{gap:18px}
+  html[data-wide] .hero-cover{width:124px}
+  html[data-wide] .bk .cover .no{font-size:12px}
+  html[data-wide] .bk .cover .em{font-size:32px}
+  html[data-wide] .bk .cover .nm{font-size:16px}
+  html[data-wide] .bk .cover .au{font-size:12.5px}
+  html[data-wide] .bk .cover .ribbon{font-size:11px;padding:5px 8px}
+  html[data-wide] .photo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+/* 손글씨 사진 */
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.photo-grid:empty{display:none}
+.photo-cell{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--card2);aspect-ratio:3/4}
+.photo-cell .ph-open{display:block;width:100%;height:100%;padding:0;min-height:0;border-radius:0}
+.photo-cell img{width:100%;height:100%;object-fit:cover;display:block;background:var(--card2)}
+.photo-cell .ph-no{position:absolute;left:6px;bottom:6px;font:700 12px "Pretendard",sans-serif;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 8px}
+.photo-cell .ph-del{position:absolute;top:5px;right:5px;width:34px;height:34px;min-height:34px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:15px;line-height:1}
+.photo-viewer{position:fixed;inset:0;z-index:60;background:rgba(10,8,5,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+.photo-viewer img{max-width:100%;max-height:calc(100% - 76px);object-fit:contain;border-radius:8px;background:#fff}
+.done-hand{display:block;width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin:10px auto 0;background:var(--card2)}
+/* 토론 정리 (주장 1줄 + 근거 2개) · 진행 질문 */
+.guide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:var(--shadow)}
+.guide h3{margin:0 0 6px;font:400 17px/1.3 "Jua","Pretendard",sans-serif}
+.guide ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.5}
+.guide .small{margin:8px 0 0}
+.sum-card{background:var(--card);border:2px solid var(--main);border-radius:20px;padding:14px;margin-top:14px;box-shadow:var(--shadow)}
+.sum-card h3{margin:0 0 4px;font:400 18px/1.3 "Jua","Pretendard",sans-serif}
+.topic-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.topic-pick button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card2);font:700 13.5px "Pretendard",sans-serif;color:var(--sub)}
+.topic-pick button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.sum-q{font-size:14px;line-height:1.5;color:var(--sub);margin:0 0 8px;overflow-wrap:anywhere}
+.sum-label{display:block;font:700 13.5px/1.3 "Pretendard",sans-serif;margin:10px 0 4px}
+.sum-label .tagno{display:inline-block;min-width:22px;text-align:center;border-radius:999px;background:var(--main-soft);color:var(--accent-ink);padding:2px 7px;margin-right:4px}
+.sum-in{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px/1.4 "Pretendard",sans-serif;padding:10px 12px}
+.sum-in:focus{outline:2px solid var(--main);outline-offset:1px}
+.bone{background:var(--card);border:1.5px dashed var(--main);border-radius:18px;padding:12px 14px;margin-top:12px}
+.bone h3{margin:0 0 6px;font:400 17px/1.3 "Jua","Pretendard",sans-serif}
+.bone ol{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.bone li{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.bone li b{flex:none;font:700 12px/1.3 "Pretendard",sans-serif;border-radius:999px;padding:4px 9px;margin-top:1px;background:var(--main-soft);color:var(--accent-ink)}
+.bone li.empty span{color:var(--sub)}
+.bone .chips{margin-top:8px}
+.old-rec{margin-top:8px;font-size:13.5px;color:var(--sub)}
+.old-rec summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.old-rec p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 예전 받아쓰기 기록(기록 보관함에서만 읽기) */
+.talk{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.talk:empty{display:none}
+.talk li{display:flex;gap:6px;align-items:flex-start}
+.talk .who{flex:none;font:700 12px/1.3 "Pretendard",sans-serif;border-radius:999px;padding:4px 9px;margin-top:2px;background:var(--main-soft);color:var(--accent-ink)}
+.talk .who.b{background:var(--red-soft);color:var(--red)}
+.talk .say{flex:1;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.stt-note{background:var(--yellow-soft);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5;margin-top:10px}
+
+/* ── 2026-12-29 C안: 내 책장 · 한 화면 한 질문 · 찬반 보드 · 생각 뼈대 · 첨삭 결과 자리 · 부모님 화면 ── */
+.side.pro{border-color:#b7dfc6;background:#eef8f1}
+.side.con{border-color:#f2c4bf;background:#fdf1ef}
+.side.pro:not([aria-pressed="true"]){color:var(--ok)}
+.side.con:not([aria-pressed="true"]){color:var(--red)}
+.mine{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.mine-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0 10px}
+@media (max-width:430px){.mine-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.slot{position:relative;aspect-ratio:3/4;min-height:0;border-radius:6px 9px 9px 6px;border:1.5px dashed var(--line);background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;color:var(--sub);font:700 14px/1.2 "Pretendard",sans-serif}
+.slot small{font:700 12px/1.25 "Pretendard",sans-serif}
+.slot.full{border:0;background:var(--c);color:#fff;box-shadow:inset 5px 0 0 rgba(0,0,0,.18),0 2px 4px rgba(0,0,0,.15);justify-content:flex-start;padding-top:8px}
+.slot.full .nm{font:400 12.5px/1.2 "Jua","Pretendard",sans-serif;word-break:keep-all;margin-top:2px}
+.slot.now{border:2px solid var(--yellow);background:var(--yellow-soft);color:var(--ink)}
+.slot .stampm{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--yellow);object-fit:contain}
+.one:not(.all) .qcard{display:none}
+.one:not(.all) .qcard.cur{display:block}
+.one-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:12px}
+.one-nav .btn{flex:none;min-width:86px}
+.dots{display:flex;gap:2px;justify-content:center;flex:1;flex-wrap:wrap}
+.dots button{width:30px;height:30px;min-height:30px;padding:0;display:grid;place-items:center;border-radius:50%}
+.dots button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid var(--line)}
+.dots button.filled::before{background:var(--main);border-color:var(--main)}
+.dots button.cur::before{width:14px;height:14px;border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow)}
+.one-count{display:flex;justify-content:center;align-items:center;gap:6px;font:700 14px "Pretendard",sans-serif;color:var(--sub);margin:4px 0 0}
+.guide.host{border:2px solid var(--yellow);background:#fffdf4}
+.guide.host h3 small{display:block;font:700 13px/1.4 "Pretendard",sans-serif;color:var(--sub);margin-top:2px}
+.guide.host ol{font-size:17px;font-weight:700;gap:8px;line-height:1.5}
+.tree{margin-top:12px}
+.tree-title{margin:0 0 8px;font:400 17px/1.3 "Jua","Pretendard",sans-serif}
+.tree .claim{background:var(--card);border:2px solid var(--main);border-radius:14px;padding:10px 12px;text-align:center;font-weight:700;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.tree .tlabel{display:block;font:700 12.5px/1.3 "Pretendard",sans-serif;color:var(--sub);margin-bottom:2px}
+.tree .stem{width:3px;height:14px;background:var(--yellow);margin:0 auto}
+.tree .branch{height:14px;border:3px solid var(--yellow);border-bottom:0;border-radius:12px 12px 0 0;margin:0 25%}
+.tree .reasons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.tree .reason{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.tree .empty{color:var(--sub);font-weight:500}
+.corr{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:13px 14px;margin-top:12px;box-shadow:var(--shadow);text-align:left}
+.corr h3{margin:0 0 4px;font:400 18px/1.3 "Jua","Pretendard",sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.soon-chip{font:700 12px/1.2 "Pretendard",sans-serif;color:#5c4400;background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:999px;padding:3px 9px}
+.corr-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line2);font-size:14.5px;line-height:1.5}
+.corr-row b{flex:none;min-width:84px;font:700 13.5px/1.5 "Pretendard",sans-serif;color:var(--main)}
+.corr-row span{color:var(--sub)}
+.pstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.pstat div{background:var(--card2);border-radius:12px;padding:10px 6px;text-align:center}
+.pstat b{display:block;font:400 23px/1.2 "Jua","Pretendard",sans-serif;color:var(--main)}
+.pstat span{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+/* ── 2026-12-29 오후: 서재 첫 화면 · 생각 키우기 · 자동 완료 · 부모용 페이지 ── */
+.lib{display:grid;gap:14px}
+.lib-side{display:grid;gap:8px;align-content:start}
+.lib-arc{justify-self:stretch}
+.lib-side .mine{padding:12px}
+.lib-side .mine-grid{display:flex;overflow-x:auto;gap:6px;margin:10px 0 8px;padding-bottom:4px;scroll-snap-type:x proximity}
+.lib-side .slot{flex:0 0 52px;scroll-snap-align:start}
+@media (min-width:900px){
+  html[data-wide].home-wide .top, html[data-wide].home-wide main{max-width:1200px}
+  .lib{grid-template-columns:minmax(0,4fr) minmax(210px,1fr);align-items:start;gap:18px}
+  .lib-main{order:1}
+  .lib-side{order:2;position:sticky;top:76px}
+  .lib-side .mine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+  .lib-side .slot{flex:none}
+}
+@media (min-width:1200px){ html[data-wide].home-wide .shelves{grid-template-columns:1fr 1fr} }
+.think{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--shadow)}
+.think h3,.sum-card h3{display:flex;align-items:center;gap:8px;font:400 18px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 8px}
+.think .tagno,.sum-card h3 .tagno{flex:none}
+.topic-list{display:grid;gap:8px}
+.topic{display:block;width:100%;text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.5;color:var(--ink);word-break:keep-all}
+.topic b{display:block;font:400 14px/1.3 "Jua","Pretendard",sans-serif;color:var(--accent-ink);margin-bottom:2px}
+.topic[aria-checked="true"]{border:2px solid var(--main);background:var(--main-soft)}
+.topic[aria-checked="true"] b::after{content:" ✓ 고름"}
+.topic.mine-t{border-style:dashed}
+.grade-pick{display:flex;gap:8px;margin:0 0 12px}
+.grade-pick button{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:700 16px/1.2 "Pretendard",sans-serif;color:var(--sub);cursor:pointer}
+.grade-pick button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.easy{border:1.5px dashed var(--main);border-radius:16px;padding:12px;margin:10px 0;background:var(--main-soft)}
+.easy h4{margin:0 0 8px;font:400 16px/1.3 "Jua","Pretendard",sans-serif}
+.easy .step{font:700 13px/1.4 "Pretendard",sans-serif;color:var(--main-d);margin:10px 0 6px}
+.easy-choices{display:flex;flex-wrap:wrap;gap:6px}
+.easy-choices button{min-height:44px;padding:8px 13px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:700 14px/1.3 "Pretendard",sans-serif;color:var(--ink);cursor:pointer}
+.easy-choices button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.easy-frame{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15.5px;line-height:1.6}
+.easy-frame input{flex:1 1 130px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15.5px/1.4 "Pretendard",sans-serif;padding:8px 10px}
+.slot.soon{opacity:.55}
+#myTopic{margin-top:8px}
+.sum-q .empty{color:var(--sub)}
+.foot-state{margin:0 0 8px;font-size:13.5px;color:var(--sub);text-align:center}
+.foot-state.ok{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ok);font-size:14px}
+.foot-state .foot-img{width:44px;height:44px}
+html.app-parent header{background:var(--main-d)}
+.plist{display:grid;gap:6px}
+.prow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-height:48px}
+.prow .pno{font:400 13px "Jua","Pretendard",sans-serif;color:var(--sub)}
+.prow .pnm{font-weight:700;font-size:14.5px;word-break:keep-all}
+.prow .pnm small{font-weight:400;color:var(--sub)}
+.prow .pst{font-size:13px;color:var(--sub);white-space:nowrap}
+.prow .pst.ok{color:var(--ok);font-weight:700}
+/* ── 2026-12-29 저녁: 읽은 후 정리 · 인물 힌트 · 추천 주제 · 부모 잠금 · 책 요약 ── */
+.topic .rec{display:inline-block;margin-left:6px;font:700 11.5px/1.4 "Pretendard",sans-serif;color:var(--main-d);background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:999px;padding:1px 8px;vertical-align:1px}
+.topic[aria-checked="true"] b::after{content:""}
+.topic[aria-checked="true"]{box-shadow:inset 4px 0 0 var(--main)}
+.chips.people{margin:0 0 8px}
+.chips.people .chip{cursor:pointer;border:1.5px solid var(--line);background:var(--card2);min-height:36px}
+.chips.people .chip[aria-pressed="true"]{border-color:var(--main);background:var(--main-soft);color:var(--main-d);font-weight:700}
+.hint{margin-top:8px;background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}
+.hint .small{display:block;margin-top:4px}
+.hint .linkbtn{display:inline-block;margin-top:6px;font-size:13.5px}
+.parent-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--main-soft);border:1.5px solid var(--main);border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.parent-note p{margin:0;flex:1 1 220px;font-size:.88rem;line-height:1.5}
+.pick-note{margin:2px 0 8px;font-size:.9rem;font-weight:700;color:var(--main)}
+.about-card{background:var(--yellow-soft);border:1.5px solid var(--yellow);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.about-card ul{margin:6px 0 0;padding-left:18px}
+.about-card li{margin:4px 0;line-height:1.5;font-size:.92rem}
+.device-note{background:var(--main-soft);border:1.5px solid var(--main);border-radius:16px;padding:10px 12px;margin:0 0 12px}
+.device-note p{margin:4px 0 0;font-size:13.5px;line-height:1.55}
+.pin-card .pin-in{letter-spacing:6px;font-size:20px;text-align:center;max-width:200px}
+.pin-card .row{display:flex;gap:8px;flex-wrap:wrap}
+.danger-sep{border:0;border-top:1px dashed var(--line);margin:28px 0 14px}
+.guide-p .gp-label{font:400 15px/1.3 "Jua","Pretendard",sans-serif;color:var(--accent-ink);margin:12px 0 4px}
+.guide-p .gp-plot p{margin:0 0 6px;font-size:14.5px;line-height:1.6}
+.guide-p .gp-list{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6}
+.guide-p .gp-list.ask li{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button id="btnBack" class="back hide" aria-label="뒤로 가기">←</button>
+    <h1 id="topTitle">속닥속닥</h1>
+    <span id="topTag" class="top-tag">샘플 1권</span>
+  </div>
+</header>
+
+<main id="app">
+  <nav id="stepNav" class="stepnav hide" aria-label="4단계 바로 가기"></nav>
+  <section id="view-home" class="view"></section>
+  <section id="view-intro" class="view hide"></section>
+  <section id="view-pre" class="view hide"></section>
+  <section id="view-during" class="view hide"></section>
+  <section id="view-debate" class="view hide"></section>
+  <section id="view-essay" class="view hide"></section>
+  <section id="view-done" class="view hide"></section>
+  <section id="view-archive" class="view hide"></section>
+  <section id="view-phome" class="view hide"></section>
+</main>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-back" id="modalBack"></div>
+  <div class="sheet" role="document">
+    <button class="x" id="modalClose" aria-label="닫기">✕</button>
+    <span class="pill" id="modalPill"></span>
+    <h3 id="modalTitle"></h3>
+    <p class="meta" id="modalMeta"></p>
+    <p class="sum" id="modalSum"></p>
+    <div class="modal-note" id="modalNote"></div>
+    <button class="btn primary big" id="modalOk">알겠어요</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hide" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=20261230a"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── 저장: 바뀔 때만 항목별 키 하나씩 localStorage에 저장 ──
+   read12.book.sori.pre.q0 / pre.q1 / pre.q2 / pre.done
+   read12.book.sori.during.g0 / during.a0 / during.done
+   read12.book.sori.debate.mode / debate.d0.side / debate.d0.note / debate.d0.text / debate.done
+   read12.book.sori.essay.text / essay.c0~2 / essay.done
+   read12.book.sori.fb.essay / fb.debate  (부모 코멘트: {"stars":0~5,"text":"…","at":"…"})
+   read12.book.sori.debate.sum      (토론 정리, 2026-12-29~: {"v":1,"topic":0~2,"side":"pro"|"con"|"","claim":"내 주장 1줄","reasons":["근거1","근거2"],"at":"…"})
+                                    → ④ 논술 화면에 뼈대로 보이고, 나중에 AI 코멘트를 붙일 때 이 값만 읽으면 돼요.
+   (예전 기록, 이제 새로 쓰지 않지만 지우지 않음) debate.d0.note / debate.d0.text / debate.d0.talk(받아쓰기)
+   read12.book.sori.essay.photos    (손글씨 사진 목록: [{"id","at","w","h","size"}], 사진 자체는 IndexedDB 'read12-photos')
+   시작할 때는 읽기만 하고, 페이지가 열릴 때 덮어쓰지 않습니다. */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
+  keys(){
+    const out = [];
+    try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.indexOf('read12.') === 0) out.push(k); } }catch(e){}
+    return out;
+  }
+};
+const ss = {
+  get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+};
+
+const D = window.READING12;
+const THEMES = D.themes;
+/* 2026-12-30(게시판 33행): 학년 묶음 선택. 4·5학년은 기존 books 그대로, 2·3학년은 books23(7권 + 준비 중 5칸).
+   고른 묶음은 기기에 저장하고, 기록은 책 id가 달라 묶음별로 따로 저장돼요. */
+const BOOKS45 = D.books;
+const BOOKS23 = D.books23 || [];
+let GRADE = store.get('read12.ui.grade') === '23' ? '23' : '45';
+let BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
+const gradeName = g => (g || GRADE) === '23' ? '2·3학년' : '4·5학년';
+const is23 = () => GRADE === '23' && B.grade === '23';
+const RETIRED = D.retired || [];  /* 서재에서 빠진 책: 예전 기록을 기록 보관함에서만 봐요 */
+const preText = q => typeof q === 'string' ? q : q.q;
+const preTag = q => (q && q.tag === 'predict') ? '<span class="qtag">🔮 짐작해 보기</span>' : '';
+/* 책마다 기록을 따로 저장해요: read12.book.<책 id>.… (소리 질러, 운동장은 예전 그대로 read12.book.sori.…)
+   지금 펼친 책은 read12.ui.book 에 기억해요. */
+const bookKey = g => (g || GRADE) === '23' ? 'read12.ui.book.23' : 'read12.ui.book';
+const playable = b => !!(b && b.pre && b.during && b.debate && b.essay);
+const pickBook = list => list.find(b => b.id === store.get(bookKey(list === BOOKS23 ? '23' : '45')) && playable(b)) || list.find(playable);
+let B = pickBook(BOOKS) || BOOKS45.find(playable);
+const findAnyBook = id => BOOKS45.find(x => x.id === id) || BOOKS23.find(x => x.id === id);
+function setGrade(g, view){
+  GRADE = g === '23' ? '23' : '45';
+  store.set('read12.ui.grade', GRADE);
+  BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
+  const nb = pickBook(BOOKS);
+  if(nb && nb !== B) setBook(nb);
+  go(view || (isParent() ? 'phome' : 'home'));
+}
+const gradePickHTML = () => `<div class="grade-pick" role="group" aria-label="학년 묶음 고르기">
+  <button data-grade="23" aria-pressed="${GRADE === '23'}">2·3학년</button>
+  <button data-grade="45" aria-pressed="${GRADE === '45'}">4·5학년</button>
+</div>`;
+let PREFIX = 'read12.book.' + B.id + '.';
+const pagesText = b => typeof b.pages === 'number' ? b.pages + '쪽' : String(b.pages || '');
+const kindShort = () => String(B.essay.kind || '').split(' (')[0];
+/* 캐릭터 그림 (임시). 정식 대표 캐릭터가 나오면 여기 경로와 이름만 바꿔요. */
+const MASCOT = {
+  dir: '../reading-sample/assets/mascot/', ext: '.webp',
+  who: { book: '책 친구', pencil: '연필 친구', eraser: '지우개 친구' },
+  mood: { basic: '웃는', thinking: '생각 중인', praise: '칭찬하는', idea: '아이디어가 떠오른', curious: '궁금해하는', like: '응원하는' }
+};
+/* 서재 주제마다 곁에 서 있는 캐릭터 */
+const SHELF_MASCOT = { family: ['pencil', 'like'], history: ['book', 'curious'], env: ['eraser', 'idea'], imagine: ['book', 'idea'] };
+const mascotSrc = (who, mood) => MASCOT.dir + who + '_' + mood + MASCOT.ext;
+function mascotImg(who, mood, cls, id){
+  return `<img class="${cls || 'mascot'}"${id ? ` id="${id}"` : ''} src="${mascotSrc(who, mood)}" alt="${MASCOT.mood[mood]} ${MASCOT.who[who]}" width="160" height="160" decoding="async">`;
+}
+/* 부모 모드: 기록 보관함의 '부모 메뉴'를 2초 꾹 눌러 켜요. 켜져 있을 때만 예시 답안 버튼이 보여요.
+   이 창(앱)을 닫으면 저절로 꺼져요(sessionStorage). */
+/* 2026-12-29 오후: 부모 기능은 부모용 페이지(parent.html → index.html?app=parent)에서만 보여요.
+   서버 연결 전이라 아이 앱과 같은 기기·같은 브라우저의 저장값을 읽어요. */
+let APP = (/[?&]app=parent(&|$)/.test(location.search) || location.hash === '#parent') ? 'parent' : 'child';
+const isParent = () => APP === 'parent';
+/* 미리보기 주소(reading-sample-preview)는 공개 앱과 같은 기기 저장소를 함께 써요.
+   미리보기에서 기록을 지우면 공개 앱 기록도 사라지므로, 미리보기에서는 지우기를 막아요. */
+const IS_PREVIEW = /reading-sample-preview/.test(location.pathname);
+const K = {
+  preQ: i => PREFIX + 'pre.q' + i,
+  get preDone(){ return PREFIX + 'pre.done'; },
+  durG: i => PREFIX + 'during.g' + i,
+  durA: i => PREFIX + 'during.a' + i,
+  get durDone(){ return PREFIX + 'during.done'; },
+  get mode(){ return PREFIX + 'debate.mode'; },
+  debSide: i => PREFIX + 'debate.d' + i + '.side',
+  debNote: i => PREFIX + 'debate.d' + i + '.note',
+  debText: i => PREFIX + 'debate.d' + i + '.text',
+  debTalk: i => PREFIX + 'debate.d' + i + '.talk',
+  get debSum(){ return PREFIX + 'debate.sum'; },
+  get debDone(){ return PREFIX + 'debate.done'; },
+  get essText(){ return PREFIX + 'essay.text'; },
+  essC: i => PREFIX + 'essay.c' + i,
+  get essDone(){ return PREFIX + 'essay.done'; },
+  get essPhotos(){ return PREFIX + 'essay.photos'; },
+  fb: t => PREFIX + 'fb.' + t
+};
+const state = {
+  pre: { q: B.pre.map(() => ''), done: null },
+  during: { g: [false, false, false], a: ['', '', ''], done: null },
+  debate: { side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null },
+  essay: { text: '', c: [false, false, false], photos: [], done: null },
+  fb: { essay: null, debate: null },
+  easy: { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } }
+};
+function emptySum(){ return { v: 3, topic: 0, myTopic: '', who: '', plot: '', scene: '', mine: '', other: '', side: '', claim: '', reasons: ['', ''], at: '' }; }
+const jparse = raw => { if(!raw) return null; try{ const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; } };
+function sumParse(raw){
+  const o = jparse(raw), e = emptySum();
+  if(!o) return e;
+  const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+  const t = Number(o.topic);
+  e.topic = (t >= 0 && t <= 3) ? Math.floor(t) : 0;
+  e.side = (o.side === 'pro' || o.side === 'con') ? o.side : '';
+  e.myTopic = str(o.myTopic, 200);
+  e.scene = str(o.scene, 600);
+  e.mine = str(o.mine, 600);
+  e.other = str(o.other, 600);
+  e.who = str(o.who, 600);
+  e.plot = str(o.plot, 800);
+  e.claim = str(o.claim, 200);
+  if(Array.isArray(o.reasons)) e.reasons = [str(o.reasons[0], 400), str(o.reasons[1], 400)];
+  e.at = str(o.at, 40);
+  return e;
+}
+function talkParse(raw){
+  const o = jparse(raw);
+  if(!Array.isArray(o)) return [];
+  return o.filter(x => x && (x.who === 'a' || x.who === 'b') && typeof x.text === 'string' && x.text.trim())
+    .map(x => ({ who: x.who, text: x.text, at: typeof x.at === 'string' ? x.at : '' }));
+}
+function photoListParse(raw){
+  const o = jparse(raw);
+  if(!Array.isArray(o)) return [];
+  return o.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id)).slice(0, 12)
+    .map(x => ({ id: x.id, at: typeof x.at === 'string' ? x.at : '', w: +x.w || 0, h: +x.h || 0, size: +x.size || 0 }));
+}
+
+function loadState(){
+  state.pre.q = B.pre.map((_, i) => store.get(K.preQ(i)) || '');
+  for(let i = 0; i < 3; i++){
+    state.during.a[i] = store.get(K.durA(i)) || '';
+    state.during.g[i] = store.get(K.durG(i)) === '1';
+    state.debate.side[i] = store.get(K.debSide(i)) || '';
+    state.debate.note[i] = store.get(K.debNote(i)) || '';
+    state.debate.text[i] = store.get(K.debText(i)) || '';
+    state.essay.c[i] = store.get(K.essC(i)) === '1';
+    state.debate.talk[i] = talkParse(store.get(K.debTalk(i)));
+  }
+  state.debate.sum = sumParse(store.get(K.debSum));
+  state.essay.photos = photoListParse(store.get(K.essPhotos));
+  state.pre.done = jparse(store.get(K.preDone));
+  state.during.done = jparse(store.get(K.durDone));
+  state.debate.done = jparse(store.get(K.debDone));
+  state.essay.done = jparse(store.get(K.essDone));
+  state.essay.text = store.get(K.essText) || '';
+  state.fb.essay = fbParse(store.get(K.fb('essay')));
+  state.fb.debate = fbParse(store.get(K.fb('debate')));
+  ['think', 'essay'].forEach(k => {
+    const o = jparse(store.get(PREFIX + 'easy.' + k));
+    state.easy[k] = {
+      choice: o && typeof o.choice === 'string' ? o.choice.slice(0, 120) : '',
+      blanks: o && Array.isArray(o.blanks) ? o.blanks.slice(0, 6).map(x => typeof x === 'string' ? x.slice(0, 200) : '') : [],
+      extra: o && typeof o.extra === 'string' ? o.extra.slice(0, 200) : ''
+    };
+  });
+}
+
+const isoNow = () => new Date().toISOString();
+const sideName = s => s === 'pro' ? '찬성' : s === 'con' ? '반대' : '';
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
+let ESSAY_NEED = B.grade === '23' ? 80 : Math.ceil(B.essay.length * 0.7);
+
+/* ── 부모 코멘트 (부모 모드에서 쓰고, 아이 화면에서는 읽기만) ── */
+const FB_NAME = { essay: '④ 논술', debate: '③ 토론' };
+function fbParse(raw){
+  const o = jparse(raw);
+  if(!o) return null;
+  const stars = Math.max(0, Math.min(5, Math.round(Number(o.stars) || 0)));
+  const text = typeof o.text === 'string' ? o.text : '';
+  if(!stars && !text.trim()) return null;
+  return { stars, text, at: typeof o.at === 'string' ? o.at : '' };
+}
+const hasFb = t => !!state.fb[t];
+const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+function fbSave(t){
+  const f = state.fb[t];
+  if(!f || (!f.stars && !f.text.trim())){ state.fb[t] = null; store.del(K.fb(t)); return; }
+  f.at = isoNow();
+  store.set(K.fb(t), JSON.stringify(f));
+}
+function fbMetaText(t){
+  const f = state.fb[t];
+  return f && f.at ? fmtDate(f.at) + ' 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
+}
+function fbViewHTML(t){
+  const f = state.fb[t];
+  if(!f) return '';
+  return `<div class="fb">
+    <b class="fb-title">💬 부모님 한마디</b>
+    ${f.stars ? `<span class="stars-ro" aria-label="별 ${f.stars}개">${starStr(f.stars)}</span>` : ''}
+    ${f.text.trim() ? `<p class="fb-text">${esc(f.text)}</p>` : ''}
+    ${f.at ? `<span class="arc-meta">${fmtDate(f.at)}</span>` : ''}
+  </div>`;
+}
+function fbEditHTML(t){
+  const f = state.fb[t] || { stars: 0, text: '' };
+  return `<div class="fb">
+    <b class="fb-title">👪 부모 코멘트 남기기 <span class="arc-meta">(${FB_NAME[t]})</span></b>
+    <div class="stars" role="group" aria-label="별점">
+      ${[1, 2, 3, 4, 5].map(n => `<button class="star ${n <= f.stars ? 'on' : ''}" data-star="${n}" data-t="${t}" aria-pressed="${n <= f.stars}" aria-label="별 ${n}개">★</button>`).join('')}
+    </div>
+    <textarea class="ta" data-field="fb" data-t="${t}" rows="3" aria-label="${FB_NAME[t]} 부모 코멘트" placeholder="아이에게 해 주고 싶은 말을 적어 주세요. (잘한 점 한 가지 + 다음에 해 볼 것 한 가지)">${esc(f.text)}</textarea>
+    <div class="fb-row">
+      <span class="arc-meta" id="fbMeta-${t}">${fbMetaText(t)}</span>
+      <button class="linkbtn" data-fbclear="${t}">코멘트 지우기</button>
+    </div>
+  </div>`;
+}
+function setStars(t, n){
+  const f = state.fb[t] || { stars: 0, text: '' };
+  f.stars = f.stars === n ? 0 : n;
+  state.fb[t] = f;
+  fbSave(t);
+  const s = state.fb[t] ? state.fb[t].stars : 0;
+  document.querySelectorAll(`[data-star][data-t="${t}"]`).forEach(b => {
+    const on = Number(b.dataset.star) <= s;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const m = $('fbMeta-' + t);
+  if(m) m.textContent = fbMetaText(t);
+}
+function setFbText(t, v){
+  const f = state.fb[t] || { stars: 0, text: '' };
+  f.text = v;
+  state.fb[t] = f;
+  fbSave(t);
+  const m = $('fbMeta-' + t);
+  if(m) m.textContent = fbMetaText(t);
+}
+
+/* ── 논술 자동 점검 (앱이 저절로 봐 줘요. 아이가 누르는 조건 체크리스트와 따로) ── */
+const PARA_NEED = 3, REASON_NEED = 2;
+const REASON_WORDS = ['왜냐하면', '때문에', '그래서', '따라서', '예를 들어', '예를 들면', '첫째', '둘째', '셋째', '만약'];
+function essayAuto(){
+  const txt = state.essay.text || '';
+  const n = txt.length;
+  const paras = txt.split(/\n+/).filter(x => x.trim()).length;
+  const found = REASON_WORDS.filter(w => txt.indexOf(w) !== -1);
+  const q = a => a.map(w => `‘${w}’`).join(', ');
+  const paraNeed = is23() ? 2 : PARA_NEED, reasonNeed = is23() ? 1 : REASON_NEED;
+  const items = [
+    { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED && easyEssayReady(),
+      good: `${ESSAY_NEED}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
+      hint: !easyEssayReady() ? '빈칸을 모두 채워야 완성으로 세어요. ② 빈칸 채우기를 먼저 해 볼까?' : n ? `${ESSAY_NEED}자까지 ${ESSAY_NEED - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `${ESSAY_NEED}자 넘게 써 보자.` },
+    { name: '문단', val: paras + '개', ok: paras >= paraNeed,
+      good: '문단을 잘 나눴어! 읽는 사람이 따라가기 쉬워.',
+      hint: `줄을 바꿔서 ${paraNeed}문단으로 나눠 보자. ${B.essay.hint ? '(' + B.essay.hint.replace(/ 순서로.*$/, '') + ')' : '제안 → 이유 → 실천 방법'}` },
+    { name: '근거 표현', val: found.length + '개', ok: found.length >= reasonNeed,
+      good: `${q(found.slice(0, 3))} 같은 말로 이유를 잘 이어 줬어!`,
+      hint: found.length ? `${q(found)} 잘 썼어! ‘왜냐하면’, ‘예를 들어’ 같은 말을 하나 더 써 보자.` : '‘왜냐하면’, ‘예를 들어’, ‘그래서’ 같은 말로 이유를 이어 보자.' }
+  ];
+  return { items, pass: items.filter(x => x.ok).length };
+}
+function autoListHTML(a){
+  return a.items.map(x => `
+    <div class="chk auto ${x.ok ? 'ok' : ''}">
+      <span class="box">${x.ok ? '✓' : '…'}</span>
+      <span>${x.name} <b>${x.val}</b><small>${esc(x.ok ? x.good : x.hint)}</small></span>
+    </div>`).join('');
+}
+
+/* ── 단계와 진행 ── */
+const STAGES = [
+  { k: 'pre', no: '①', nav: '읽기 전', name: '읽기 전 질문', desc: '질문 3개 · 책을 펼치기 전에 내 생각 열기' },
+  { k: 'during', no: '②', nav: '읽는 중', name: '읽는 중 질문', desc: '구간 3개 · 읽은 구간 체크 + 짧은 생각' },
+  { k: 'debate', no: '③', nav: '토론', name: '토론', desc: '읽은 후 정리 → 주제 고르기 → 장면·내 생각·다른 사람이라면? → 주장 1줄·근거 2개' },
+  { k: 'essay', no: '④', nav: '논술', name: '논술 쓰기', desc: '' }
+];
+const stageDesc = s => s.k === 'pre' ? `질문 ${B.pre.length}개 · 흥미 질문 + 내용 짐작해 보기` : s.k === 'essay' ? (is23() ? `생각 쓰기 · 80~150자 · 고르기 → 빈칸 채우기 → 한 줄 더` : `${kindShort()} · ${B.essay.length}자(70%=${ESSAY_NEED}자) · 조건 ${B.essay.conditions.length}가지`) : s.desc;
+function bookProgress(id){
+  const p = 'read12.book.' + id + '.';
+  return ['pre', 'during', 'debate', 'essay'].filter(k => store.get(p + k + '.done')).length;
+}
+function setBook(b){
+  if(!playable(b)) return false;
+  B = b;
+  PREFIX = 'read12.book.' + b.id + '.';
+  ESSAY_NEED = B.grade === '23' ? 80 : Math.ceil(B.essay.length * 0.7);
+  state.pre = { q: B.pre.map(() => ''), done: null };
+  state.during = { g: [false, false, false], a: ['', '', ''], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
+  state.essay = { text: '', c: [false, false, false], photos: [], done: null };
+  state.fb = { essay: null, debate: null };
+  state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
+  loadState();
+  return true;
+}
+function openBook(id){
+  const b = findAnyBook(id);
+  if(!playable(b)){ openBookModal(id); return; }
+  const g = b.grade === '23' ? '23' : '45';
+  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45; }
+  if(b !== B) setBook(b);
+  if(!isParent()) store.set(bookKey(), b.id);
+  go('intro');
+}
+const stageDone = k => k === 'pre' ? !!state.pre.done : k === 'during' ? !!state.during.done : k === 'debate' ? !!state.debate.done : !!state.essay.done;
+const doneCount = () => STAGES.filter(s => stageDone(s.k)).length;
+function nextStage(){
+  if(!state.pre.done) return 'pre';
+  if(!state.during.done) return 'during';
+  if(!state.debate.done) return 'debate';
+  if(!state.essay.done) return 'essay';
+  return 'done';
+}
+
+/* ── 책 표지 그리기 ── */
+function coverRibbon(b){
+  if(!playable(b)) return '<span class="ribbon soon">준비 중</span>';
+  if(b.checking && bookProgress(b.id) === 0 && b.id !== B.id) return '<span class="ribbon soon">확인중</span>';
+  const n = bookProgress(b.id);
+  if(n === 4) return '<span class="ribbon">완성 ✓</span>';
+  if(b.id === B.id) return '<span class="ribbon">읽는 중</span>';
+  if(n > 0) return `<span class="ribbon soon">${n}/4</span>`;
+  return '';
+}
+function coverHTML(b, cls){
+  const t = themeOf(b.theme);
+  return `<div class="cover ${cls || ''}" style="--c:${t.color}">
+    <span class="no">${String(b.no).padStart(2, '0')}</span>
+    <span class="em" aria-hidden="true">${b.emoji}</span>
+    <span class="nm">${esc(b.coverTitle || b.title)}</span>
+    <span class="au">${esc(b.author)}</span>
+    ${coverRibbon(b)}
+  </div>`;
+}
+
+/* ── 내 책장 n/12: 4단계를 다 끝낸 책이 한 칸씩 꽂혀요 (점수·등급은 없어요) ── */
+function mineHTML(){
+  const list = BOOKS;
+  const full = list.filter(b => bookProgress(b.id) === 4).length;
+  const slot = b => {
+    const n = bookProgress(b.id), t = themeOf(b.theme), no = String(b.no).padStart(2, '0');
+    if(!playable(b)) return `<button class="slot soon" data-book="${b.id}" aria-label="${esc(b.title)} — 준비 중"><span class="no">${no}</span><small>준비 중</small></button>`;
+    if(n === 4) return `<button class="slot full" style="--c:${t.color}" data-open="${b.id}" aria-label="${esc(b.title)} — 완성, 다시 보기"><span class="no">${no}</span><span class="nm">${esc(b.coverTitle || b.title)}</span>${mascotImg('book', 'praise', 'stampm')}</button>`;
+    if(b.id === B.id) return `<button class="slot now" data-open="${b.id}" aria-label="${esc(b.title)} — 읽는 중 ${n}/4"><span class="no">${no}</span><small>읽는 중<br>${n}/4</small></button>`;
+    return `<button class="slot" data-open="${b.id}" aria-label="${esc(b.title)} — ${n ? n + '/4 단계' : '아직 비어 있어요'}"><span class="no">${no}</span>${n ? `<small>${n}/4</small>` : ''}</button>`;
+  };
+  return `<section class="sec mine">
+    <h2 class="sec-title">내 책장 <span class="cnt">${full} / ${list.length}</span></h2>
+    <p class="small" style="margin:0">한 달에 한 권씩 채워요 · 이번 달: ${B.no}번 ${esc(B.title)}</p>
+    <div class="mine-grid">${list.map(slot).join('')}</div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${full}" aria-label="내 책장"><i style="width:${Math.round(full / list.length * 100)}%"></i></div>
+  </section>`;
+}
+
+/* ── ①② 질문 한 화면에 하나씩 (모아 보기로 전체도 볼 수 있어요) ── */
+const one = { pre: 0, during: 0, all: { pre: false, during: false } };
+function oneNavHTML(k, n){
+  return `<div class="one-nav" id="oneNav-${k}">
+    <button class="btn ghost small" data-one="${k}" data-step="-1">← 이전</button>
+    <div class="dots" role="group" aria-label="질문 고르기">${Array.from({ length: n }, (_, i) => `<button data-one="${k}" data-to="${i}" aria-label="${i + 1}번째 질문"></button>`).join('')}</div>
+    <button class="btn primary small" data-one="${k}" data-step="1">다음 →</button>
+  </div>
+  <p class="one-count"><span id="oneCount-${k}"></span><button class="linkbtn" data-one="${k}" data-all="1" id="oneAll-${k}"></button></p>`;
+}
+function oneApply(k){
+  const box = $('one-' + k);
+  if(!box) return;
+  const cards = box.querySelectorAll('.qcard');
+  const n = cards.length;
+  one[k] = Math.max(0, Math.min(n - 1, one[k]));
+  const all = one.all[k];
+  box.classList.toggle('all', all);
+  cards.forEach((c, i) => c.classList.toggle('cur', i === one[k]));
+  const filled = i => k === 'pre' ? !!(state.pre.q[i] || '').trim() : (state.during.g[i] || !!(state.during.a[i] || '').trim());
+  document.querySelectorAll(`[data-one="${k}"][data-to]`).forEach(b => {
+    const i = Number(b.dataset.to);
+    b.classList.toggle('cur', i === one[k]);
+    b.classList.toggle('filled', filled(i));
+    b.setAttribute('aria-current', i === one[k] ? 'step' : 'false');
+  });
+  const nav = $('oneNav-' + k);
+  if(nav){
+    nav.classList.toggle('hide', all);
+    const pv = nav.querySelector('[data-step="-1"]'), nx = nav.querySelector('[data-step="1"]');
+    if(pv) pv.disabled = one[k] === 0;
+    if(nx) nx.disabled = one[k] === n - 1;
+  }
+  const cnt = $('oneCount-' + k);
+  if(cnt) cnt.textContent = all ? `${n}개 모두 보는 중` : `${one[k] + 1} / ${n}`;
+  const ab = $('oneAll-' + k);
+  if(ab) ab.textContent = all ? '하나씩 보기' : '내 답 모아 보기';
+}
+function oneGo(k, tg){
+  if(tg.dataset.all){ one.all[k] = !one.all[k]; }
+  else if(tg.dataset.to !== undefined){ one[k] = Number(tg.dataset.to); }
+  else if(tg.dataset.step){ one[k] += Number(tg.dataset.step); }
+  oneApply(k);
+  const box = $('one-' + k);
+  if(box && !one.all[k]){ const r = box.getBoundingClientRect(); if(r.top < 70 || r.top > innerHeight * 0.6) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+/* ── 생각 뼈대 그림: 주장 1줄 → 근거 2개 (③ 토론과 ④ 논술에서 같은 그림) ── */
+function treeHTML(title){
+  const S = state.debate.sum;
+  const v = x => x.trim() ? esc(x) : '<span class="empty">아직 비어 있어요</span>';
+  return `${title ? `<p class="tree-title">${title}</p>` : ''}
+    <div class="claim"><span class="tlabel">주장</span>${v(S.claim)}</div>
+    <div class="stem" aria-hidden="true"></div><div class="branch" aria-hidden="true"></div>
+    <div class="reasons">
+      <div class="reason"><span class="tlabel">근거 1</span>${v(S.reasons[0])}</div>
+      <div class="reason"><span class="tlabel">근거 2</span>${v(S.reasons[1])}</div>
+    </div>`;
+}
+
+/* ── 첨삭 결과 자리 (결정표: 고칠 문장 3곳 · 칭찬 1곳 · 다음 목표 1개 + 토론 짧은 코멘트). AI 연결 전이라 빈 칸만 ── */
+function corrHTML(){
+  if(is23()) return `<article class="corr">
+    <h3>✍️ AI 첨삭 안내 <span class="soon-chip">준비 중</span></h3>
+    <p class="small" style="margin:0 0 6px">2·3학년 첨삭은 맞춤법을 지적하지 않아요. 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요.</p>
+    <div class="corr-row"><b>잘한 점</b><span>하나 — 아직 없어요</span></div>
+    <div class="corr-row"><b>다음에 해 볼 것</b><span>하나 — 아직 없어요</span></div>
+  </article>`;
+  return `<article class="corr">
+    <h3>✍️ 첨삭 결과 <span class="soon-chip">준비 중</span></h3>
+    <p class="small" style="margin:0 0 6px">원고지에 쓴 논술 사진을 올리면 첨삭 결과가 여기에 보여요. AI 첨삭은 아직 연결 전이에요.</p>
+    <div class="corr-row"><b>고칠 문장</b><span>3곳 — 아직 없어요</span></div>
+    <div class="corr-row"><b>칭찬</b><span>1곳 — 아직 없어요</span></div>
+    <div class="corr-row"><b>다음 목표</b><span>1개 — 아직 없어요</span></div>
+    <div class="corr-row"><b>토론 코멘트</b><span>내 주장과 근거에 대한 짧은 한마디 — 아직 없어요</span></div>
+  </article>`;
+}
+
+/* ── 부모용 페이지 ──
+   4자리 잠금: 아이가 부모용 페이지를 열지 않게 하는 가벼운 잠금이에요(보안 장치는 아니에요).
+   번호는 이 기기에만 'sokdak.parent.pin'으로 저장해요(read12. 이 아니라서 기록 백업·초기화에 섞이지 않아요).
+   잠금을 푼 상태는 이 창을 닫으면 저절로 다시 잠겨요(sessionStorage). */
+const PIN_KEY = 'sokdak.parent.pin', PIN_OPEN = 'read12.ui.pinopen';
+const pinHash = v => { let h = 5381; const t = 'sokdak:' + v; for(let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return 'h' + h.toString(36); };
+const pinIsSet = () => !!store.get(PIN_KEY);
+const pinUnlocked = () => pinIsSet() && ss.get(PIN_OPEN) === '1';
+let pinMode = '', pinGate = null;
+function pinField(id, label){
+  return `<label class="sum-label" for="${id}">${label}</label>
+    <input class="sum-in pin-in" id="${id}" data-field="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="숫자 4자리">`;
+}
+function pinLockHTML(){
+  const set = pinIsSet();
+  if(pinMode === 'forgot'){
+    if(!pinGate){ const a = 13 + Math.floor(Math.random() * 30), b = 6 + Math.floor(Math.random() * 4); pinGate = { a, b }; }
+    return `<article class="arc-card pin-card">
+      <h3>🔑 잠금 번호를 다시 정해요</h3>
+      <p class="small" style="margin:0 0 8px">부모님 확인을 위해 계산 문제를 풀어 주세요. 맞히면 새 번호를 정할 수 있어요. 아이 기록은 그대로 남아요.</p>
+      <label class="sum-label" for="pinGate">${pinGate.a} × ${pinGate.b} = ?</label>
+      <input class="sum-in" id="pinGate" inputmode="numeric" autocomplete="off" maxlength="4">
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-act="pinReset">확인</button><button class="btn ghost" data-act="pinLock">취소</button></div>
+    </article>`;
+  }
+  return `<article class="arc-card pin-card">
+    <h3>🔒 부모용 페이지 잠금</h3>
+    ${set ? `<p class="small" style="margin:0 0 8px">부모님이 정한 숫자 4자리를 넣어 주세요.</p>
+      ${pinField('pinIn', '잠금 번호')}
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-act="pinCheck">열기</button></div>
+      <p style="margin:10px 0 0"><button class="linkbtn" data-act="pinForgot">번호를 잊었어요</button></p>`
+    : `<p class="small" style="margin:0 0 8px">처음 오셨어요. 아이가 이 페이지를 열지 않도록 숫자 4자리를 정해 주세요. 이 기기에만 저장되고, 창을 닫으면 다시 잠겨요.</p>
+      ${pinField('pinNew', '새 잠금 번호')}
+      ${pinField('pinNew2', '한 번 더')}
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-act="pinSet">잠금 번호 정하기</button></div>`}
+    <p class="arc-meta" style="margin:10px 0 0">아이가 실수로 들어오지 않게 하는 가벼운 잠금이에요.</p>
+  </article>
+  <p style="text-align:center;margin:14px 0 0"><button class="linkbtn" data-act="appChild">아이 앱으로 돌아가기</button></p>`;
+}
+const pinVal = id => (($(id) || {}).value || '').trim();
+function pinSet(){
+  const a = pinVal('pinNew'), b = pinVal('pinNew2');
+  if(!/^\d{4}$/.test(a)){ toast('숫자 4자리를 넣어 주세요.'); return; }
+  if(a !== b){ toast('두 번 넣은 번호가 달라요. 다시 넣어 주세요.'); return; }
+  store.set(PIN_KEY, pinHash(a));
+  ss.set(PIN_OPEN, '1');
+  pinMode = ''; pinGate = null;
+  toast('잠금 번호를 정했어요. 창을 닫으면 다시 잠겨요.');
+  if(!openPendingParentBook()) go('phome');
+}
+function pinCheck(){
+  const v = pinVal('pinIn');
+  if(pinHash(v) !== store.get(PIN_KEY)){ toast('번호가 맞지 않아요.'); const i = $('pinIn'); if(i){ i.value = ''; i.focus(); } return; }
+  ss.set(PIN_OPEN, '1');
+  if(!openPendingParentBook()) go('phome');
+}
+function pinForgot(){ pinMode = 'forgot'; pinGate = null; renderParentHome(); }
+function pinResetCheck(){
+  if(!pinGate || Number(pinVal('pinGate')) !== pinGate.a * pinGate.b){ toast('답이 맞지 않아요.'); pinGate = null; renderParentHome(); return; }
+  store.del(PIN_KEY); ss.set(PIN_OPEN, '');
+  pinMode = ''; pinGate = null;
+  toast('새 잠금 번호를 정해 주세요.');
+  renderParentHome();
+}
+function pinChange(){ store.del(PIN_KEY); ss.set(PIN_OPEN, ''); pinMode = ''; toast('새 잠금 번호를 정해 주세요.'); go('phome'); }
+
+/* 책별 요약(부모님용): 책을 읽지 않아도 아이와 이야기할 수 있게. data.js 의 parentGuide. */
+function bookGuideHTML(b){
+  const g = b && b.parentGuide;
+  if(!g) return `<article class="arc-card guide-p"><h3>📖 책 요약 (부모님용)</h3><p class="small" style="margin:0">이 책의 요약은 준비 중이에요.</p></article>`;
+  const list = (a, f) => Array.isArray(a) && a.length ? a.map(f).join('') : '';
+  return `<article class="arc-card guide-p">
+    <h3>📖 책 요약 (부모님용) <span class="arc-meta">책을 읽지 않아도 아이와 이야기할 수 있게</span></h3>
+    ${g.plot ? `<p class="gp-label">줄거리 <span class="arc-meta">결말이 들어 있어요</span></p><div class="gp-plot">${list(g.plot, x => `<p>${esc(x)}</p>`)}</div>` : ''}
+    ${g.cast ? `<p class="gp-label">등장인물</p><ul class="gp-list">${list(g.cast, x => `<li><b>${esc(x[0])}</b> ${esc(x[1])}</li>`)}</ul>` : ''}
+    ${g.scenes ? `<p class="gp-label">꼭 알아 둘 장면</p><ul class="gp-list">${list(g.scenes, x => `<li>${esc(x)}</li>`)}</ul>` : ''}
+    ${g.ask ? `<p class="gp-label">💬 아이에게 물어볼 질문</p><ul class="gp-list ask">${list(g.ask, x => `<li>${esc(x)}</li>`)}</ul>` : ''}
+  </article>`;
+}
+
+/* ── 부모용 페이지 첫 화면: 같은 기기 안내 · 진행 현황 · 책별 기록 · 첨삭 결과 자리 · 백업 · (맨 아래) 초기화 ── */
+function renderParentHome(){
+  if(!pinUnlocked()){ $('view-phome').innerHTML = pinLockHTML(); return; }
+  const list = BOOKS.filter(playable);
+  const full = list.filter(b => bookProgress(b.id) === 4).length;
+  const fbBooks = list.filter(b => store.get('read12.book.' + b.id + '.fb.essay') || store.get('read12.book.' + b.id + '.fb.debate')).length;
+  const nowId = store.get(bookKey());
+  $('view-phome').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">👪</span>
+    <div><h2>부모용 페이지</h2><p class="small">아이의 12권 진행을 보고, 책 요약으로 아이와 이야기하고, ③ 토론과 ④ 논술에 한마디와 별점을 남기는 곳이에요.</p></div>
+    ${mascotImg('book', 'like')}
+  </div>
+  ${gradePickHTML()}
+  <div class="about-card">
+    <b>속닥속닥은 이렇게 만들었어요</b>
+    <ul>
+      <li><b>책이 재미있어지는 질문:</b> 읽기 전·읽는 중 질문으로 책에 대한 궁금증을 먼저 키워요.</li>
+      <li><b>AI 첨삭 (준비 중):</b> 아이가 쓴 논술에서 부족한 부분을 짚어 주고, 스스로 고칠 수 있게 도와요.</li>
+      <li><b>직접 읽고 고른 12권:</b> 추천 도서 가운데 쏙쏙연구소가 직접 읽고 검토해 고른 12권이에요. 다음 12권, 그다음 12권으로 계속 늘어나요.</li>
+      <li><b>부모님도 함께하는 책 이야기:</b> 책마다 줄거리·등장인물·아이에게 물어볼 질문을 정리해 두었어요. 책을 다 읽지 않아도 아이와 책 이야기를 나눌 수 있어요. 아래 책을 누르면 볼 수 있어요.</li>
+    </ul>
+  </div>
+  <div class="device-note">
+    <b>📱 이 기기의 기록만 보여요</b>
+    <p>지금은 아이가 쓰는 기기·같은 브라우저에 저장된 기록만 보여요. 기기를 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니, 아래 <b>기록 백업</b>에서 파일로 저장해 두세요. 서버를 연결하면 부모님 휴대폰에서도 볼 수 있게 할 예정이에요.</p>
+  </div>
+  <article class="arc-card">
+    <h3>📊 진행 현황</h3>
+    <div class="pstat">
+      <div><b>${full} / ${list.length}</b><span>완성한 책</span></div>
+      <div><b>${list.filter(b => bookProgress(b.id) > 0 && bookProgress(b.id) < 4).length}</b><span>하고 있는 책</span></div>
+      <div><b>${fbBooks}</b><span>한마디 남긴 책</span></div>
+    </div>
+  </article>
+  <article class="arc-card">
+    <h3>📖 책별 줄거리 요약과 아이 기록 <span class="arc-meta">책을 누르면 줄거리·등장인물·물어볼 질문과 아이 기록이 나와요</span></h3>
+    <div class="plist">
+      ${list.map(b => {
+        const n = bookProgress(b.id);
+        const fb = store.get('read12.book.' + b.id + '.fb.essay') || store.get('read12.book.' + b.id + '.fb.debate');
+        return `<button class="prow" data-pbook="${b.id}">
+          <span class="pno">${String(b.no).padStart(2, '0')}</span>
+          <span class="pnm">${esc(b.title)}${b.id === nowId ? ' <small>· 지금 읽는 책</small>' : ''}</span>
+          <span class="pst ${n === 4 ? 'ok' : ''}">${n === 4 ? '완성 ✓' : n ? n + '/4 단계' : '시작 전'}${fb ? ' · 💬' : ''}</span>
+        </button>`;
+      }).join('')}
+    </div>
+  </article>
+  ${corrHTML()}
+  <div class="arc-card backup">
+    <h3>💾 기록 백업</h3>
+    <p class="small" style="margin:0">기록을 파일로 내보내 두면 브라우저 기록을 지우거나 기기를 바꿔도 불러올 수 있어요.</p>
+    <div class="row">
+      <button class="btn ghost small" data-act="exportRec">파일로 내보내기</button>
+      <button class="btn ghost small" data-act="importPick">파일 불러오기</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hide">
+    <div id="importConfirm" class="confirm hide">
+      <p style="margin:0" id="importMsg"></p>
+      <div class="row">
+        <button class="btn ghost" data-act="importCancel">취소</button>
+        <button class="btn primary" data-act="importGo">이 파일로 바꾸기</button>
+      </div>
+    </div>
+  </div>
+  <div class="arc-card">
+    <h3>🔒 잠금</h3>
+    <div class="row">
+      <button class="btn ghost small" data-act="pinLock">지금 잠그기</button>
+      <button class="btn ghost small" data-act="pinChange">잠금 번호 바꾸기</button>
+    </div>
+  </div>
+  <p style="text-align:center;margin:14px 0 0"><button class="linkbtn" data-act="appChild">아이 앱으로 돌아가기</button></p>
+  <hr class="danger-sep">
+  <div class="danger">
+    <h3>처음부터 다시 하기</h3>
+    <p class="small" style="margin:0 0 10px">이 기기에 저장된 12권 모든 책의 답안과 완료 표시를 한꺼번에 지워요. 먼저 위에서 기록을 백업해 두세요.</p>
+    ${IS_PREVIEW ? '<p class="small" style="margin:0 0 10px"><b>미리보기에서는 기록을 지울 수 없어요.</b> 미리보기와 공개 앱이 같은 기기 기록을 함께 써서, 여기서 지우면 공개 앱 기록도 사라져요.</p>' : ''}
+    <button class="btn danger" id="btnReset" data-act="resetShow" ${IS_PREVIEW ? 'disabled' : ''}>전체 기록 초기화</button>
+    <div id="resetConfirm" class="confirm hide">
+      <p style="margin:0"><b>정말 모두 지울까요?</b><br>12권 모든 책의 읽기 전·읽는 중·토론·논술에 쓴 답, 토론 정리, 손글씨 사진, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
+      <label class="sum-label" for="resetWord">지우려면 아래 칸에 <b>지우기</b>라고 써 주세요</label>
+      <input class="sum-in" id="resetWord" data-field="resetword" autocomplete="off" placeholder="지우기">
+      <div class="row">
+        <button class="btn ghost" data-act="resetCancel">취소</button>
+        <button class="btn danger solid" id="resetGoBtn" data-act="resetGo" disabled>모두 지우기</button>
+      </div>
+    </div>
+  </div>`;
+}
+/* 아이 앱 책 화면의 '이 책 줄거리 (부모님용)': 잠금을 풀면 그 책 요약으로 바로 가요 */
+let pendingParentBook = null;
+function openPendingParentBook(){
+  if(!pendingParentBook || !pinUnlocked()) return false;
+  const id = pendingParentBook; pendingParentBook = null;
+  openParentBook(id); return true;
+}
+function openParentBook(id){
+  if(!pinUnlocked()){ go('phome'); return; }
+  const b = findAnyBook(id);
+  if(!b || !playable(b)) return;
+  const g = b.grade === '23' ? '23' : '45';
+  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45; }
+  if(!setBook(b)) return;
+  go('archive');
+}
+/* 아이 앱 ↔ 부모용 페이지 바꾸기 (주소 끝 ?app=parent) */
+function switchApp(a){
+  APP = a === 'parent' ? 'parent' : 'child';
+  try{ history.replaceState(null, '', location.pathname + (APP === 'parent' ? '?app=parent' : '')); }catch(e){}
+  document.documentElement.classList.toggle('app-parent', APP === 'parent');
+  if(APP === 'child'){
+    const nb = pickBook(BOOKS);
+    if(nb && nb !== B) setBook(nb);
+  }
+  go(APP === 'parent' ? 'phome' : 'home');
+}
+
+/* ── 서재(첫 화면): 12권 서재(왼쪽 넓게) + 내 책장(오른쪽 좁게). 휴대폰은 내 책장을 위 한 줄로 ── */
+function renderHome(){
+  $('view-home').innerHTML = `
+  <div class="lib">
+    <aside class="lib-side">
+      ${mineHTML()}
+      <button class="btn ghost small lib-arc" data-go="archive">📚 기록 보관함${hasFb('essay') || hasFb('debate') ? ' · 💬' : ''}</button>
+    </aside>
+    <section class="lib-main">
+      ${gradePickHTML()}
+      <div class="crew">
+        <span class="imgs">${mascotImg('book', 'basic')}${mascotImg('pencil', 'like')}${mascotImg('eraser', 'curious')}</span>
+        <p>${gradeName()} 서재야. 읽고 싶은 책을 눌러 봐! 이번 달 책은 ${B.no}번 『${esc(B.title)}』이야.</p>
+      </div>
+      <h2 class="sec-title">${gradeName()} 12권 서재 <span class="cnt">4묶음 × 3권</span></h2>
+      <p class="small" style="margin:0 0 4px">4개 주제 묶음 × 3권, 모두 12권이에요. 책을 누르면 그 책의 소개와 4단계가 열려요. 기록은 책마다 따로 저장돼요.</p>
+      <p class="pick-note">📚 쏙쏙연구소가 직접 읽어 보고 고른 12권이에요. 다음 12권도 준비하고 있어요.</p>
+      <div class="parent-note">
+        <p><b>👪 부모님께</b> 12권 모두 책마다 줄거리·등장인물·아이에게 물어볼 질문을 담은 요약이 있어요. 책을 다 읽지 않아도 아이와 이야기할 수 있어요.</p>
+        <button class="btn ghost small" data-act="appParent">부모님용 책 요약 보기</button>
+      </div>
+      <div class="shelves">
+        ${THEMES.map(th => `
+          <section class="shelf" style="--c:${th.color}">
+            <div class="shelf-head">
+              <span class="theme-chip">${th.emoji} ${esc(th.name)}</span>
+              <h3>${esc(th.sub)}</h3>
+              ${mascotImg(SHELF_MASCOT[th.id] ? SHELF_MASCOT[th.id][0] : 'book', SHELF_MASCOT[th.id] ? SHELF_MASCOT[th.id][1] : 'basic')}
+              <p class="theme-q">중심 질문 — “${esc(th.q)}”</p>
+            </div>
+            <div class="shelf-books">
+              ${BOOKS.filter(b => b.theme === th.id).map(b => playable(b)
+                ? `<button class="bk ${b.id === B.id ? 'now' : ''}" data-open="${b.id}" aria-label="${esc(b.title)} — 책 펼치기">${coverHTML(b)}</button>`
+                : `<button class="bk soon" data-book="${b.id}" aria-label="${esc(b.title)} — 한 줄 소개 보기">${coverHTML(b)}</button>`
+              ).join('')}
+            </div>
+          </section>`).join('')}
+      </div>
+      <p class="small" style="text-align:center;margin:16px 0 0">${BOOKS.filter(playable).length}권 × 4단계(읽기 전 5 · 읽는 중 3 · 토론 주제 3 · 논술 1)${BOOKS.some(b => !playable(b)) ? ' · 준비 중 ' + BOOKS.filter(b => !playable(b)).length + '권' : ''}</p>
+    </section>
+  </div>`;
+}
+
+/* ── 책 화면: 책 소개 + 4단계 지도 + 이어서 하기 (예전 첫 화면과 '책 소개 · 4단계 지도'를 합침) ── */
+function renderIntro(){
+  const t = themeOf(B.theme);
+  const n = doneCount();
+  const pct = Math.round(n / 4 * 100);
+  const next = nextStage();
+  const nm = STAGES.find(s => s.k === next);
+  let cta = '① 읽기 전 질문 시작하기';
+  if(next === 'done') cta = '완성한 글 다시 보기';
+  else if(n > 0) cta = '이어서 하기 — ' + nm.no + ' ' + nm.name;
+
+  $('view-intro').innerHTML = `
+  <article class="hero">
+    <div class="hero-top">
+      ${coverHTML(B, 'hero-cover')}
+      <div class="hero-info">
+        <span class="pill">${t.emoji} ${esc(t.name)} · ${B.no}번 책${B.checking ? ' · 확인중' : ''}</span>
+        <h2>${esc(B.title)}</h2>
+        <p class="meta">${esc(B.authorFull)}<br>${esc(B.publisher)}</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">📄 ${esc(pagesText(B))}</span>
+      <span class="chip">🎯 난이도 ${esc(B.level)}</span>
+      ${B.isbn ? `<span class="chip">🏷 ${esc(B.isbn)}</span>` : ''}
+    </div>
+    <p class="sum"><b>한 줄 소개</b>${esc(B.summary)}</p>
+    ${B.why ? `<div class="why"><b>왜 이 책을 골랐어요?</b><p>${esc(B.why)}</p></div>` : ''}
+    <div class="hero-guide">
+      ${mascotImg('book', n === 4 ? 'praise' : n > 0 ? 'like' : 'basic')}
+      <p>${n === 4 ? '4단계를 모두 끝냈어! 정말 멋져.' : n > 0 ? '잘하고 있어! ' + nm.nav + ' 단계부터 이어서 해 보자.' : '안녕! 나랑 같이 이 책을 탐험해 볼까?'}</p>
+    </div>
+    <div class="cta-row">
+      <button class="btn primary big" data-go="${next}">${cta}</button>
+    </div>
+  </article>
+
+  <h2 class="sec-title" style="margin-top:20px">4단계 지도 <span class="cnt">${n} / 4</span></h2>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-label="4단계 진행" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
+  <div class="map">
+    ${STAGES.map(s => {
+      const done = stageDone(s.k);
+      const isNext = (!done && s.k === next);
+      const stTxt = done ? '완료 ✓' : (isNext ? '이어서 ▶' : '시작 전');
+      return `<button class="map-step ${done ? 'done' : ''} ${isNext ? 'next' : ''}" data-go="${s.k}">
+        <span class="mp-no">${done ? '✓' : s.no}</span>
+        <span class="mp-main"><b>${s.name}</b><small>${esc(stageDesc(s))}</small></span>
+        <span class="mp-state">${stTxt}</span>
+      </button>`;
+    }).join('')}
+  </div>
+  <div class="hero-foot" style="margin-top:12px">
+    <button class="linkbtn" data-go="home">← 서재로</button>
+    <button class="linkbtn" data-go="archive">📚 이 책 기록 보관함${(hasFb('essay') || hasFb('debate')) ? ' · 💬 부모님 한마디' : ''}</button>
+    <button class="linkbtn" data-act="parentBook">📖 이 책 줄거리 (부모님용)</button>
+  </div>`;
+}
+
+/* ── 단계 바로 가기 ── */
+const STAGE_VIEWS = ['pre', 'during', 'debate', 'essay'];
+function refreshStepNav(){
+  const nav = $('stepNav');
+  if(!nav) return;
+  nav.innerHTML = STAGES.map(s => `<button class="${cur === s.k ? 'on' : ''} ${stageDone(s.k) ? 'done' : ''}" data-go="${s.k}" ${cur === s.k ? 'aria-current="step"' : ''}><b>${s.no}${stageDone(s.k) && cur !== s.k ? '✓' : ''}</b>${s.nav}</button>`).join('');
+}
+
+/* ── 단계 완료: 버튼 없이, 다 쓰면 저절로 완료돼요. 한 번 완료되면 기록으로 남아요(글을 고쳐도 풀리지 않아요). ── */
+const STAGE_FULL = {
+  pre: () => state.pre.q.every(x => x.trim()),
+  during: () => state.during.g.every(Boolean) && state.during.a.every(x => x.trim()),
+  debate: () => thinkMissing().length === 0
+};
+const STAGE_KEY = { pre: () => K.preDone, during: () => K.durDone, debate: () => K.debDone };
+const DONE_TOAST = { pre: '①단계 완료! 좋아, 이제 책을 펼쳐 보자.', during: '②단계 완료! 세 구간을 모두 읽었어.', debate: '③단계 완료! 이제 논술로 가 보자.' };
+const FOOT = {
+  pre: { next: 'during', label: '② 읽는 중 질문으로 →', need: () => `질문 ${B.pre.length}개 중 ${state.pre.q.filter(x => x.trim()).length}개 썼어요` },
+  during: { next: 'debate', label: '③ 토론으로 →', need: () => `구간 3개 중 ${[0, 1, 2].filter(i => state.during.g[i] && state.during.a[i].trim()).length}개를 읽고 썼어요` },
+  debate: { next: 'essay', label: '④ 논술 쓰기로 →', need: () => { const m = thinkMissing(); return `${THINK_FIELDS.length}칸 중 ${THINK_FIELDS.length - m.length}칸 썼어요${m.length && m.length <= 4 ? ` · 남은 칸: ${m.join(', ')}` : ''}`; } }
+};
+function footInner(k){
+  const f = FOOT[k], rec = state[k].done, st = STAGES.find(s => s.k === k);
+  return `${rec
+      ? `<div class="foot-state ok">${mascotImg('book', 'praise', 'foot-img')}<span><b>${st.no}단계 완료 ✓</b>${rec.at ? `<br><span class="arc-meta">${fmtDate(rec.at)}</span>` : ''}</span></div>`
+      : `<p class="foot-state">${f.need()} · 다 쓰면 저절로 완료돼요</p>`}
+    <button class="btn ${rec ? 'primary' : 'ghost'} big" data-go="${f.next}">${f.label}</button>`;
+}
+const footHTML = k => `<div class="stage-foot" id="foot-${k}">${footInner(k)}</div>`;
+function refreshFoot(k){ const el = $('foot-' + k); if(el) el.innerHTML = footInner(k); }
+function syncDone(k){
+  if(!state[k].done && STAGE_FULL[k]()){
+    const rec = { done: true, at: isoNow() };
+    state[k].done = rec;
+    store.set(STAGE_KEY[k](), JSON.stringify(rec));
+    refreshStepNav();
+    updateTopTag();
+    toast(DONE_TOAST[k]);
+  }
+  refreshFoot(k);
+}
+
+/* ── ① 읽기 전 질문 ── */
+function renderPre(){
+  $('view-pre').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">①</span>
+    <div><h2>읽기 전 질문</h2><p class="small">책을 펼치기 전에 내 생각을 먼저 적어 보자. 정답은 없어요.</p></div>
+    ${mascotImg('book', 'curious')}
+  </div>
+  <div class="one" id="one-pre">
+  ${B.pre.map((q, i) => `
+    <div class="qcard" id="preCard${i}">
+      <span class="qno">Q${i + 1}</span>${preTag(q)}
+      <p class="qtext">${esc(preText(q))}</p>
+      <textarea class="ta" data-field="pre" data-i="${i}" rows="3" aria-label="질문 ${i + 1} 답 쓰기" placeholder="한두 문장으로 자유롭게 써 보세요">${esc(state.pre.q[i])}</textarea>
+      <p class="arc-meta" style="margin:6px 0 0">쓰는 대로 자동 저장돼요</p>
+    </div>`).join('')}
+  </div>
+  ${oneNavHTML('pre', B.pre.length)}
+  ${footHTML('pre')}`;
+  oneApply('pre');
+}
+
+/* ── ② 읽는 중 질문 ── */
+function renderDuring(){
+  $('view-during').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">②</span>
+    <div><h2>읽는 중 질문</h2><p class="small">구간을 읽을 때마다 '읽었어요'를 체크하고, 짧게 생각을 적어 보자.</p></div>
+    ${mascotImg('book', 'thinking')}
+  </div>
+  <div class="prog-head" style="margin-top:8px"><span>읽은 구간</span><span><b id="durCount">0</b> / 3</span></div>
+  <div class="bar" style="margin-bottom:8px"><i id="durBar" style="width:0%"></i></div>
+  <div class="one" id="one-during">
+  ${B.during.map((d, i) => `
+    <div class="qcard dur" id="durCard${i}">
+      <div class="dur-top">
+        <span class="range-chip">${esc(d.range)} · ${esc(d.pages)}</span>
+        <button class="toggle" role="switch" aria-checked="${state.during.g[i] ? 'true' : 'false'}" data-toggle="during" data-i="${i}">
+          <span class="tick">✓</span> 이 구간 읽었어요
+        </button>
+      </div>
+      <p class="qtext">${esc(d.q)}</p>
+      <textarea class="ta" data-field="dur" data-i="${i}" rows="3" aria-label="구간 ${i + 1} 생각 쓰기" placeholder="짧게 생각을 적어 보세요">${esc(state.during.a[i])}</textarea>
+    </div>`).join('')}
+  </div>
+  ${oneNavHTML('during', B.during.length)}
+  ${footHTML('during')}`;
+  refreshDuring();
+}
+function refreshDuring(){
+  const cnt = state.during.g.filter(Boolean).length;
+  const dc = $('durCount'); if(dc) dc.textContent = cnt;
+  const db = $('durBar'); if(db) db.style.width = Math.round(cnt / 3 * 100) + '%';
+  for(let i = 0; i < 3; i++){
+    const btn = document.querySelector('[data-toggle="during"][data-i="' + i + '"]');
+    if(btn) btn.setAttribute('aria-checked', String(state.during.g[i]));
+    const card = $('durCard' + i);
+    if(card) card.classList.toggle('read', state.during.g[i]);
+  }
+  oneApply('during');
+}
+function toggleDuring(i){
+  state.during.g[i] = !state.during.g[i];
+  if(state.during.g[i]) store.set(K.durG(i), '1'); else store.del(K.durG(i));
+  refreshDuring();
+  syncDone('during');
+}
+
+/* ── ③ 토론 = 생각 키우기 ──
+   2026-12-29 오후(정훈님 피드백): 부모님과 토론·3분 타이머·찬반 카드를 뺐어요. 주제에 따라 찬반이 없을 수도 있어서,
+   책 내용에 맞춘 주제 3개를 제안하고, 아이가 하나를 골라(또는 직접 정해) 써요.
+   2026-12-29 저녁(5곳 피드백): ① 읽은 후 정리(인물 관계·줄거리) → ② 주제 고르기 → ③ 책 장면 → ④ 내 생각 →
+   ⑤ 다른 사람이라면?(책 인물 힌트·문장 틀) → ⑥ 주장 1줄 + 근거 2개. 모든 칸을 써야 완료돼요.
+   주제는 data.js 의 thinkTopics(1번 = ④ 논술과 이어지는 추천 주제), 없으면 debate[].think → q 순서로 써요.
+   예전 찬반 선택·메모·받아쓰기는 지우지 않고 기록 보관함에서만 보여요. */
+const topicList = () => Array.isArray(B.thinkTopics) && B.thinkTopics.length ? B.thinkTopics : B.debate.map(d => d.think || d.q);
+const topicName = i => i === 3 ? '내 주제' : '주제 ' + (i + 1);
+function topicText(){ const S = state.debate.sum; return S.topic === 3 ? S.myTopic : (topicList()[S.topic] || ''); }
+function sumTopicHTML(){
+  const t = topicText().trim();
+  return `<p class="sum-q"><b>${topicName(state.debate.sum.topic)}</b> ${t ? esc(t) : '<span class="empty">위에서 주제를 써 줘</span>'}</p>`;
+}
+const RECAP_DEFAULT = ['이 책에 나오는 주요 인물들은 서로 어떤 사이일까? 한 사람씩 한 줄로 적어 보자.', '이야기를 처음·가운데·끝으로 나누어 한 문장씩 정리해 보자.'];
+const recapQ = i => (Array.isArray(B.recap) && B.recap[i]) || RECAP_DEFAULT[i];
+const RECAP = [
+  { k: 'who', title: '👥 인물 관계', ph: '○○은(는) ○○의 … / ○○와 ○○는 …' },
+  { k: 'plot', title: '🧭 줄거리 정리', ph: '처음에는 … 가운데에서는 … 끝에서는 …' }
+];
+const THINK = [
+  { k: 'scene', no: '3', title: '📖 책에서 찾은 장면', help: '고른 주제와 이어지는 장면을 찾아 적어 봐. 몇 쪽쯤인지도 적으면 좋아.', ph: '○○쪽쯤, …하는 장면' },
+  { k: 'mine', no: '4', title: '💭 내 생각', help: '그 장면을 보고 나는 어떻게 생각했어? 왜 그렇게 생각했는지도 적어 봐.', ph: '나는 …라고 생각해. 왜냐하면 …' },
+  { k: 'other', no: '5', title: '👀 다른 사람이라면?', help: '책 속 다른 인물이나 나와 다르게 생각하는 사람은 뭐라고 할까? 그 말에 나는 어떻게 답할래?', ph: '○○은(는) …라고 생각할 거야. 왜냐하면 … 하지만 나는 …' }
+];
+/* 완료에 필요한 칸과, 비어 있을 때 보여 줄 이름 */
+const THINK_FIELDS = [
+  ['인물 관계', S => S.who], ['줄거리', S => S.plot], ['주제', () => topicText()], ['장면', S => S.scene], ['내 생각', S => S.mine],
+  ['다른 사람이라면?', S => S.other], ['주장', S => S.claim], ['근거 1', S => S.reasons[0]], ['근거 2', S => S.reasons[1]]
+];
+const thinkMissing = () => THINK_FIELDS.filter(f => !String(f[1](state.debate.sum) || '').trim()).map(f => f[0]);
+/* 받침에 따라 조사 고르기: 은/는, 이라면/라면 */
+function hasBatchim(w){ const t = String(w).replace(/['"‘’“”\s]+$/g, ''); const c = t.charCodeAt(t.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; }
+const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
+const peopleList = () => Array.isArray(B.people) ? B.people.filter(x => Array.isArray(x) && x[0]) : [];
+let otherPick = -1;
+function otherHintHTML(){
+  const P = peopleList();
+  const who = otherPick >= 0 && P[otherPick] ? P[otherPick] : null;
+  return who ? `<div class="hint"><b>💡 ${esc(josa(who[0], '이라면', '라면'))}?</b> ${esc(who[1])}
+      <span class="small">이렇게 시작해 볼 수 있어: “${esc(josa(who[0], '은', '는'))} …라고 생각할 거야. 왜냐하면 …. 하지만 나는 …”</span>
+      ${String(state.debate.sum.other || '').trim() ? '' : `<button class="linkbtn" data-act="otherFrame">✍️ 이 문장 틀로 시작하기</button>`}</div>`
+    : (P.length ? '<p class="small" style="margin:6px 0 0">막히면 위의 인물 이름을 눌러 봐. 그 인물이 할 법한 생각을 알려 줄게.</p>' : '');
+}
+/* ── 2·3학년 쉽게 쓰기: 고르기 → 빈칸 채우기 → 한 줄 더(선택) ── */
+const easyFrame = kind => kind === 'essay' ? (B.essay.frame || '') : '나는 ___라고 생각해. 왜냐하면 ___ 때문이야.';
+const easyChoices = kind => {
+  if(kind === 'essay') return B.essay.choices || [];
+  const t = state.debate.sum.topic;
+  return (Array.isArray(B.thinkChoices) && B.thinkChoices[t]) || [];
+};
+const easyExtraFrame = kind => kind === 'essay' ? (B.essay.extra || '나라면 ___') : '나라면 ___';
+function easyHTML(kind){
+  if(!is23()) return '';
+  const E = state.easy[kind], frame = easyFrame(kind), parts = frame.split('___');
+  const extraParts = easyExtraFrame(kind).split('___');
+  return `<div class="easy" id="easy-${kind}">
+    <h4>✏️ 쉽게 써 보기</h4>
+    <p class="step">① 고르기 — 내 생각과 가까운 것을 눌러 봐</p>
+    <div class="easy-choices" role="group" aria-label="고르기 보기">
+      ${easyChoices(kind).map(c => `<button data-easychoice="${kind}" data-v="${esc(c)}" aria-pressed="${E.choice === c}">${esc(c)}</button>`).join('')}
+    </div>
+    <p class="step">② 빈칸 채우기</p>
+    <div class="easy-frame">${parts.map((part, i) => `${esc(part)}${i < parts.length - 1 ? `<input data-field="easyblank" data-kind="${kind}" data-i="${i}" maxlength="200" autocomplete="off" aria-label="빈칸 ${i + 1}" placeholder="여기에 써 봐" value="${esc(E.blanks[i] || '')}">` : ''}`).join('')}</div>
+    <p class="step">③ 한 줄 더 (선택)</p>
+    <div class="easy-frame">${extraParts.map((part, i) => `${esc(part)}${i < extraParts.length - 1 ? `<input data-field="easyextra" data-kind="${kind}" maxlength="200" autocomplete="off" aria-label="한 줄 더" placeholder="쓰고 싶으면 써 봐" value="${esc(E.extra || '')}">` : ''}`).join('')}</div>
+    <p class="small" style="margin:8px 0 0">고르고 채운 내용은 아래 칸에 자동으로 모여요.</p>
+  </div>`;
+}
+function easyBlanksFilled(kind){
+  const E = state.easy[kind];
+  const need = easyFrame(kind).split('___').length - 1;
+  return need > 0 && Array.from({ length: need }, (_, i) => (E.blanks[i] || '').trim()).every(Boolean);
+}
+function easyCompose(kind){
+  const E = state.easy[kind];
+  const parts = easyFrame(kind).split('___');
+  /* 빈칸을 다 채우기 전에는 문장 틀을 글에 넣지 않아요.
+     '___'가 글자 수로 세지거나, 고르기만으로 분량을 넘기는 일을 막기 위해서예요. */
+  let frameText = easyBlanksFilled(kind)
+    ? parts.map((part, i) => part + (i < parts.length - 1 ? E.blanks[i].trim() : '')).join('')
+    : '';
+  const extraParts = easyExtraFrame(kind).split('___');
+  const extraText = E.extra.trim() ? extraParts.map((part, i) => part + (i < extraParts.length - 1 ? E.extra.trim() : '')).join('') : '';
+  return [E.choice ? '내가 고른 생각: ' + E.choice : '', frameText, extraText].filter(Boolean).join('\n');
+}
+/* 쉽게 쓰기로 모은 글은 빈칸을 다 채워야 완성으로 세요.
+   아래 칸에 직접 고쳐 쓴 글(모은 글과 다른 글)은 그대로 글자 수로 세요. */
+function easyEssayReady(){
+  if(!is23()) return true;
+  const E = state.easy.essay;
+  const usedEasy = !!(E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim()));
+  if(!usedEasy) return true;
+  if((state.essay.text || '') !== easyCompose('essay')) return true;
+  return easyBlanksFilled('essay');
+}
+function saveEasy(kind){
+  const E = state.easy[kind];
+  const any = E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim());
+  if(any) store.set(PREFIX + 'easy.' + kind, JSON.stringify(E)); else store.del(PREFIX + 'easy.' + kind);
+  const text = easyCompose(kind);
+  if(kind === 'think'){
+    state.debate.sum.mine = text;
+    const ta = $('think-mine'); if(ta) ta.value = text;
+    saveSum(); syncDone('debate');
+  } else {
+    state.essay.text = text;
+    store.set(K.essText, text);
+    const ta = $('essayText'); if(ta) ta.value = text;
+    updateEssayLive();
+  }
+}
+function pickEasyChoice(kind, v){
+  state.easy[kind].choice = state.easy[kind].choice === v ? '' : v;
+  document.querySelectorAll('[data-easychoice="' + kind + '"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.easy[kind].choice)));
+  saveEasy(kind);
+}
+function renderDebate(){
+  const S = state.debate.sum, T = topicList(), P = peopleList();
+  otherPick = -1;
+  $('view-debate').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">③</span>
+    <div><h2>토론 — 생각 키우기</h2><p class="small">먼저 책 내용을 정리하고, 주제 하나를 골라 장면·내 생각·다른 사람의 생각을 적어 봐. 마지막에 주장 1줄과 근거 2개로 모으면 ④ 논술의 뼈대가 돼요.</p></div>
+    ${mascotImg('book', 'idea')}
+  </div>
+  <article class="think">
+    <h3><span class="tagno">1</span>📚 읽은 후 정리</h3>
+    <p class="small" style="margin:0 0 6px">책을 다 읽었으면 내용을 짧게 정리해 보자. 생각을 키우기 전에 이야기를 한 번 더 떠올리는 거야.</p>
+    ${RECAP.map((r, i) => `
+    <label class="sum-label" for="recap-${r.k}">${r.title}</label>
+    <p class="qtext" style="margin:2px 0 6px">${esc(recapQ(i))}</p>
+    <textarea class="ta" id="recap-${r.k}" data-field="think" data-k="${r.k}" rows="3" maxlength="${r.k === 'plot' ? 800 : 600}" placeholder="${r.ph}">${esc(S[r.k])}</textarea>`).join('')}
+  </article>
+  <article class="think">
+    <h3><span class="tagno">2</span>주제 고르기</h3>
+    <div class="topic-list" role="radiogroup" aria-label="토론 주제">
+      ${T.map((q, i) => `<button class="topic" data-sumtopic="${i}" role="radio" aria-checked="${S.topic === i}"><b>주제 ${i + 1}${i === 0 ? ' <span class="rec">⭐ 추천 · ④ 논술과 이어져요</span>' : ''}</b>${esc(q)}</button>`).join('')}
+      <button class="topic mine-t" data-sumtopic="3" role="radio" aria-checked="${S.topic === 3}"><b>✏️ 내가 주제 정하기</b>책을 읽고 더 이야기하고 싶은 질문이 있으면 직접 써 봐</button>
+    </div>
+    <input class="sum-in ${S.topic === 3 ? '' : 'hide'}" id="myTopic" data-field="mytopic" maxlength="120" autocomplete="off" aria-label="내가 정한 주제" placeholder="예) 노든은 왜 끝까지 알을 지켰을까?" value="${esc(S.myTopic)}">
+  </article>
+  <div id="easyThinkBox">${easyHTML('think')}</div>
+  ${THINK.map(t => `
+  <article class="think">
+    <h3><span class="tagno">${t.no}</span>${t.title}</h3>
+    <p class="small" style="margin:0 0 6px">${t.help}</p>
+    ${t.k === 'other' && P.length ? `<div class="chips people" role="group" aria-label="책 속 인물 힌트">${P.map((x, i) => `<button class="chip" data-other="${i}" aria-pressed="false">${esc(josa(x[0], '이라면', '라면'))}?</button>`).join('')}</div>` : ''}
+    <textarea class="ta" id="think-${t.k}" data-field="think" data-k="${t.k}" rows="3" maxlength="600" aria-label="${t.title.replace(/^\S+ /, '')}" placeholder="${t.ph}">${esc(S[t.k])}</textarea>
+    ${t.k === 'other' ? `<div id="otherHint">${otherHintHTML()}</div>` : ''}
+  </article>`).join('')}
+  <article class="sum-card" id="sumCard">
+    <h3><span class="tagno">6</span>정리: 내 주장 1줄 + 근거 2개</h3>
+    <p class="small" style="margin:0">위에 쓴 것을 세 줄로 모아 봐. 이 세 줄이 ④ 논술의 뼈대가 돼요.</p>
+    <div id="sumTopic">${sumTopicHTML()}</div>
+    <label class="sum-label" for="sumClaim"><span class="tagno">주장</span>내 주장 1줄</label>
+    <input class="sum-in" id="sumClaim" data-field="sumclaim" maxlength="120" autocomplete="off" placeholder="나는 ~라고 생각한다." value="${esc(S.claim)}">
+    <label class="sum-label" for="sumR0"><span class="tagno">①</span>근거 1</label>
+    <textarea class="ta" id="sumR0" data-field="sumreason" data-i="0" rows="2" maxlength="300" placeholder="왜냐하면 … (책 장면을 하나 넣어 봐)">${esc(S.reasons[0])}</textarea>
+    <label class="sum-label" for="sumR1"><span class="tagno">②</span>근거 2</label>
+    <textarea class="ta" id="sumR1" data-field="sumreason" data-i="1" rows="2" maxlength="300" placeholder="또 다른 까닭은 …">${esc(S.reasons[1])}</textarea>
+    <p class="arc-meta" id="sumSaved" style="margin:6px 0 0">쓰는 대로 자동 저장돼요</p>
+    <div class="tree" id="sumTree">${treeHTML('🌳 생각 뼈대 — 이 그림이 ④ 논술로 이어져요')}</div>
+  </article>
+  ${fbViewHTML('debate')}
+  ${footHTML('debate')}`;
+}
+function pickOther(i){
+  const P = peopleList();
+  otherPick = otherPick === i ? -1 : i;
+  document.querySelectorAll('[data-other]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.other) === otherPick)));
+  const h = $('otherHint');
+  if(h) h.innerHTML = otherHintHTML();
+}
+function otherFrame(){
+  const P = peopleList(), who = P[otherPick];
+  const ta = $('think-other');
+  if(!who || !ta || ta.value.trim()) return;
+  const t = josa(who[0], '은', '는') + ' ';
+  ta.value = t;
+  state.debate.sum.other = t;
+  saveSum();
+  ta.focus();
+  try{ ta.setSelectionRange(t.length, t.length); }catch(e){}
+  const h = $('otherHint'); if(h) h.innerHTML = otherHintHTML();
+}
+/* 토론 정리 저장: read12.book.<책>.debate.sum 하나에 JSON으로(v3: 주제·읽은 후 정리·장면·내 생각·다른 생각·주장·근거). */
+function saveSum(){
+  const S = state.debate.sum;
+  S.at = isoNow();
+  const any = [S.myTopic, S.who, S.plot, S.scene, S.mine, S.other, S.claim, S.reasons[0], S.reasons[1]].some(x => x.trim());
+  if(!any) store.del(K.debSum);
+  else store.set(K.debSum, JSON.stringify({ v: 3, topic: S.topic, myTopic: S.myTopic, who: S.who, plot: S.plot, scene: S.scene, mine: S.mine, other: S.other, side: S.side, claim: S.claim, reasons: [S.reasons[0], S.reasons[1]], at: S.at }));
+  const sv = $('sumSaved');
+  if(sv) sv.textContent = any ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
+  const st = $('sumTopic');
+  if(st) st.innerHTML = sumTopicHTML();
+  const tr = $('sumTree');
+  if(tr) tr.innerHTML = treeHTML('🌳 생각 뼈대 — 이 그림이 ④ 논술로 이어져요');
+}
+function pickSumTopic(i){
+  if(!(i >= 0 && i <= 3)) return;
+  state.debate.sum.topic = i;
+  document.querySelectorAll('[data-sumtopic]').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.sumtopic) === i)));
+  const mt = $('myTopic');
+  if(mt){ mt.classList.toggle('hide', i !== 3); if(i === 3) mt.focus(); }
+  const eb = $('easyThinkBox'); if(eb) eb.innerHTML = easyHTML('think');
+  saveSum();
+  syncDone('debate');
+}
+const sumFilled = () => { const S = state.debate.sum; return [S.claim, S.reasons[0], S.reasons[1]].filter(x => x.trim()).length; };
+
+/* 예전 받아쓰기 기록(2026-12-29 전) — 기록 보관함에서 읽기만 해요. */
+function whoName(i, who){
+  const d = B.debate[i];
+  if(d && d.sides) return who === 'a' ? '찬성' : '반대';
+  return who === 'a' ? '나' : '부모님';
+}
+function talkListHTML(i){
+  return state.debate.talk[i].map(x => `<li>
+      <span class="who ${x.who}">${whoName(i, x.who)}</span>
+      <span class="say">${esc(x.text)}</span>
+    </li>`).join('');
+}
+
+/* ── ④ 논술 쓰기 ── */
+/* ③ 토론 정리(주장 1줄 + 근거 2개)를 논술의 뼈대로 보여 줘요. 본문이 비어 있으면 뼈대를 본문에 넣을 수 있어요. */
+function boneHTML(){
+  const S = state.debate.sum;
+  const n = sumFilled();
+  return `<h3>🦴 ③ 토론에서 만든 뼈대</h3>
+    ${n ? `<p class="small" style="margin:0 0 8px">③ 토론(${topicName(S.topic)})에서 정리한 내 생각이에요. 논술 주제에 맞게 고쳐 쓰고, 마무리를 붙이면 한 편이 돼요.</p>` : `<p class="small" style="margin:0 0 8px">③ 토론에서 내 주장 1줄과 근거 2개를 써 두면 여기에 보여요.</p>`}
+    <div class="tree">${treeHTML('')}</div>
+    <div class="chips">
+      ${n && !(state.essay.text || '').trim() ? '<button class="linkbtn" data-act="boneInsert" style="font-size:13px">✍️ 뼈대를 본문에 넣고 시작하기</button>' : ''}
+      <button class="linkbtn" data-go="debate" style="font-size:13px">③ 토론 정리 고치기</button>
+    </div>`;
+}
+function insertBone(){
+  const S = state.debate.sum;
+  if((state.essay.text || '').trim() || !sumFilled()) return;
+  const parts = [S.claim.trim()];
+  if(S.reasons[0].trim()) parts.push('첫째, ' + S.reasons[0].trim());
+  if(S.reasons[1].trim()) parts.push('둘째, ' + S.reasons[1].trim());
+  const t = parts.filter(Boolean).join('\n\n') + '\n\n';
+  state.essay.text = t;
+  store.set(K.essText, t);
+  const ta = $('essayText');
+  if(ta){ ta.value = t; ta.focus(); try{ ta.setSelectionRange(t.length, t.length); }catch(e){} }
+  updateEssayLive();
+  const bb = $('boneBox');
+  if(bb) bb.innerHTML = boneHTML();
+  toast('뼈대를 넣었어요. 주제에 맞게 다듬고 마무리를 써 보자!');
+}
+function renderEssay(){
+  const e = B.essay;
+  $('view-essay').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">④</span>
+    <div><h2>논술 쓰기</h2><p class="small">오늘 읽은 책을 바탕으로 내 생각을 한 편의 글로 써 보자.</p></div>
+    ${mascotImg('pencil', 'basic')}
+  </div>
+  <article class="brief">
+    <span class="kind">${esc(e.kind)}</span>
+    <h3 class="topic">${esc(e.topic)}</h3>
+    ${is23() && e.thinkHint ? `<p class="small" style="margin:6px 0 0">💡 생각 힌트: ${esc(e.thinkHint)}</p>` : ''}
+    <div class="brief-grid">
+      <div class="brief-box"><b>분량 기준</b>${is23() ? '<span class="big">80~150자</span><br>3~5문장이면 돼요' : `<span class="big">${e.length}자</span><br>70% ${ESSAY_NEED}자 이상이면 '완성'`}</div>
+      <div class="brief-box"><b>조건</b>${e.conditions.length}가지 — 아래 체크리스트로 확인해요</div>
+    </div>
+    <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+  </article>
+  <div id="boneBox" class="bone">${boneHTML()}</div>
+  ${easyHTML('essay')}
+  ${is23() ? '<p class="small">AI 첨삭은 맞춤법 지적 없이, 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요. (준비 중)</p>' : ''}
+  ${fbViewHTML('essay')}
+  <article class="editor">
+    <div class="counter">
+      <span><b id="cntWith">0</b>자 (공백 포함) · <b id="cntNo">0</b>자 (공백 제외)</span>
+      <span id="cntGoal">${is23() ? '기준 80~150자' : `기준 ${e.length}자 · 70% ${ESSAY_NEED}자`}</span>
+    </div>
+    <div class="bar essay-bar" aria-hidden="true"><i id="essayBar" style="width:0%"></i><span class="mark"></span></div>
+    <textarea class="ta essay-ta" id="essayText" data-field="essay" aria-label="논술 본문" placeholder="여기에 논술을 써 보세요. ${esc(B.essay.hint || '제안 → 이유와 근거 → 실천 방법 순서로 쓰면 좋아요.')}">${esc(state.essay.text)}</textarea>
+    <div class="chips">
+      ${isParent() && B.sample ? '<button class="linkbtn" data-act="sample" style="font-size:13px">✨ 예시 답안으로 채워 보기 (부모)</button>' : ''}
+      <span class="arc-meta" id="essaySaved">쓰는 대로 자동 저장돼요</span>
+    </div>
+  </article>
+  <article class="checks" id="photoCard">
+    <h3>📷 손글씨 사진 <span class="cnt2" id="photoCount">0 / ${PHOTO_MAX}</span></h3>
+    <p class="small" style="margin:0">종이에 직접 쓴 논술을 사진으로 찍어 올려요. 한 쪽에 한 장씩, 밝은 곳에서 글씨가 다 보이게 찍어 줘. 사진은 이 기기에만 저장돼요.</p>
+    ${isParent() ? '<p class="stt-note" style="margin:8px 0 0">👪 부모님께: 첨삭을 받고 싶으면 이 사진을 Claude 채팅에 보내 주세요. 부모 모드에서만 보이는 안내예요.</p>' : ''}
+    <div class="photo-grid" id="photoGrid"></div>
+    <input type="file" id="photoFile" accept="image/*" multiple class="hide">
+    <button class="btn ghost" style="width:100%;margin-top:4px" data-act="photoPick" id="photoPickBtn">📷 사진 찍기 · 앨범에서 고르기</button>
+  </article>
+  <article class="checks">
+    <h3>✋ 조건 체크리스트 <span class="cnt2" id="condCount">0 / ${e.conditions.length}</span></h3>
+    <p class="small" style="margin:0 0 2px">글을 다시 읽고 내가 직접 눌러서 확인해요.</p>
+    ${e.conditions.map((c, i) => `
+      <label class="chk">
+        <input type="checkbox" data-check="essay" data-i="${i}" ${state.essay.c[i] ? 'checked' : ''}>
+        <span class="box">✓</span>
+        <span>${esc(c)}</span>
+      </label>`).join('')}
+  </article>
+  <article class="checks autochk">
+    <div class="ac-head">
+      ${mascotImg('eraser', 'thinking', '', 'autoMascot')}
+      <div>
+        <h3>🔎 자동 점검 <span class="cnt2" id="autoCount">0 / 3</span></h3>
+        <p class="small lead">쓰는 동안 지우개 친구가 저절로 살펴봐요. 다 못 채워도 괜찮아, 힌트로 써 봐!</p>
+      </div>
+    </div>
+    <div id="autoList"></div>
+  </article>
+  <div id="essayShort"></div>
+  <div class="submit-row">
+    <button class="btn primary big" data-act="essaySubmit">제출하고 완성하기</button>
+    <p class="small" style="text-align:center;margin:0">분량이 조금 모자라도 그대로 제출할 수 있어요.</p>
+  </div>`;
+  updateEssayLive();
+  refreshPhotos();
+}
+function essayCounts(){
+  const txt = state.essay.text || '';
+  return { withSp: txt.length, noSp: txt.replace(/\s/g, '').length };
+}
+function updateEssayLive(){
+  const cw = $('cntWith');
+  if(!cw) return;
+  const { withSp, noSp } = essayCounts();
+  cw.textContent = withSp;
+  $('cntNo').textContent = noSp;
+  const ok = withSp >= ESSAY_NEED && easyEssayReady();
+  const bar = $('essayBar');
+  if(bar){ bar.style.width = Math.min(100, withSp / (is23() ? 150 : B.essay.length) * 100) + '%'; bar.classList.toggle('ok', ok); }
+  const a = essayAuto();
+  $('autoList').innerHTML = autoListHTML(a);
+  $('autoCount').textContent = a.pass + ' / ' + a.items.length;
+  const am = $('autoMascot');
+  if(am){
+    const mood = a.pass === a.items.length ? 'praise' : (state.essay.text || '').trim() ? 'idea' : 'thinking';
+    if(am.dataset.mood !== mood){ am.dataset.mood = mood; am.src = mascotSrc('eraser', mood); am.alt = MASCOT.mood[mood] + ' ' + MASCOT.who.eraser; }
+  }
+  $('condCount').textContent = state.essay.c.filter(Boolean).length + ' / ' + B.essay.conditions.length;
+  const sv = $('essaySaved');
+  if(sv) sv.textContent = withSp > 0 ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
+}
+function saveEssayDone(short, hand){
+  const { withSp, noSp } = essayCounts();
+  const rec = { done: true, at: isoNow(), short: !!short, chars: withSp, charsNo: noSp };
+  if(hand) rec.hand = state.essay.photos.length;
+  state.essay.done = rec;
+  store.set(K.essDone, JSON.stringify(rec));
+  go('done');
+}
+function submitEssay(){
+  const { withSp } = essayCounts();
+  if(withSp >= ESSAY_NEED && easyEssayReady()){
+    saveEssayDone(false, state.essay.photos.length > 0);
+    return;
+  }
+  if(state.essay.photos.length){
+    saveEssayDone(false, true);
+    return;
+  }
+  const box = $('essayShort');
+  box.innerHTML = `<div class="react-banner frown">
+    ${mascotImg('pencil', 'like', 'react-img')}
+    <div style="flex:1;min-width:0">
+      <b class="rb-title">조금만 더 써 볼까?</b>
+      <p>${!easyEssayReady() ? '② 빈칸 채우기를 모두 채워야 완성으로 세어요. 빈칸에 내 생각을 써 볼까?' : `지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자.`} 종이에 썼다면 위에서 사진을 올려도 돼.</p>
+      <div class="row">
+        <button class="btn primary small" data-act="writeMore">한 줄 더 쓰기</button>
+        <button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>
+      </div>
+    </div>
+  </div>`;
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ── 손글씨 사진: 줄여서(긴 쪽 1600px, JPEG) 이 기기의 IndexedDB에 저장 ── */
+const PHOTO_MAX = 6, PHOTO_SIDE = 1600, PHOTO_Q = 0.8;
+const pdb = {
+  db: null,
+  open(){
+    if(this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+      let r;
+      try{ r = window.indexedDB.open('read12-photos', 1); }catch(e){ rej(e); return; }
+      r.onupgradeneeded = () => { if(!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos', { keyPath: 'id' }); };
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(mode, fn){
+    return this.open().then(db => new Promise((res, rej) => {
+      const t = db.transaction('photos', mode);
+      const req = fn(t.objectStore('photos'));
+      t.oncomplete = () => res(req ? req.result : undefined);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    }));
+  },
+  put(rec){ return this.tx('readwrite', st => st.put(rec)); },
+  get(id){ return this.tx('readonly', st => st.get(id)); },
+  del(id){ return this.tx('readwrite', st => st.delete(id)); },
+  clear(){ return this.tx('readwrite', st => st.clear()); }
+};
+const photoURL = {};
+function forgetPhotoURLs(){ Object.keys(photoURL).forEach(id => { try{ URL.revokeObjectURL(photoURL[id]); }catch(e){} delete photoURL[id]; }); }
+function savePhotoList(){
+  const arr = state.essay.photos;
+  if(arr.length) store.set(K.essPhotos, JSON.stringify(arr)); else store.del(K.essPhotos);
+}
+function photoGridHTML(editable){
+  return state.essay.photos.map((ph, n) => `<div class="photo-cell">
+      <button class="ph-open" data-photo-open="${ph.id}" aria-label="손글씨 사진 ${n + 1} 크게 보기"><img data-pid="${ph.id}" alt="손글씨 사진 ${n + 1}"></button>
+      <span class="ph-no">${n + 1}</span>
+      ${editable ? `<button class="ph-del" data-photo-del="${ph.id}" aria-label="사진 ${n + 1} 지우기">✕</button>` : ''}
+    </div>`).join('');
+}
+function hydratePhotos(){
+  document.querySelectorAll('img[data-pid]').forEach(img => {
+    const id = img.dataset.pid;
+    if(photoURL[id]){ img.src = photoURL[id]; return; }
+    pdb.get(id).then(rec => {
+      if(rec && rec.blob){
+        if(!photoURL[id]) photoURL[id] = URL.createObjectURL(rec.blob);
+        document.querySelectorAll('img[data-pid="' + id + '"]').forEach(x => { x.src = photoURL[id]; });
+      } else img.alt = '사진을 찾지 못했어요';
+    }).catch(() => { img.alt = '사진을 불러오지 못했어요'; });
+  });
+}
+function refreshPhotos(){
+  const g = $('photoGrid');
+  if(!g) return;
+  g.innerHTML = photoGridHTML(true);
+  const n = state.essay.photos.length;
+  $('photoCount').textContent = n + ' / ' + PHOTO_MAX;
+  const b = $('photoPickBtn');
+  if(b){ b.disabled = n >= PHOTO_MAX; b.textContent = n >= PHOTO_MAX ? `사진은 ${PHOTO_MAX}장까지 올릴 수 있어요` : (n ? '📷 사진 더 올리기' : '📷 사진 찍기 · 앨범에서 고르기'); }
+  hydratePhotos();
+}
+function shrinkPhoto(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      if(!w || !h){ URL.revokeObjectURL(url); rej(new Error('size')); return; }
+      const k = Math.min(1, PHOTO_SIDE / Math.max(w, h));
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      g.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res({ blob: b, w, h }) : rej(new Error('blob')), 'image/jpeg', PHOTO_Q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+const newPhotoId = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let photoBusy = false;
+async function addPhotos(files){
+  if(photoBusy) return;
+  const list = Array.from(files || []).filter(f => f && /^image\//.test(f.type || 'image/'));
+  if(!list.length) return;
+  const room = PHOTO_MAX - state.essay.photos.length;
+  if(room <= 0){ toast(`사진은 ${PHOTO_MAX}장까지 올릴 수 있어요.`); return; }
+  photoBusy = true;
+  const b = $('photoPickBtn');
+  if(b){ b.disabled = true; b.textContent = '사진을 저장하는 중…'; }
+  let ok = 0, fail = 0;
+  for(const f of list.slice(0, room)){
+    try{
+      const r = await shrinkPhoto(f);
+      const id = newPhotoId();
+      await pdb.put({ id, blob: r.blob });
+      state.essay.photos.push({ id, at: isoNow(), w: r.w, h: r.h, size: r.blob.size });
+      savePhotoList();
+      ok++;
+    }catch(e){ fail++; }
+  }
+  photoBusy = false;
+  refreshPhotos();
+  if(fail && !ok) toast('사진을 저장하지 못했어요. 이 브라우저에서는 사진 저장이 안 될 수 있어요.');
+  else if(fail) toast(`${ok}장 저장했어요. ${fail}장은 저장하지 못했어요.`);
+  else toast(list.length > room ? `${ok}장 저장했어요. 사진은 ${PHOTO_MAX}장까지예요.` : `사진 ${ok}장을 저장했어요!`);
+}
+function delPhoto(id){
+  const i = state.essay.photos.findIndex(x => x.id === id);
+  if(i < 0) return;
+  if(!window.confirm(`${i + 1}번 사진을 지울까요?`)) return;
+  state.essay.photos.splice(i, 1);
+  savePhotoList();
+  pdb.del(id).catch(() => {});
+  if(photoURL[id]){ try{ URL.revokeObjectURL(photoURL[id]); }catch(e){} delete photoURL[id]; }
+  refreshPhotos();
+  toast('사진을 지웠어요.');
+}
+function openPhoto(id){
+  closePhoto();
+  const n = state.essay.photos.findIndex(x => x.id === id);
+  const v = document.createElement('div');
+  v.className = 'photo-viewer'; v.id = 'photoViewer';
+  v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '손글씨 사진 크게 보기');
+  v.innerHTML = `<img data-pid="${esc(id)}" alt="손글씨 사진 ${n + 1}"><button class="btn ghost" data-act="photoClose">닫기</button>`;
+  v.addEventListener('click', e => { if(e.target === v) closePhoto(); });
+  document.body.appendChild(v);
+  hydratePhotos();
+  const cb = v.querySelector('button'); if(cb) cb.focus();
+}
+function closePhoto(){ const v = $('photoViewer'); if(v) v.remove(); }
+const blobToDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+function dataURLToBlob(d){
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(d);
+  if(!m) return null;
+  const bin = atob(m[2]);
+  const u = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type: m[1] });
+}
+
+/* ── 완료 화면 ── */
+function renderDone(){
+  const rec = state.essay.done;
+  const txt = state.essay.text || '';
+  const { withSp, noSp } = essayCounts();
+  const short = rec ? !!rec.short : withSp < ESSAY_NEED;
+  const clean = txt.trim().replace(/\s+/g, ' ');
+  const first = clean.slice(0, 70) + (clean.length > 70 ? '…' : '');
+  const cc = state.essay.c.filter(Boolean).length;
+  const allDone = doneCount() === 4;
+  const auto = essayAuto();
+  const photos = state.essay.photos;
+  const hand = !!(rec && rec.hand) || (!rec && photos.length > 0 && withSp < ESSAY_NEED);
+
+  $('view-done').innerHTML = `
+  <div class="done-card">
+    <div class="stamp-wrap">
+      ${mascotImg('pencil', short ? 'like' : 'praise', 'done-photo' + (short ? ' frown' : ''))}
+      <div class="stamp">완성!</div>
+    </div>
+    <h2>${short ? '끝까지 썼어!' : '한 편 완성!'}</h2>
+    <p class="done-msg">${hand && withSp < ESSAY_NEED
+      ? '손으로 또박또박 끝까지 썼구나! 사진으로 잘 남겨 뒀어. 스스로 한 번 더 읽어 보자.'
+      : short
+      ? '분량은 조금 아쉽지만 끝까지 써 냈구나! 다음엔 한 줄만 더 붙여 보자.'
+      : '한 편을 멋지게 완성했어! 내 생각을 글로 잘 정리했구나. 스스로 한 번 더 읽어 보자.'}</p>
+    ${clean ? `<div class="done-quote">“${esc(first)}”</div>` : ''}
+    ${photos.length ? `<button class="ph-open" style="display:block;margin:0 auto;padding:0;min-height:0" data-photo-open="${photos[0].id}" aria-label="손글씨 사진 크게 보기"><img class="done-hand" data-pid="${photos[0].id}" alt="손글씨 논술 사진"></button>` : ''}
+    <div class="done-stats">
+      ${photos.length ? `<span class="chip">📷 손글씨 사진 ${photos.length}장</span>` : ''}
+      ${withSp > 0 || !photos.length ? `<span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>` : ''}
+      <span class="chip">🎯 기준 ${is23() ? '80~150' : B.essay.length}자</span>
+      <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
+      <span class="chip">🔎 자동 점검 ${auto.pass}/${auto.items.length}</span>
+      ${allDone ? '<span class="chip" style="color:var(--ok)">🏆 4단계 모두 완료</span>' : ''}
+    </div>
+    ${fbViewHTML('essay')}
+    ${corrHTML()}
+    <div class="done-actions" style="margin-top:12px">
+      <button class="btn primary big" data-go="archive">기록 보관함에서 전체 보기</button>
+      <button class="btn ghost" data-go="essay">내 논술 다시 보기</button>
+      <button class="btn ghost" data-go="home">서재로 돌아가기</button>
+    </div>
+    ${rec && rec.at ? `<p class="arc-meta" style="margin:10px 0 0">${fmtDate(rec.at)} 완성</p>` : ''}
+  </div>`;
+  hydratePhotos();
+}
+
+/* ── 기록 보관함 ── */
+/* 서재에서 빠진 책 중 기록이 남아 있는 책만 보여 줘요. 기록은 지우지 않아요. */
+const hasRecord = id => store.keys().some(k => k.indexOf('read12.book.' + id + '.') === 0);
+function oldBooksHTML(){
+  const list = RETIRED.filter(b => hasRecord(b.id));
+  if(!list.length && !B.retired) return '';
+  return `<article class="arc-card old-books">
+    <h3>🗂 예전 책 기록</h3>
+    <p class="small" style="margin:0 0 8px">서재에서 빠진 책에 썼던 기록이에요. 지우지 않고 그대로 두었어요.</p>
+    <div class="row">
+      ${list.map(b => `<button class="btn ghost small ${b.id === B.id ? 'on' : ''}" data-oldbook="${b.id}">${b.emoji} ${esc(b.title)} · ${bookProgress(b.id)}/4</button>`).join('')}
+      ${B.retired ? '<button class="btn primary small" data-go="home">지금 서재로 돌아가기</button>' : ''}
+    </div>
+  </article>`;
+}
+function openRetired(id){
+  const b = RETIRED.find(x => x.id === id);
+  if(!b || !setBook(b)) return;
+  go('archive');
+}
+function renderArchive(){
+  const e = B.essay;
+  const rec = state.essay.done;
+  const { withSp, noSp } = essayCounts();
+  const cc = state.essay.c.filter(Boolean).length;
+  const auto = essayAuto();
+  const fbBlock = t => isParent() ? fbEditHTML(t) : fbViewHTML(t);
+
+  $('view-archive').innerHTML = `
+  <div class="stage-head">
+    <span class="sh-no">📚</span>
+    <div><h2>${isParent() ? '👪 ' + B.no + '번 책 기록' : '기록 보관함'}</h2><p class="small">${esc(B.title)} — ${isParent() ? '아이가 쓴 답을 보고, ③ 토론과 ④ 논술 칸 아래에 한마디와 별점을 남겨 주세요.' : B.retired ? '지금은 서재에서 빠진 책이에요. 예전에 쓴 기록만 볼 수 있어요.' : '내가 쓴 답을 한눈에 다시 볼 수 있어요. 다른 책 기록은 서재에서 그 책을 누르면 보여요.'}</p></div>
+    ${mascotImg('book', 'like')}
+  </div>
+  ${isParent() ? bookGuideHTML(B) : ''}
+  <div class="arc-top">
+    ${STAGES.map(s => `<div class="st ${stageDone(s.k) ? 'done' : ''}"><b>${s.no}</b>${s.nav}</div>`).join('')}
+  </div>
+
+  <article class="arc-card">
+    <h3>① 읽기 전 질문 <span class="arc-meta">${state.pre.done ? fmtDate(state.pre.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
+    ${B.pre.map((q, i) => `
+      <div class="arc-item">
+        <p class="arc-q">Q${i + 1}. ${esc(preText(q))}</p>
+        <p class="arc-a ${state.pre.q[i].trim() ? '' : 'empty'}">${state.pre.q[i].trim() ? esc(state.pre.q[i]) : '아직 쓰지 않았어요.'}</p>
+      </div>`).join('')}
+  </article>
+
+  <article class="arc-card">
+    <h3>② 읽는 중 질문 <span class="arc-meta">${state.during.done ? fmtDate(state.during.done.at) + ' 완료' : '아직 완료 전'} · 읽은 구간 ${state.during.g.filter(Boolean).length}/3</span></h3>
+    ${B.during.map((d, i) => `
+      <div class="arc-item">
+        <p class="arc-meta" style="margin-bottom:2px">${state.during.g[i] ? '읽음 ✓' : '아직 안 읽음'} · ${esc(d.range)} (${esc(d.pages)})</p>
+        <p class="arc-q">${esc(d.q)}</p>
+        <p class="arc-a ${state.during.a[i].trim() ? '' : 'empty'}">${state.during.a[i].trim() ? esc(state.during.a[i]) : '아직 쓰지 않았어요.'}</p>
+      </div>`).join('')}
+  </article>
+
+  <article class="arc-card">
+    <h3>③ 토론 <span class="arc-meta">${state.debate.done ? fmtDate(state.debate.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
+    <div class="arc-item">
+      <p class="arc-q">📚 읽은 후 정리</p>
+      ${RECAP.map(r => state.debate.sum[r.k].trim() ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">${r.title}</span><br>${esc(state.debate.sum[r.k])}</p>` : '').join('') || '<p class="arc-a empty">아직 쓰지 않았어요.</p>'}
+    </div>
+    <div class="arc-item">
+      <p class="arc-q">🌱 생각 키우기 — ${topicName(state.debate.sum.topic)}${topicText().trim() ? '. ' + esc(topicText()) : ''}</p>
+      ${THINK.map(t => state.debate.sum[t.k].trim() ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">${t.title}</span><br>${esc(state.debate.sum[t.k])}</p>` : '').join('')}
+    </div>
+    <div class="arc-item">
+      <p class="arc-q">📝 정리: 주장 1줄 + 근거 2개</p>
+      ${sumFilled() ? `
+        ${state.debate.sum.claim.trim() ? `<p class="arc-a"><span class="arc-meta">내 주장</span><br>${esc(state.debate.sum.claim)}</p>` : ''}
+        ${state.debate.sum.reasons.map((r, k) => r.trim() ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">근거 ${k + 1}</span><br>${esc(r)}</p>` : '').join('')}`
+        : '<p class="arc-a empty">아직 쓰지 않았어요.</p>'}
+    </div>
+    ${B.debate.map((d, i) => {
+      const side = state.debate.side[i], note = state.debate.note[i].trim(), text = state.debate.text[i].trim();
+      const talk = state.debate.talk[i];
+      const old = !!(note || text || talk.length);
+      if(!side && !old) return '';
+      return `
+      <div class="arc-item">
+        <p class="arc-q">토론 ${i + 1}. ${esc(d.q)}</p>
+        ${side ? `<p class="arc-meta">📎 예전에 고른 입장: ${sideName(side)} — ${esc((d.sides && d.sides[side]) || '')}</p>` : ''}
+        ${old ? `<p class="arc-meta" style="margin-top:6px">📎 예전 기록</p>
+          ${note ? `<p class="arc-a"><span class="arc-meta">함께 토론 메모</span><br>${esc(state.debate.note[i])}</p>` : ''}
+          ${text ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">혼자 쓴 답</span><br>${esc(state.debate.text[i])}</p>` : ''}
+          ${talk.length ? `<p class="arc-meta" style="margin-top:6px">🎙 받아쓰기 ${talk.length}줄</p><ul class="talk">${talkListHTML(i)}</ul>` : ''}` : ''}
+      </div>`;
+    }).join('')}
+    ${fbBlock('debate')}
+  </article>
+
+  <article class="arc-card">
+    <h3>④ 논술 <span class="arc-meta">${rec ? (rec.hand && withSp < ESSAY_NEED ? '손글씨로 제출 · ' : rec.short ? '제출됨(분량 아쉬움) · ' : '완성 · ') + fmtDate(rec.at) : '아직 제출 전'}</span></h3>
+    <div class="arc-item">
+      <p class="arc-q">${esc(e.kind)} — ${esc(e.topic)}</p>
+      <p class="arc-meta">공백 포함 ${withSp}자 · 공백 제외 ${noSp}자 · 조건 ${cc}/${e.conditions.length}</p>
+      <p class="arc-a" style="margin-top:4px">${e.conditions.map((c, i) => `${state.essay.c[i] ? '✅' : '⬜'} ${esc(c)}`).join('　')}</p>
+      <p class="arc-meta" style="margin-top:4px">🔎 자동 점검 ${auto.pass}/${auto.items.length} — ${auto.items.map(x => `${x.name} ${x.val} ${x.ok ? '✓' : '…'}`).join(' · ')}</p>
+      ${state.essay.text.trim()
+        ? `<div class="arc-essay">${esc(state.essay.text)}</div>`
+        : state.essay.photos.length ? '' : '<p class="arc-a empty" style="margin-top:6px">아직 논술을 쓰지 않았어요.</p>'}
+      ${state.essay.photos.length ? `<p class="arc-meta" style="margin-top:8px">📷 손글씨 사진 ${state.essay.photos.length}장 — 누르면 크게 보여요</p>${isParent() ? '<p class="arc-meta">👪 첨삭을 받고 싶으면 사진을 Claude 채팅에 보내 주세요.</p>' : ''}<div class="photo-grid">${photoGridHTML(false)}</div>` : ''}
+    </div>
+    ${fbBlock('essay')}
+  </article>
+
+  ${oldBooksHTML()}
+  ${isParent() ? `${B.sample ? '<p style="text-align:center;margin:12px 0 0"><button class="linkbtn" data-act="sample">✨ 예시 답안 채워 보기 (빈 칸만)</button></p>' : ''}
+  <p style="text-align:center;margin:10px 0 0"><button class="btn ghost small" data-go="phome">← 부모용 페이지 첫 화면</button></p>` : ''}`;
+  hydratePhotos();
+}
+
+/* ── 예시 답안 채우기 (빈 칸만 채워요) ── */
+function fillSample(){
+  const S = B.sample;
+  let kept = 0;
+  for(let i = 0; i < 3; i++){
+    if(S.pre[i] != null && state.pre.q[i] != null){ if(!state.pre.q[i].trim()){ state.pre.q[i] = S.pre[i]; store.set(K.preQ(i), S.pre[i]); } else kept++; }
+    if(!state.during.a[i].trim()){ state.during.a[i] = S.during[i]; store.set(K.durA(i), S.during[i]); } else kept++;
+    if(!state.during.g[i]){ state.during.g[i] = true; store.set(K.durG(i), '1'); }
+  }
+  if(S.debateSum){
+    if(!sumFilled()){
+      const sm = state.debate.sum;
+      sm.topic = Number(S.debateSum.topic) || 0; sm.claim = S.debateSum.claim || ''; sm.reasons = [(S.debateSum.reasons || [])[0] || '', (S.debateSum.reasons || [])[1] || ''];
+      saveSum();
+    } else kept++;
+  }
+  if(!state.essay.text.trim()){ state.essay.text = S.essay; store.set(K.essText, S.essay); } else kept++;
+  for(let i = 0; i < B.essay.conditions.length; i++){
+    if(!state.essay.c[i]){ state.essay.c[i] = true; store.set(K.essC(i), '1'); }
+  }
+  if(!state.pre.done){ const r = { done: true, at: isoNow(), sample: true }; state.pre.done = r; store.set(K.preDone, JSON.stringify(r)); }
+  if(!state.during.done){ const r = { done: true, at: isoNow(), sample: true }; state.during.done = r; store.set(K.durDone, JSON.stringify(r)); }
+  if(!state.debate.done){ const r = { done: true, at: isoNow(), sample: true }; state.debate.done = r; store.set(K.debDone, JSON.stringify(r)); }
+  go(cur);
+  toast(kept > 0 ? '빈 칸만 예시 답안으로 채웠어요. ④ 논술에서 제출을 눌러 보세요!' : '예시 답안을 채웠어요! ④ 논술에서 제출을 눌러 보세요!');
+}
+
+/* ── 전체 초기화 ── */
+function resetAll(){
+  if(IS_PREVIEW){ toast('미리보기에서는 기록을 지울 수 없어요.'); return; }
+  store.keys().forEach(k => store.del(k));
+  pdb.clear().catch(() => {});
+  forgetPhotoURLs();
+  state.pre = { q: B.pre.map(() => ''), done: null };
+  state.during = { g: [false, false, false], a: ['', '', ''], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
+  state.essay = { text: '', c: [false, false, false], photos: [], done: null };
+  state.fb = { essay: null, debate: null };
+  state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
+  go(isParent() ? 'phome' : 'home');
+  toast('기록을 모두 지웠어요. 처음부터 다시 시작해요!');
+}
+
+/* ── 기록 백업: 파일로 내보내기 / 불러오기 (read12.로 시작하는 저장값 전체) ── */
+const BACKUP_APP = 'read12';
+let pendingImport = null, pendingPhotos = null;
+async function exportRecords(){
+  const data = {};
+  store.keys().forEach(k => { const v = store.get(k); if(v !== null) data[k] = v; });
+  const photos = [];
+  let missing = 0;
+  for(const ph of state.essay.photos){
+    try{
+      const rec = await pdb.get(ph.id);
+      if(rec && rec.blob) photos.push({ id: ph.id, data: await blobToDataURL(rec.blob) }); else missing++;
+    }catch(e){ missing++; }
+  }
+  const payload = { app: BACKUP_APP, version: 2, book: B.id, exportedAt: isoNow(), data, photos };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const d = new Date();
+  const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '속닥속닥-기록-' + ymd + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(!Object.keys(data).length ? '아직 기록이 없지만 빈 파일을 저장했어요.'
+    : photos.length ? `기록 파일을 저장했어요. (손글씨 사진 ${photos.length}장 포함${missing ? `, ${missing}장은 못 넣음` : ''})` : '기록 파일을 저장했어요.');
+}
+function readImportFile(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const o = jparse(r.result);
+    const ok = o && o.app === BACKUP_APP && o.data && typeof o.data === 'object'
+      && Object.keys(o.data).every(k => k.indexOf('read12.') === 0 && typeof o.data[k] === 'string');
+    if(!ok){ pendingImport = null; pendingPhotos = null; toast('속닥속닥 기록 파일이 아니에요. 다른 파일을 골라 주세요.'); return; }
+    pendingImport = o.data;
+    pendingPhotos = Array.isArray(o.photos)
+      ? o.photos.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id) && typeof x.data === 'string' && x.data.indexOf('data:image/') === 0).slice(0, 12)
+      : [];
+    const when = o.exportedAt ? fmtDate(o.exportedAt) + '에 저장한 ' : '';
+    $('importMsg').innerHTML = `<b>${esc(when)}기록 파일로 바꿀까요?</b>${pendingPhotos.length ? `<br>손글씨 사진 ${pendingPhotos.length}장도 들어 있어요.` : ''}<br>지금 이 기기에 있는 기록${state.essay.photos.length ? '과 사진' : ''}은 지워지고 파일의 기록으로 바뀌어요.`;
+    $('importConfirm').classList.remove('hide');
+  };
+  r.onerror = () => toast('파일을 읽지 못했어요.');
+  r.readAsText(file);
+}
+async function applyImport(){
+  if(!pendingImport) return;
+  const data = pendingImport, photos = pendingPhotos || [];
+  pendingImport = null; pendingPhotos = null;
+  store.keys().forEach(k => store.del(k));
+  Object.keys(data).forEach(k => store.set(k, data[k]));
+  forgetPhotoURLs();
+  const have = new Set();
+  try{
+    await pdb.clear();
+    for(const ph of photos){
+      const blob = dataURLToBlob(ph.data);
+      if(!blob) continue;
+      await pdb.put({ id: ph.id, blob });
+      have.add(ph.id);
+    }
+  }catch(e){}
+  state.pre = { q: B.pre.map(() => ''), done: null };
+  state.during = { g: [false, false, false], a: ['', '', ''], done: null };
+  state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
+  state.essay = { text: '', c: [false, false, false], photos: [], done: null };
+  state.fb = { essay: null, debate: null };
+  state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
+  const savedGrade = store.get('read12.ui.grade') === '23' ? '23' : '45';
+  GRADE = savedGrade; BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
+  const nb = pickBook(BOOKS) || B;
+  if(!setBook(nb)) loadState();
+  const before = state.essay.photos.length;
+  state.essay.photos = state.essay.photos.filter(x => have.has(x.id));
+  if(state.essay.photos.length !== before) savePhotoList();
+  go('archive');
+  toast(before > state.essay.photos.length ? '기록을 불러왔어요. 사진 일부는 파일에 없어서 빠졌어요.' : '파일의 기록을 불러왔어요.');
+}
+
+/* ── 부모 모드: 꾹 누르기(2초) ── */
+/* ── 책 소개 모달 ── */
+function openBookModal(id){
+  const b = findAnyBook(id);
+  if(!b) return;
+  const t = themeOf(b.theme);
+  $('modalPill').textContent = `${t.emoji} ${t.name} · ${b.no}번 책`;
+  $('modalTitle').textContent = b.title;
+  $('modalMeta').textContent = `${b.authorFull || b.author} · ${b.publisher} · ${b.pages}쪽 · 난이도 ${b.level}`;
+  $('modalSum').textContent = b.summary;
+  $('modalNote').innerHTML = b.soon
+    ? `<b>준비 중</b>이 칸은 전자책이 있는 책으로 교체할지 정한 뒤 질문을 채울 예정이에요.`
+    : `<b>추가 예정</b>이 책의 4단계 질문은 차례로 채워질 예정이에요. 묶음 중심 질문: “${esc(t.q)}”`;
+  $('modal').classList.remove('hide');
+  $('modalOk').focus();
+}
+function closeModal(){ $('modal').classList.add('hide'); }
+
+/* ── 화면 전환 ── */
+const PARENT = { home: null, intro: 'home', pre: 'intro', during: 'intro', debate: 'intro', essay: 'intro', done: 'intro', archive: 'intro', phome: null };
+const TITLES = { home: '속닥속닥', intro: '책', pre: '① 읽기 전 질문', during: '② 읽는 중 질문', debate: '③ 토론', essay: '④ 논술 쓰기', done: '완성!', archive: '기록 보관함', phome: '속닥속닥 부모용' };
+const PARENT_VIEWS = ['phome', 'archive'];
+let cur = 'home';
+function updateTopTag(){
+  const tag = $('topTag');
+  if(!tag) return;
+  if(cur === 'home') tag.textContent = B.no + '번 책';
+  else if(cur === 'archive') tag.textContent = isParent() ? '부모 · 기록' : '기록';
+  else if(cur === 'phome') tag.textContent = '부모';
+  else if(cur === 'done') tag.textContent = '완성';
+  else tag.textContent = doneCount() + '/4 단계';
+}
+function go(view){
+  if(!TITLES[view]) view = 'home';
+  if(isParent() && PARENT_VIEWS.indexOf(view) === -1) view = 'phome';
+  if(isParent() && view === 'archive' && !pinUnlocked()) view = 'phome';
+  if(!isParent() && view === 'phome') view = 'home';
+  if(B.retired && view !== 'archive' && !isParent()){
+    const nb = pickBook(BOOKS);
+    if(nb) setBook(nb);
+  }
+  cur = view;
+  ss.set('read12.ui.view', view);
+  const el = $('view-' + view);
+  /* 안 보이는 화면은 비워 둬요(같은 id가 두 화면에 남지 않게) */
+  document.querySelectorAll('.view').forEach(v => { v.classList.add('hide'); if(v !== el) v.innerHTML = ''; });
+  if(el) el.classList.remove('hide');
+  $('stepNav').classList.toggle('hide', STAGE_VIEWS.indexOf(view) === -1);
+  const back = isParent() ? (view === 'archive' ? 'phome' : null) : PARENT[view];
+  $('btnBack').classList.toggle('hide', !back);
+  $('btnBack').dataset.to = back || '';
+  $('topTitle').textContent = view === 'intro' ? B.title : view === 'archive' && isParent() ? '부모용 · 책 기록' : TITLES[view];
+  document.documentElement.classList.toggle('home-wide', view === 'home');
+  if(view === 'home') renderHome();
+  else if(view === 'intro') renderIntro();
+  else if(view === 'pre') renderPre();
+  else if(view === 'during') renderDuring();
+  else if(view === 'debate') renderDebate();
+  else if(view === 'essay') renderEssay();
+  else if(view === 'done') renderDone();
+  else if(view === 'archive') renderArchive();
+  else if(view === 'phome') renderParentHome();
+  refreshStepNav();
+  updateTopTag();
+  window.scrollTo(0, 0);
+}
+
+/* ── 토스트 ── */
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.remove('hide');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hide'), 2800);
+}
+
+/* ── 동작 처리 ── */
+function doAct(act){
+  switch(act){
+    case 'sample': if(isParent() && B.sample) fillSample(); break;
+    case 'exportRec': exportRecords(); break;
+    case 'photoPick': if($('photoFile') && !photoBusy){ $('photoFile').value = ''; $('photoFile').click(); } break;
+    case 'photoClose': closePhoto(); break;
+    case 'importPick': if($('importFile')){ $('importFile').value = ''; $('importFile').click(); } break;
+    case 'importCancel': pendingImport = null; if($('importConfirm')) $('importConfirm').classList.add('hide'); break;
+    case 'importGo': applyImport(); break;
+    case 'appChild': switchApp('child'); break;
+    case 'appParent': pendingParentBook = null; switchApp('parent'); break;
+    case 'parentBook': pendingParentBook = B.id; switchApp('parent'); openPendingParentBook(); break;
+    case 'boneInsert': insertBone(); break;
+    case 'otherFrame': otherFrame(); break;
+    case 'pinSet': pinSet(); break;
+    case 'pinCheck': pinCheck(); break;
+    case 'pinForgot': pinForgot(); break;
+    case 'pinReset': pinResetCheck(); break;
+    case 'pinChange': pinChange(); break;
+    case 'pinLock': ss.set(PIN_OPEN, ''); go('phome'); break;
+    case 'essaySubmit': submitEssay(); break;
+    case 'writeMore': $('essayShort').innerHTML = ''; if($('essayText')) $('essayText').focus(); break;
+    case 'submitAnyway': saveEssayDone(true); break;
+    case 'resetShow': if($('resetConfirm')) $('resetConfirm').classList.remove('hide'); if($('btnReset')) $('btnReset').classList.add('hide'); break;
+    case 'resetCancel': if($('resetConfirm')) $('resetConfirm').classList.add('hide'); if($('btnReset')) $('btnReset').classList.remove('hide'); break;
+    case 'resetGo': if(($('resetWord') || {}).value === '지우기') resetAll(); break;
+  }
+}
+
+/* ── 이벤트 (한 곳에서 위임) ── */
+document.addEventListener('click', e => {
+  const tg = e.target.closest('[data-go],[data-book],[data-pbook],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-sumtopic],[data-open],[data-oldbook],[data-one],[data-other],[data-grade],[data-easychoice]');
+  if(!tg) return;
+  if(tg.dataset.grade){ setGrade(tg.dataset.grade); return; }
+  if(tg.dataset.easychoice){ pickEasyChoice(tg.dataset.easychoice, tg.dataset.v); return; }
+  if(tg.dataset.one){ oneGo(tg.dataset.one, tg); return; }
+  if(tg.dataset.other !== undefined){ pickOther(Number(tg.dataset.other)); return; }
+  if(tg.dataset.open){ openBook(tg.dataset.open); return; }
+  if(tg.dataset.oldbook){ openRetired(tg.dataset.oldbook); return; }
+  if(tg.dataset.photoDel){ delPhoto(tg.dataset.photoDel); return; }
+  if(tg.dataset.photoOpen){ openPhoto(tg.dataset.photoOpen); return; }
+  if(tg.dataset.sumtopic){ pickSumTopic(Number(tg.dataset.sumtopic)); return; }
+  if(tg.dataset.go){ go(tg.dataset.go); return; }
+  if(tg.dataset.book){ openBookModal(tg.dataset.book); return; }
+  if(tg.dataset.pbook){ if(isParent()) openParentBook(tg.dataset.pbook); return; }
+  if(tg.dataset.toggle === 'during'){ toggleDuring(Number(tg.dataset.i)); return; }
+  if(tg.dataset.star && isParent() && FB_NAME[tg.dataset.t]){ setStars(tg.dataset.t, Number(tg.dataset.star)); return; }
+  if(tg.dataset.fbclear && isParent() && FB_NAME[tg.dataset.fbclear]){ state.fb[tg.dataset.fbclear] = null; store.del(K.fb(tg.dataset.fbclear)); renderArchive(); toast('코멘트를 지웠어요.'); return; }
+  if(tg.dataset.act){ doAct(tg.dataset.act); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(!t || !t.dataset || !t.dataset.field) return;
+  const i = Number(t.dataset.i);
+  if(t.dataset.field === 'pre'){ state.pre.q[i] = t.value; store.set(K.preQ(i), t.value); oneApply('pre'); syncDone('pre'); }
+  else if(t.dataset.field === 'dur'){ state.during.a[i] = t.value; store.set(K.durA(i), t.value); oneApply('during'); syncDone('during'); }
+  else if(t.dataset.field === 'mytopic'){ state.debate.sum.myTopic = t.value; saveSum(); syncDone('debate'); }
+  else if(t.dataset.field === 'think' && (THINK.some(x => x.k === t.dataset.k) || RECAP.some(x => x.k === t.dataset.k))){ state.debate.sum[t.dataset.k] = t.value; saveSum(); syncDone('debate'); }
+  else if(t.dataset.field === 'pin'){ t.value = t.value.replace(/\D/g, '').slice(0, 4); }
+  else if(t.dataset.field === 'resetword'){ const b = $('resetGoBtn'); if(b) b.disabled = t.value.trim() !== '지우기'; }
+  else if(t.dataset.field === 'sumclaim'){ state.debate.sum.claim = t.value; saveSum(); syncDone('debate'); }
+  else if(t.dataset.field === 'sumreason' && (i === 0 || i === 1)){ state.debate.sum.reasons[i] = t.value; saveSum(); syncDone('debate'); }
+  else if(t.dataset.field === 'easyblank' && state.easy[t.dataset.kind]){ state.easy[t.dataset.kind].blanks[i] = t.value; saveEasy(t.dataset.kind); }
+  else if(t.dataset.field === 'easyextra' && state.easy[t.dataset.kind]){ state.easy[t.dataset.kind].extra = t.value; saveEasy(t.dataset.kind); }
+  else if(t.dataset.field === 'essay'){ state.essay.text = t.value; store.set(K.essText, t.value); updateEssayLive(); }
+  else if(t.dataset.field === 'fb' && FB_NAME[t.dataset.t]){ setFbText(t.dataset.t, t.value); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t && t.id === 'importFile'){ readImportFile(t.files && t.files[0]); return; }
+  if(t && t.id === 'photoFile'){ addPhotos(t.files); return; }
+  if(t && t.dataset && t.dataset.check === 'essay'){
+    const i = Number(t.dataset.i);
+    state.essay.c[i] = t.checked;
+    if(t.checked) store.set(K.essC(i), '1'); else store.del(K.essC(i));
+    updateEssayLive();
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && $('photoViewer')){ closePhoto(); return; }
+  if(e.key === 'Escape' && !$('modal').classList.contains('hide')) closeModal();
+});
+
+/* ── 시작 ── */
+function init(){
+  loadState();
+  $('btnBack').addEventListener('click', () => { const p = $('btnBack').dataset.to; if(p) go(p); });
+  document.documentElement.classList.toggle('app-parent', isParent());
+  $('modalBack').addEventListener('click', closeModal);
+  $('modalClose').addEventListener('click', closeModal);
+  $('modalOk').addEventListener('click', closeModal);
+  const saved = ss.get('read12.ui.view');
+  const start = isParent() ? 'phome' : (saved && TITLES[saved] && saved !== 'phome') ? saved : 'home';
+  go(start);
+}
+init();
+})();
+</script>
+</body>
+</html>
