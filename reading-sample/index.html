@@ -638,6 +638,9 @@ function mascotImg(who, mood, cls, id){
    서버 연결 전이라 아이 앱과 같은 기기·같은 브라우저의 저장값을 읽어요. */
 let APP = (/[?&]app=parent(&|$)/.test(location.search) || location.hash === '#parent') ? 'parent' : 'child';
 const isParent = () => APP === 'parent';
+/* 미리보기 주소(reading-sample-preview)는 공개 앱과 같은 기기 저장소를 함께 써요.
+   미리보기에서 기록을 지우면 공개 앱 기록도 사라지므로, 미리보기에서는 지우기를 막아요. */
+const IS_PREVIEW = /reading-sample-preview/.test(location.pathname);
 const K = {
   preQ: i => PREFIX + 'pre.q' + i,
   get preDone(){ return PREFIX + 'pre.done'; },
@@ -819,9 +822,9 @@ function essayAuto(){
   const q = a => a.map(w => `‘${w}’`).join(', ');
   const paraNeed = is23() ? 2 : PARA_NEED, reasonNeed = is23() ? 1 : REASON_NEED;
   const items = [
-    { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED,
+    { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED && easyEssayReady(),
       good: `${ESSAY_NEED}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
-      hint: n ? `${ESSAY_NEED}자까지 ${ESSAY_NEED - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `${ESSAY_NEED}자 넘게 써 보자.` },
+      hint: !easyEssayReady() ? '빈칸을 모두 채워야 완성으로 세어요. ② 빈칸 채우기를 먼저 해 볼까?' : n ? `${ESSAY_NEED}자까지 ${ESSAY_NEED - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `${ESSAY_NEED}자 넘게 써 보자.` },
     { name: '문단', val: paras + '개', ok: paras >= paraNeed,
       good: '문단을 잘 나눴어! 읽는 사람이 따라가기 쉬워.',
       hint: `줄을 바꿔서 ${paraNeed}문단으로 나눠 보자. ${B.essay.hint ? '(' + B.essay.hint.replace(/ 순서로.*$/, '') + ')' : '제안 → 이유 → 실천 방법'}` },
@@ -1160,7 +1163,8 @@ function renderParentHome(){
   <div class="danger">
     <h3>처음부터 다시 하기</h3>
     <p class="small" style="margin:0 0 10px">이 기기에 저장된 12권 모든 책의 답안과 완료 표시를 한꺼번에 지워요. 먼저 위에서 기록을 백업해 두세요.</p>
-    <button class="btn danger" id="btnReset" data-act="resetShow">전체 기록 초기화</button>
+    ${IS_PREVIEW ? '<p class="small" style="margin:0 0 10px"><b>미리보기에서는 기록을 지울 수 없어요.</b> 미리보기와 공개 앱이 같은 기기 기록을 함께 써서, 여기서 지우면 공개 앱 기록도 사라져요.</p>' : ''}
+    <button class="btn danger" id="btnReset" data-act="resetShow" ${IS_PREVIEW ? 'disabled' : ''}>전체 기록 초기화</button>
     <div id="resetConfirm" class="confirm hide">
       <p style="margin:0"><b>정말 모두 지울까요?</b><br>12권 모든 책의 읽기 전·읽는 중·토론·논술에 쓴 답, 토론 정리, 손글씨 사진, 부모 코멘트와 완료 표시가 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p>
       <label class="sum-label" for="resetWord">지우려면 아래 칸에 <b>지우기</b>라고 써 주세요</label>
@@ -1480,13 +1484,32 @@ function easyHTML(kind){
     <p class="small" style="margin:8px 0 0">고르고 채운 내용은 아래 칸에 자동으로 모여요.</p>
   </div>`;
 }
+function easyBlanksFilled(kind){
+  const E = state.easy[kind];
+  const need = easyFrame(kind).split('___').length - 1;
+  return need > 0 && Array.from({ length: need }, (_, i) => (E.blanks[i] || '').trim()).every(Boolean);
+}
 function easyCompose(kind){
   const E = state.easy[kind];
   const parts = easyFrame(kind).split('___');
-  let frameText = parts.map((part, i) => part + (i < parts.length - 1 ? (E.blanks[i] || '___') : '')).join('');
+  /* 빈칸을 다 채우기 전에는 문장 틀을 글에 넣지 않아요.
+     '___'가 글자 수로 세지거나, 고르기만으로 분량을 넘기는 일을 막기 위해서예요. */
+  let frameText = easyBlanksFilled(kind)
+    ? parts.map((part, i) => part + (i < parts.length - 1 ? E.blanks[i].trim() : '')).join('')
+    : '';
   const extraParts = easyExtraFrame(kind).split('___');
   const extraText = E.extra.trim() ? extraParts.map((part, i) => part + (i < extraParts.length - 1 ? E.extra.trim() : '')).join('') : '';
   return [E.choice ? '내가 고른 생각: ' + E.choice : '', frameText, extraText].filter(Boolean).join('\n');
+}
+/* 쉽게 쓰기로 모은 글은 빈칸을 다 채워야 완성으로 세요.
+   아래 칸에 직접 고쳐 쓴 글(모은 글과 다른 글)은 그대로 글자 수로 세요. */
+function easyEssayReady(){
+  if(!is23()) return true;
+  const E = state.easy.essay;
+  const usedEasy = !!(E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim()));
+  if(!usedEasy) return true;
+  if((state.essay.text || '') !== easyCompose('essay')) return true;
+  return easyBlanksFilled('essay');
 }
 function saveEasy(kind){
   const E = state.easy[kind];
@@ -1726,7 +1749,7 @@ function updateEssayLive(){
   const { withSp, noSp } = essayCounts();
   cw.textContent = withSp;
   $('cntNo').textContent = noSp;
-  const ok = withSp >= ESSAY_NEED;
+  const ok = withSp >= ESSAY_NEED && easyEssayReady();
   const bar = $('essayBar');
   if(bar){ bar.style.width = Math.min(100, withSp / (is23() ? 150 : B.essay.length) * 100) + '%'; bar.classList.toggle('ok', ok); }
   const a = essayAuto();
@@ -1751,7 +1774,7 @@ function saveEssayDone(short, hand){
 }
 function submitEssay(){
   const { withSp } = essayCounts();
-  if(withSp >= ESSAY_NEED){
+  if(withSp >= ESSAY_NEED && easyEssayReady()){
     saveEssayDone(false, state.essay.photos.length > 0);
     return;
   }
@@ -1764,7 +1787,7 @@ function submitEssay(){
     ${mascotImg('pencil', 'like', 'react-img')}
     <div style="flex:1;min-width:0">
       <b class="rb-title">조금만 더 써 볼까?</b>
-      <p>지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자. 종이에 썼다면 위에서 사진을 올려도 돼.</p>
+      <p>${!easyEssayReady() ? '② 빈칸 채우기를 모두 채워야 완성으로 세어요. 빈칸에 내 생각을 써 볼까?' : `지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자.`} 종이에 썼다면 위에서 사진을 올려도 돼.</p>
       <div class="row">
         <button class="btn primary small" data-act="writeMore">한 줄 더 쓰기</button>
         <button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>
@@ -2112,6 +2135,7 @@ function fillSample(){
 
 /* ── 전체 초기화 ── */
 function resetAll(){
+  if(IS_PREVIEW){ toast('미리보기에서는 기록을 지울 수 없어요.'); return; }
   store.keys().forEach(k => store.del(k));
   pdb.clear().catch(() => {});
   forgetPhotoURLs();

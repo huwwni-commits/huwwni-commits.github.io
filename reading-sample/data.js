@@ -3493,7 +3493,7 @@ window.READING12 = {
     },
     {
           "id": "g23-animal-rights",
-          "theme": "environment",
+          "theme": "env",
           "emoji": "🐻",
           "author": "권유경",
           "authorFull": "권유경 글 · 김소희 그림 · 동물권행동 카라 구성",
@@ -3803,7 +3803,7 @@ window.READING12 = {
     },
     {
           "id": "g23-leo-dream",
-          "theme": "imagination",
+          "theme": "imagine",
           "emoji": "🌟",
           "author": "정소현",
           "authorFull": "정소현 글·그림",
