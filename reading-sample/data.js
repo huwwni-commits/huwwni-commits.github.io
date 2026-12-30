@@ -2934,7 +2934,7 @@ window.READING12 = {
       "essay": {
         "kind": "생각 쓰기",
         "topic": "옳은 일을 할 때 무엇이 중요할까?",
-        "thinkHint": "담장을 넘기 전 유관순은 어떤 마음이었을까?",
+        "thinkHint": "만세를 부르기 전 유관순은 어떤 마음이었을까?",
         "length": 150,
         "conditions": [
           "고르기에서 내 생각 하나 고르기",
