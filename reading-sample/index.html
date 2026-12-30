@@ -463,6 +463,18 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 .topic[aria-checked="true"]{border:2px solid var(--main);background:var(--main-soft)}
 .topic[aria-checked="true"] b::after{content:" ✓ 고름"}
 .topic.mine-t{border-style:dashed}
+.grade-pick{display:flex;gap:8px;margin:0 0 12px}
+.grade-pick button{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:700 16px/1.2 "Pretendard",sans-serif;color:var(--sub);cursor:pointer}
+.grade-pick button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.easy{border:1.5px dashed var(--main);border-radius:16px;padding:12px;margin:10px 0;background:var(--main-soft)}
+.easy h4{margin:0 0 8px;font:400 16px/1.3 "Jua","Pretendard",sans-serif}
+.easy .step{font:700 13px/1.4 "Pretendard",sans-serif;color:var(--main-d);margin:10px 0 6px}
+.easy-choices{display:flex;flex-wrap:wrap;gap:6px}
+.easy-choices button{min-height:44px;padding:8px 13px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:700 14px/1.3 "Pretendard",sans-serif;color:var(--ink);cursor:pointer}
+.easy-choices button[aria-pressed="true"]{background:var(--main);border-color:var(--main);color:#fff}
+.easy-frame{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15.5px;line-height:1.6}
+.easy-frame input{flex:1 1 130px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15.5px/1.4 "Pretendard",sans-serif;padding:8px 10px}
+.slot.soon{opacity:.55}
 #myTopic{margin-top:8px}
 .sum-q .empty{color:var(--sub)}
 .foot-state{margin:0 0 8px;font-size:13.5px;color:var(--sub);text-align:center}
@@ -540,7 +552,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261229j"></script>
+<script src="data.js?v=20261230a"></script>
 <script>
 (function(){
 'use strict';
@@ -575,15 +587,36 @@ const ss = {
 
 const D = window.READING12;
 const THEMES = D.themes;
-const BOOKS = D.books;
+/* 2026-12-30(게시판 33행): 학년 묶음 선택. 4·5학년은 기존 books 그대로, 2·3학년은 books23(7권 + 준비 중 5칸).
+   고른 묶음은 기기에 저장하고, 기록은 책 id가 달라 묶음별로 따로 저장돼요. */
+const BOOKS45 = D.books;
+const BOOKS23 = D.books23 || [];
+let GRADE = store.get('read12.ui.grade') === '23' ? '23' : '45';
+let BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
+const gradeName = g => (g || GRADE) === '23' ? '2·3학년' : '4·5학년';
+const is23 = () => GRADE === '23' && B.grade === '23';
 const RETIRED = D.retired || [];  /* 서재에서 빠진 책: 예전 기록을 기록 보관함에서만 봐요 */
 const preText = q => typeof q === 'string' ? q : q.q;
 const preTag = q => (q && q.tag === 'predict') ? '<span class="qtag">🔮 짐작해 보기</span>' : '';
 /* 책마다 기록을 따로 저장해요: read12.book.<책 id>.… (소리 질러, 운동장은 예전 그대로 read12.book.sori.…)
    지금 펼친 책은 read12.ui.book 에 기억해요. */
-const BOOK_KEY = 'read12.ui.book';
+const bookKey = g => (g || GRADE) === '23' ? 'read12.ui.book.23' : 'read12.ui.book';
 const playable = b => !!(b && b.pre && b.during && b.debate && b.essay);
-let B = BOOKS.find(b => b.id === store.get(BOOK_KEY) && playable(b)) || BOOKS.find(playable);
+const pickBook = list => list.find(b => b.id === store.get(bookKey(list === BOOKS23 ? '23' : '45')) && playable(b)) || list.find(playable);
+let B = pickBook(BOOKS) || BOOKS45.find(playable);
+const findAnyBook = id => BOOKS45.find(x => x.id === id) || BOOKS23.find(x => x.id === id);
+function setGrade(g, view){
+  GRADE = g === '23' ? '23' : '45';
+  store.set('read12.ui.grade', GRADE);
+  BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
+  const nb = pickBook(BOOKS);
+  if(nb && nb !== B) setBook(nb);
+  go(view || (isParent() ? 'phome' : 'home'));
+}
+const gradePickHTML = () => `<div class="grade-pick" role="group" aria-label="학년 묶음 고르기">
+  <button data-grade="23" aria-pressed="${GRADE === '23'}">2·3학년</button>
+  <button data-grade="45" aria-pressed="${GRADE === '45'}">4·5학년</button>
+</div>`;
 let PREFIX = 'read12.book.' + B.id + '.';
 const pagesText = b => typeof b.pages === 'number' ? b.pages + '쪽' : String(b.pages || '');
 const kindShort = () => String(B.essay.kind || '').split(' (')[0];
@@ -629,7 +662,8 @@ const state = {
   during: { g: [false, false, false], a: ['', '', ''], done: null },
   debate: { side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null },
   essay: { text: '', c: [false, false, false], photos: [], done: null },
-  fb: { essay: null, debate: null }
+  fb: { essay: null, debate: null },
+  easy: { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } }
 };
 function emptySum(){ return { v: 3, topic: 0, myTopic: '', who: '', plot: '', scene: '', mine: '', other: '', side: '', claim: '', reasons: ['', ''], at: '' }; }
 const jparse = raw => { if(!raw) return null; try{ const o = JSON.parse(raw); return (o && typeof o === 'object') ? o : null; }catch(e){ return null; } };
@@ -684,6 +718,14 @@ function loadState(){
   state.essay.text = store.get(K.essText) || '';
   state.fb.essay = fbParse(store.get(K.fb('essay')));
   state.fb.debate = fbParse(store.get(K.fb('debate')));
+  ['think', 'essay'].forEach(k => {
+    const o = jparse(store.get(PREFIX + 'easy.' + k));
+    state.easy[k] = {
+      choice: o && typeof o.choice === 'string' ? o.choice.slice(0, 120) : '',
+      blanks: o && Array.isArray(o.blanks) ? o.blanks.slice(0, 6).map(x => typeof x === 'string' ? x.slice(0, 200) : '') : [],
+      extra: o && typeof o.extra === 'string' ? o.extra.slice(0, 200) : ''
+    };
+  });
 }
 
 const isoNow = () => new Date().toISOString();
@@ -695,7 +737,7 @@ function fmtDate(iso){
   return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
-let ESSAY_NEED = Math.ceil(B.essay.length * 0.7);
+let ESSAY_NEED = B.grade === '23' ? 80 : Math.ceil(B.essay.length * 0.7);
 
 /* ── 부모 코멘트 (부모 모드에서 쓰고, 아이 화면에서는 읽기만) ── */
 const FB_NAME = { essay: '④ 논술', debate: '③ 토론' };
@@ -775,14 +817,15 @@ function essayAuto(){
   const paras = txt.split(/\n+/).filter(x => x.trim()).length;
   const found = REASON_WORDS.filter(w => txt.indexOf(w) !== -1);
   const q = a => a.map(w => `‘${w}’`).join(', ');
+  const paraNeed = is23() ? 2 : PARA_NEED, reasonNeed = is23() ? 1 : REASON_NEED;
   const items = [
     { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED,
       good: `${ESSAY_NEED}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
       hint: n ? `${ESSAY_NEED}자까지 ${ESSAY_NEED - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `${ESSAY_NEED}자 넘게 써 보자.` },
-    { name: '문단', val: paras + '개', ok: paras >= PARA_NEED,
+    { name: '문단', val: paras + '개', ok: paras >= paraNeed,
       good: '문단을 잘 나눴어! 읽는 사람이 따라가기 쉬워.',
-      hint: `줄을 바꿔서 ${PARA_NEED}문단으로 나눠 보자. ${B.essay.hint ? '(' + B.essay.hint.replace(/ 순서로.*$/, '') + ')' : '제안 → 이유 → 실천 방법'}` },
-    { name: '근거 표현', val: found.length + '개', ok: found.length >= REASON_NEED,
+      hint: `줄을 바꿔서 ${paraNeed}문단으로 나눠 보자. ${B.essay.hint ? '(' + B.essay.hint.replace(/ 순서로.*$/, '') + ')' : '제안 → 이유 → 실천 방법'}` },
+    { name: '근거 표현', val: found.length + '개', ok: found.length >= reasonNeed,
       good: `${q(found.slice(0, 3))} 같은 말로 이유를 잘 이어 줬어!`,
       hint: found.length ? `${q(found)} 잘 썼어! ‘왜냐하면’, ‘예를 들어’ 같은 말을 하나 더 써 보자.` : '‘왜냐하면’, ‘예를 들어’, ‘그래서’ 같은 말로 이유를 이어 보자.' }
   ];
@@ -803,7 +846,7 @@ const STAGES = [
   { k: 'debate', no: '③', nav: '토론', name: '토론', desc: '읽은 후 정리 → 주제 고르기 → 장면·내 생각·다른 사람이라면? → 주장 1줄·근거 2개' },
   { k: 'essay', no: '④', nav: '논술', name: '논술 쓰기', desc: '' }
 ];
-const stageDesc = s => s.k === 'pre' ? `질문 ${B.pre.length}개 · 흥미 질문 + 내용 짐작해 보기` : s.k === 'essay' ? `${kindShort()} · ${B.essay.length}자(70%=${ESSAY_NEED}자) · 조건 ${B.essay.conditions.length}가지` : s.desc;
+const stageDesc = s => s.k === 'pre' ? `질문 ${B.pre.length}개 · 흥미 질문 + 내용 짐작해 보기` : s.k === 'essay' ? (is23() ? `생각 쓰기 · 80~150자 · 고르기 → 빈칸 채우기 → 한 줄 더` : `${kindShort()} · ${B.essay.length}자(70%=${ESSAY_NEED}자) · 조건 ${B.essay.conditions.length}가지`) : s.desc;
 function bookProgress(id){
   const p = 'read12.book.' + id + '.';
   return ['pre', 'during', 'debate', 'essay'].filter(k => store.get(p + k + '.done')).length;
@@ -812,20 +855,23 @@ function setBook(b){
   if(!playable(b)) return false;
   B = b;
   PREFIX = 'read12.book.' + b.id + '.';
-  ESSAY_NEED = Math.ceil(B.essay.length * 0.7);
+  ESSAY_NEED = B.grade === '23' ? 80 : Math.ceil(B.essay.length * 0.7);
   state.pre = { q: B.pre.map(() => ''), done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
+  state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
   loadState();
   return true;
 }
 function openBook(id){
-  const b = BOOKS.find(x => x.id === id);
+  const b = findAnyBook(id);
   if(!playable(b)){ openBookModal(id); return; }
+  const g = b.grade === '23' ? '23' : '45';
+  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45; }
   if(b !== B) setBook(b);
-  if(!isParent()) store.set(BOOK_KEY, b.id);
+  if(!isParent()) store.set(bookKey(), b.id);
   go('intro');
 }
 const stageDone = k => k === 'pre' ? !!state.pre.done : k === 'during' ? !!state.during.done : k === 'debate' ? !!state.debate.done : !!state.essay.done;
@@ -840,7 +886,8 @@ function nextStage(){
 
 /* ── 책 표지 그리기 ── */
 function coverRibbon(b){
-  if(!playable(b)) return '<span class="ribbon soon">추가 예정</span>';
+  if(!playable(b)) return '<span class="ribbon soon">준비 중</span>';
+  if(b.checking && bookProgress(b.id) === 0 && b.id !== B.id) return '<span class="ribbon soon">확인중</span>';
   const n = bookProgress(b.id);
   if(n === 4) return '<span class="ribbon">완성 ✓</span>';
   if(b.id === B.id) return '<span class="ribbon">읽는 중</span>';
@@ -860,10 +907,11 @@ function coverHTML(b, cls){
 
 /* ── 내 책장 n/12: 4단계를 다 끝낸 책이 한 칸씩 꽂혀요 (점수·등급은 없어요) ── */
 function mineHTML(){
-  const list = BOOKS.filter(playable);
+  const list = BOOKS;
   const full = list.filter(b => bookProgress(b.id) === 4).length;
   const slot = b => {
     const n = bookProgress(b.id), t = themeOf(b.theme), no = String(b.no).padStart(2, '0');
+    if(!playable(b)) return `<button class="slot soon" data-book="${b.id}" aria-label="${esc(b.title)} — 준비 중"><span class="no">${no}</span><small>준비 중</small></button>`;
     if(n === 4) return `<button class="slot full" style="--c:${t.color}" data-open="${b.id}" aria-label="${esc(b.title)} — 완성, 다시 보기"><span class="no">${no}</span><span class="nm">${esc(b.coverTitle || b.title)}</span>${mascotImg('book', 'praise', 'stampm')}</button>`;
     if(b.id === B.id) return `<button class="slot now" data-open="${b.id}" aria-label="${esc(b.title)} — 읽는 중 ${n}/4"><span class="no">${no}</span><small>읽는 중<br>${n}/4</small></button>`;
     return `<button class="slot" data-open="${b.id}" aria-label="${esc(b.title)} — ${n ? n + '/4 단계' : '아직 비어 있어요'}"><span class="no">${no}</span>${n ? `<small>${n}/4</small>` : ''}</button>`;
@@ -938,6 +986,12 @@ function treeHTML(title){
 
 /* ── 첨삭 결과 자리 (결정표: 고칠 문장 3곳 · 칭찬 1곳 · 다음 목표 1개 + 토론 짧은 코멘트). AI 연결 전이라 빈 칸만 ── */
 function corrHTML(){
+  if(is23()) return `<article class="corr">
+    <h3>✍️ AI 첨삭 안내 <span class="soon-chip">준비 중</span></h3>
+    <p class="small" style="margin:0 0 6px">2·3학년 첨삭은 맞춤법을 지적하지 않아요. 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요.</p>
+    <div class="corr-row"><b>잘한 점</b><span>하나 — 아직 없어요</span></div>
+    <div class="corr-row"><b>다음에 해 볼 것</b><span>하나 — 아직 없어요</span></div>
+  </article>`;
   return `<article class="corr">
     <h3>✍️ 첨삭 결과 <span class="soon-chip">준비 중</span></h3>
     <p class="small" style="margin:0 0 6px">원고지에 쓴 논술 사진을 올리면 첨삭 결과가 여기에 보여요. AI 첨삭은 아직 연결 전이에요.</p>
@@ -1034,13 +1088,14 @@ function renderParentHome(){
   const list = BOOKS.filter(playable);
   const full = list.filter(b => bookProgress(b.id) === 4).length;
   const fbBooks = list.filter(b => store.get('read12.book.' + b.id + '.fb.essay') || store.get('read12.book.' + b.id + '.fb.debate')).length;
-  const nowId = store.get(BOOK_KEY);
+  const nowId = store.get(bookKey());
   $('view-phome').innerHTML = `
   <div class="stage-head">
     <span class="sh-no">👪</span>
     <div><h2>부모용 페이지</h2><p class="small">아이의 12권 진행을 보고, 책 요약으로 아이와 이야기하고, ③ 토론과 ④ 논술에 한마디와 별점을 남기는 곳이에요.</p></div>
     ${mascotImg('book', 'like')}
   </div>
+  ${gradePickHTML()}
   <div class="about-card">
     <b>속닥속닥은 이렇게 만들었어요</b>
     <ul>
@@ -1126,8 +1181,11 @@ function openPendingParentBook(){
 }
 function openParentBook(id){
   if(!pinUnlocked()){ go('phome'); return; }
-  const b = BOOKS.find(x => x.id === id);
-  if(!b || !setBook(b)) return;
+  const b = findAnyBook(id);
+  if(!b || !playable(b)) return;
+  const g = b.grade === '23' ? '23' : '45';
+  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45; }
+  if(!setBook(b)) return;
   go('archive');
 }
 /* 아이 앱 ↔ 부모용 페이지 바꾸기 (주소 끝 ?app=parent) */
@@ -1136,7 +1194,7 @@ function switchApp(a){
   try{ history.replaceState(null, '', location.pathname + (APP === 'parent' ? '?app=parent' : '')); }catch(e){}
   document.documentElement.classList.toggle('app-parent', APP === 'parent');
   if(APP === 'child'){
-    const nb = BOOKS.find(b => b.id === store.get(BOOK_KEY) && playable(b)) || BOOKS.find(playable);
+    const nb = pickBook(BOOKS);
     if(nb && nb !== B) setBook(nb);
   }
   go(APP === 'parent' ? 'phome' : 'home');
@@ -1151,11 +1209,12 @@ function renderHome(){
       <button class="btn ghost small lib-arc" data-go="archive">📚 기록 보관함${hasFb('essay') || hasFb('debate') ? ' · 💬' : ''}</button>
     </aside>
     <section class="lib-main">
+      ${gradePickHTML()}
       <div class="crew">
         <span class="imgs">${mascotImg('book', 'basic')}${mascotImg('pencil', 'like')}${mascotImg('eraser', 'curious')}</span>
-        <p>읽고 싶은 책을 눌러 봐! 이번 달 책은 ${B.no}번 『${esc(B.title)}』이야.</p>
+        <p>${gradeName()} 서재야. 읽고 싶은 책을 눌러 봐! 이번 달 책은 ${B.no}번 『${esc(B.title)}』이야.</p>
       </div>
-      <h2 class="sec-title">12권 서재 <span class="cnt">4묶음 × 3권</span></h2>
+      <h2 class="sec-title">${gradeName()} 12권 서재 <span class="cnt">4묶음 × 3권</span></h2>
       <p class="small" style="margin:0 0 4px">4개 주제 묶음 × 3권, 모두 12권이에요. 책을 누르면 그 책의 소개와 4단계가 열려요. 기록은 책마다 따로 저장돼요.</p>
       <p class="pick-note">📚 쏙쏙연구소가 직접 읽어 보고 고른 12권이에요. 다음 12권도 준비하고 있어요.</p>
       <div class="parent-note">
@@ -1179,7 +1238,7 @@ function renderHome(){
             </div>
           </section>`).join('')}
       </div>
-      <p class="small" style="text-align:center;margin:16px 0 0">${BOOKS.length}권 × 4단계(읽기 전 5 · 읽는 중 3 · 토론 주제 3 · 논술 1) = 모두 ${BOOKS.reduce((n, b) => n + b.pre.length + b.during.length + b.debate.length + 1, 0)}문항</p>
+      <p class="small" style="text-align:center;margin:16px 0 0">${BOOKS.filter(playable).length}권 × 4단계(읽기 전 5 · 읽는 중 3 · 토론 주제 3 · 논술 1)${BOOKS.some(b => !playable(b)) ? ' · 준비 중 ' + BOOKS.filter(b => !playable(b)).length + '권' : ''}</p>
     </section>
   </div>`;
 }
@@ -1200,7 +1259,7 @@ function renderIntro(){
     <div class="hero-top">
       ${coverHTML(B, 'hero-cover')}
       <div class="hero-info">
-        <span class="pill">${t.emoji} ${esc(t.name)} · ${B.no}번 책</span>
+        <span class="pill">${t.emoji} ${esc(t.name)} · ${B.no}번 책${B.checking ? ' · 확인중' : ''}</span>
         <h2>${esc(B.title)}</h2>
         <p class="meta">${esc(B.authorFull)}<br>${esc(B.publisher)}</p>
       </div>
@@ -1396,6 +1455,60 @@ function otherHintHTML(){
       ${String(state.debate.sum.other || '').trim() ? '' : `<button class="linkbtn" data-act="otherFrame">✍️ 이 문장 틀로 시작하기</button>`}</div>`
     : (P.length ? '<p class="small" style="margin:6px 0 0">막히면 위의 인물 이름을 눌러 봐. 그 인물이 할 법한 생각을 알려 줄게.</p>' : '');
 }
+/* ── 2·3학년 쉽게 쓰기: 고르기 → 빈칸 채우기 → 한 줄 더(선택) ── */
+const easyFrame = kind => kind === 'essay' ? (B.essay.frame || '') : '나는 ___라고 생각해. 왜냐하면 ___ 때문이야.';
+const easyChoices = kind => {
+  if(kind === 'essay') return B.essay.choices || [];
+  const t = state.debate.sum.topic;
+  return (Array.isArray(B.thinkChoices) && B.thinkChoices[t]) || [];
+};
+const easyExtraFrame = kind => kind === 'essay' ? (B.essay.extra || '나라면 ___') : '나라면 ___';
+function easyHTML(kind){
+  if(!is23()) return '';
+  const E = state.easy[kind], frame = easyFrame(kind), parts = frame.split('___');
+  const extraParts = easyExtraFrame(kind).split('___');
+  return `<div class="easy" id="easy-${kind}">
+    <h4>✏️ 쉽게 써 보기</h4>
+    <p class="step">① 고르기 — 내 생각과 가까운 것을 눌러 봐</p>
+    <div class="easy-choices" role="group" aria-label="고르기 보기">
+      ${easyChoices(kind).map(c => `<button data-easychoice="${kind}" data-v="${esc(c)}" aria-pressed="${E.choice === c}">${esc(c)}</button>`).join('')}
+    </div>
+    <p class="step">② 빈칸 채우기</p>
+    <div class="easy-frame">${parts.map((part, i) => `${esc(part)}${i < parts.length - 1 ? `<input data-field="easyblank" data-kind="${kind}" data-i="${i}" maxlength="200" autocomplete="off" aria-label="빈칸 ${i + 1}" placeholder="여기에 써 봐" value="${esc(E.blanks[i] || '')}">` : ''}`).join('')}</div>
+    <p class="step">③ 한 줄 더 (선택)</p>
+    <div class="easy-frame">${extraParts.map((part, i) => `${esc(part)}${i < extraParts.length - 1 ? `<input data-field="easyextra" data-kind="${kind}" maxlength="200" autocomplete="off" aria-label="한 줄 더" placeholder="쓰고 싶으면 써 봐" value="${esc(E.extra || '')}">` : ''}`).join('')}</div>
+    <p class="small" style="margin:8px 0 0">고르고 채운 내용은 아래 칸에 자동으로 모여요.</p>
+  </div>`;
+}
+function easyCompose(kind){
+  const E = state.easy[kind];
+  const parts = easyFrame(kind).split('___');
+  let frameText = parts.map((part, i) => part + (i < parts.length - 1 ? (E.blanks[i] || '___') : '')).join('');
+  const extraParts = easyExtraFrame(kind).split('___');
+  const extraText = E.extra.trim() ? extraParts.map((part, i) => part + (i < extraParts.length - 1 ? E.extra.trim() : '')).join('') : '';
+  return [E.choice ? '내가 고른 생각: ' + E.choice : '', frameText, extraText].filter(Boolean).join('\n');
+}
+function saveEasy(kind){
+  const E = state.easy[kind];
+  const any = E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim());
+  if(any) store.set(PREFIX + 'easy.' + kind, JSON.stringify(E)); else store.del(PREFIX + 'easy.' + kind);
+  const text = easyCompose(kind);
+  if(kind === 'think'){
+    state.debate.sum.mine = text;
+    const ta = $('think-mine'); if(ta) ta.value = text;
+    saveSum(); syncDone('debate');
+  } else {
+    state.essay.text = text;
+    store.set(K.essText, text);
+    const ta = $('essayText'); if(ta) ta.value = text;
+    updateEssayLive();
+  }
+}
+function pickEasyChoice(kind, v){
+  state.easy[kind].choice = state.easy[kind].choice === v ? '' : v;
+  document.querySelectorAll('[data-easychoice="' + kind + '"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.easy[kind].choice)));
+  saveEasy(kind);
+}
 function renderDebate(){
   const S = state.debate.sum, T = topicList(), P = peopleList();
   otherPick = -1;
@@ -1421,6 +1534,7 @@ function renderDebate(){
     </div>
     <input class="sum-in ${S.topic === 3 ? '' : 'hide'}" id="myTopic" data-field="mytopic" maxlength="120" autocomplete="off" aria-label="내가 정한 주제" placeholder="예) 노든은 왜 끝까지 알을 지켰을까?" value="${esc(S.myTopic)}">
   </article>
+  <div id="easyThinkBox">${easyHTML('think')}</div>
   ${THINK.map(t => `
   <article class="think">
     <h3><span class="tagno">${t.no}</span>${t.title}</h3>
@@ -1484,6 +1598,7 @@ function pickSumTopic(i){
   document.querySelectorAll('[data-sumtopic]').forEach(b => b.setAttribute('aria-checked', String(Number(b.dataset.sumtopic) === i)));
   const mt = $('myTopic');
   if(mt){ mt.classList.toggle('hide', i !== 3); if(i === 3) mt.focus(); }
+  const eb = $('easyThinkBox'); if(eb) eb.innerHTML = easyHTML('think');
   saveSum();
   syncDone('debate');
 }
@@ -1543,17 +1658,19 @@ function renderEssay(){
     <span class="kind">${esc(e.kind)}</span>
     <h3 class="topic">${esc(e.topic)}</h3>
     <div class="brief-grid">
-      <div class="brief-box"><b>분량 기준</b><span class="big">${e.length}자</span><br>70% ${ESSAY_NEED}자 이상이면 '완성'</div>
+      <div class="brief-box"><b>분량 기준</b>${is23() ? '<span class="big">80~150자</span><br>3~5문장이면 돼요' : `<span class="big">${e.length}자</span><br>70% ${ESSAY_NEED}자 이상이면 '완성'`}</div>
       <div class="brief-box"><b>조건</b>${e.conditions.length}가지 — 아래 체크리스트로 확인해요</div>
     </div>
     <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
   </article>
   <div id="boneBox" class="bone">${boneHTML()}</div>
+  ${easyHTML('essay')}
+  ${is23() ? '<p class="small">AI 첨삭은 맞춤법 지적 없이, 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요. (준비 중)</p>' : ''}
   ${fbViewHTML('essay')}
   <article class="editor">
     <div class="counter">
       <span><b id="cntWith">0</b>자 (공백 포함) · <b id="cntNo">0</b>자 (공백 제외)</span>
-      <span id="cntGoal">기준 ${e.length}자 · 70% ${ESSAY_NEED}자</span>
+      <span id="cntGoal">${is23() ? '기준 80~150자' : `기준 ${e.length}자 · 70% ${ESSAY_NEED}자`}</span>
     </div>
     <div class="bar essay-bar" aria-hidden="true"><i id="essayBar" style="width:0%"></i><span class="mark"></span></div>
     <textarea class="ta essay-ta" id="essayText" data-field="essay" aria-label="논술 본문" placeholder="여기에 논술을 써 보세요. ${esc(B.essay.hint || '제안 → 이유와 근거 → 실천 방법 순서로 쓰면 좋아요.')}">${esc(state.essay.text)}</textarea>
@@ -1610,7 +1727,7 @@ function updateEssayLive(){
   $('cntNo').textContent = noSp;
   const ok = withSp >= ESSAY_NEED;
   const bar = $('essayBar');
-  if(bar){ bar.style.width = Math.min(100, withSp / B.essay.length * 100) + '%'; bar.classList.toggle('ok', ok); }
+  if(bar){ bar.style.width = Math.min(100, withSp / (is23() ? 150 : B.essay.length) * 100) + '%'; bar.classList.toggle('ok', ok); }
   const a = essayAuto();
   $('autoList').innerHTML = autoListHTML(a);
   $('autoCount').textContent = a.pass + ' / ' + a.items.length;
@@ -1834,7 +1951,7 @@ function renderDone(){
     <div class="done-stats">
       ${photos.length ? `<span class="chip">📷 손글씨 사진 ${photos.length}장</span>` : ''}
       ${withSp > 0 || !photos.length ? `<span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>` : ''}
-      <span class="chip">🎯 기준 ${B.essay.length}자</span>
+      <span class="chip">🎯 기준 ${is23() ? '80~150' : B.essay.length}자</span>
       <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
       <span class="chip">🔎 자동 점검 ${auto.pass}/${auto.items.length}</span>
       ${allDone ? '<span class="chip" style="color:var(--ok)">🏆 4단계 모두 완료</span>' : ''}
@@ -2002,6 +2119,7 @@ function resetAll(){
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
+  state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
   go(isParent() ? 'phome' : 'home');
   toast('기록을 모두 지웠어요. 처음부터 다시 시작해요!');
 }
@@ -2074,7 +2192,10 @@ async function applyImport(){
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
-  const nb = BOOKS.find(b => b.id === store.get(BOOK_KEY) && playable(b)) || B;
+  state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
+  const savedGrade = store.get('read12.ui.grade') === '23' ? '23' : '45';
+  GRADE = savedGrade; BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
+  const nb = pickBook(BOOKS) || B;
   if(!setBook(nb)) loadState();
   const before = state.essay.photos.length;
   state.essay.photos = state.essay.photos.filter(x => have.has(x.id));
@@ -2086,14 +2207,16 @@ async function applyImport(){
 /* ── 부모 모드: 꾹 누르기(2초) ── */
 /* ── 책 소개 모달 ── */
 function openBookModal(id){
-  const b = BOOKS.find(x => x.id === id);
+  const b = findAnyBook(id);
   if(!b) return;
   const t = themeOf(b.theme);
   $('modalPill').textContent = `${t.emoji} ${t.name} · ${b.no}번 책`;
   $('modalTitle').textContent = b.title;
   $('modalMeta').textContent = `${b.authorFull || b.author} · ${b.publisher} · ${b.pages}쪽 · 난이도 ${b.level}`;
   $('modalSum').textContent = b.summary;
-  $('modalNote').innerHTML = `<b>샘플 이후 추가 예정</b>이 책의 4단계 질문(읽기 전 3 · 읽는 중 3 · 토론 3 · 논술 1)은 3번 책 샘플『소리 질러, 운동장』을 확인한 뒤 차례로 채워질 예정이에요. 묶음 중심 질문: “${esc(t.q)}”`;
+  $('modalNote').innerHTML = b.soon
+    ? `<b>준비 중</b>이 칸은 전자책이 있는 책으로 교체할지 정한 뒤 질문을 채울 예정이에요.`
+    : `<b>추가 예정</b>이 책의 4단계 질문은 차례로 채워질 예정이에요. 묶음 중심 질문: “${esc(t.q)}”`;
   $('modal').classList.remove('hide');
   $('modalOk').focus();
 }
@@ -2119,7 +2242,7 @@ function go(view){
   if(isParent() && view === 'archive' && !pinUnlocked()) view = 'phome';
   if(!isParent() && view === 'phome') view = 'home';
   if(B.retired && view !== 'archive' && !isParent()){
-    const nb = BOOKS.find(b => b.id === store.get(BOOK_KEY) && playable(b)) || BOOKS.find(playable);
+    const nb = pickBook(BOOKS);
     if(nb) setBook(nb);
   }
   cur = view;
@@ -2191,8 +2314,10 @@ function doAct(act){
 
 /* ── 이벤트 (한 곳에서 위임) ── */
 document.addEventListener('click', e => {
-  const tg = e.target.closest('[data-go],[data-book],[data-pbook],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-sumtopic],[data-open],[data-oldbook],[data-one],[data-other]');
+  const tg = e.target.closest('[data-go],[data-book],[data-pbook],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-sumtopic],[data-open],[data-oldbook],[data-one],[data-other],[data-grade],[data-easychoice]');
   if(!tg) return;
+  if(tg.dataset.grade){ setGrade(tg.dataset.grade); return; }
+  if(tg.dataset.easychoice){ pickEasyChoice(tg.dataset.easychoice, tg.dataset.v); return; }
   if(tg.dataset.one){ oneGo(tg.dataset.one, tg); return; }
   if(tg.dataset.other !== undefined){ pickOther(Number(tg.dataset.other)); return; }
   if(tg.dataset.open){ openBook(tg.dataset.open); return; }
@@ -2220,6 +2345,8 @@ document.addEventListener('input', e => {
   else if(t.dataset.field === 'resetword'){ const b = $('resetGoBtn'); if(b) b.disabled = t.value.trim() !== '지우기'; }
   else if(t.dataset.field === 'sumclaim'){ state.debate.sum.claim = t.value; saveSum(); syncDone('debate'); }
   else if(t.dataset.field === 'sumreason' && (i === 0 || i === 1)){ state.debate.sum.reasons[i] = t.value; saveSum(); syncDone('debate'); }
+  else if(t.dataset.field === 'easyblank' && state.easy[t.dataset.kind]){ state.easy[t.dataset.kind].blanks[i] = t.value; saveEasy(t.dataset.kind); }
+  else if(t.dataset.field === 'easyextra' && state.easy[t.dataset.kind]){ state.easy[t.dataset.kind].extra = t.value; saveEasy(t.dataset.kind); }
   else if(t.dataset.field === 'essay'){ state.essay.text = t.value; store.set(K.essText, t.value); updateEssayLive(); }
   else if(t.dataset.field === 'fb' && FB_NAME[t.dataset.t]){ setFbText(t.dataset.t, t.value); }
 });
