@@ -2,8 +2,8 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1f3a68">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="속닥속닥">
@@ -1078,7 +1078,7 @@ function bookGuideHTML(b){
   if(!g) return `<article class="arc-card guide-p"><h3>📖 책 요약 (부모님용)</h3><p class="small" style="margin:0">이 책의 요약은 준비 중이에요.</p></article>`;
   const list = (a, f) => Array.isArray(a) && a.length ? a.map(f).join('') : '';
   return `<article class="arc-card guide-p">
-    <h3>📖 책 요약 (부모님용) <span class="arc-meta">책을 읽지 않아도 아이와 이야기할 수 있게</span></h3>
+    <h3>📖 책 요약 (부모님용)${g.guideStatus ? ` <span class="arc-meta">${esc(g.guideStatus)}</span>` : ''} <span class="arc-meta">책을 읽지 않아도 아이와 이야기할 수 있게</span></h3>
     ${g.plot ? `<p class="gp-label">줄거리 <span class="arc-meta">결말이 들어 있어요</span></p><div class="gp-plot">${list(g.plot, x => `<p>${esc(x)}</p>`)}</div>` : ''}
     ${g.cast ? `<p class="gp-label">등장인물</p><ul class="gp-list">${list(g.cast, x => `<li><b>${esc(x[0])}</b> ${esc(x[1])}</li>`)}</ul>` : ''}
     ${g.scenes ? `<p class="gp-label">꼭 알아 둘 장면</p><ul class="gp-list">${list(g.scenes, x => `<li>${esc(x)}</li>`)}</ul>` : ''}
