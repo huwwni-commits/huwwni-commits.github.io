@@ -1657,6 +1657,7 @@ function renderEssay(){
   <article class="brief">
     <span class="kind">${esc(e.kind)}</span>
     <h3 class="topic">${esc(e.topic)}</h3>
+    ${is23() && e.thinkHint ? `<p class="small" style="margin:6px 0 0">💡 생각 힌트: ${esc(e.thinkHint)}</p>` : ''}
     <div class="brief-grid">
       <div class="brief-box"><b>분량 기준</b>${is23() ? '<span class="big">80~150자</span><br>3~5문장이면 돼요' : `<span class="big">${e.length}자</span><br>70% ${ESSAY_NEED}자 이상이면 '완성'`}</div>
       <div class="brief-box"><b>조건</b>${e.conditions.length}가지 — 아래 체크리스트로 확인해요</div>
