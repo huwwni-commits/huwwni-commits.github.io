@@ -304,9 +304,9 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
     <div class="pc-main">
       <div class="pc-top">
         <span class="pc-label">오늘의 달성</span>
-        <span class="pc-count"><b id="doneNum">0</b> / <span id="totalNum">18</span> 완료 <em id="pcPct">0%</em></span>
+        <span class="pc-count"><b id="doneNum">0</b> / <span id="totalNum">19</span> 완료 <em id="pcPct">0%</em></span>
       </div>
-      <div class="bar" id="bar" role="progressbar" aria-label="오늘 완료율" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
+      <div class="bar" id="bar" role="progressbar" aria-label="오늘 완료율" aria-valuemin="0" aria-valuemax="19" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
       <p class="pc-msg" id="pcMsg">첫 칸을 눌러서 시작해 볼까요?</p>
     </div>
     <div class="pc-side">
@@ -421,11 +421,12 @@ var SECTIONS = [
     { id:'free2',  start:'17:30', end:'18:00', title:'자유시간' }
   ]},
   { id:'evening', tone:'green', emoji:'🌙', title:'저녁 · 생활', meta:'폰·게임은 하루 총 2시간', items:[
-    { id:'dinner',  start:'18:00', end:'19:00', title:'저녁 식사 · 가족 시간' },
+    { id:'freeEve', start:'18:00', end:'19:00', title:'자유시간 · 복습', detail:'저녁 식사 전 여유 시간' },
     { id:'phoneEng', type:'phoneEng' },
-    { id:'phone2',  start:'19:30', end:'20:45', title:'폰·게임 2차', detail:'1시간 15분 · 하루 총 2시간 · 정리', phone:true },
-    { id:'brush',   start:'20:45', end:'21:00', title:'양치 · 잠자리 준비' },
-    { id:'sleep',   start:'21:00', end:'',      title:'취침' }
+    { id:'dinner',  start:'19:30', end:'20:30', title:'저녁 식사 · 가족 시간' },
+    { id:'phone2',  start:'20:30', end:'21:45', title:'폰·게임 2차', detail:'1시간 15분 · 하루 총 2시간 · 정리', phone:true },
+    { id:'brush',   start:'21:45', end:'22:00', title:'양치 · 잠자리 준비' },
+    { id:'sleep',   start:'22:00', end:'',      title:'취침' }
   ]}
 ];
 
