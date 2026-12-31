@@ -4360,7 +4360,7 @@ window.READING12 = {
     }
   ],
   /* 2026-12-31: 6학년 12권(게시판 57행). 최종안 문서 4번 그대로, 주별 범위는 문서 2번 표 장 이름,
-     쪽수는 『열세 살 우리는』만. 12권 모두 확인중, 전자책은 문서에 적힌 판매처만. */
+     쪽수는 『열세 살 우리는』만. 12권 모두 확인중. 전자책·구독은 63행 제미나이 확인표(2026-12-31)대로, 확인 못 한 곳은 빼고 오디오북 3권은 audio 표시. */
   "books6": [
     {
       "id": "g6-thirteen-we",
@@ -4374,11 +4374,9 @@ window.READING12 = {
       "pages": 232,
       "level": "보통 · 생각은 깊게",
       "ebook": {
-        "stores": [
-          "알라딘",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": ["리디셀렉트"],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -4523,11 +4521,9 @@ window.READING12 = {
       "pages": 180,
       "level": "쉬움(분량) · 생각은 깊게",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": [],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -4667,11 +4663,9 @@ window.READING12 = {
       "pages": 172,
       "level": "쉬움(분량) · 생각은 깊게",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": [],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -4815,11 +4809,9 @@ window.READING12 = {
       "pages": 192,
       "level": "보통 · 마음은 무겁게",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["예스24", "리디"],
+        "subs": ["교보 sam"],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -4968,11 +4960,9 @@ window.READING12 = {
       "pages": 180,
       "level": "보통",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": [],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -5120,11 +5110,9 @@ window.READING12 = {
       "pages": 216,
       "level": "보통 · 짧은 이야기 다섯 편",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24"],
+        "subs": [],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -5272,10 +5260,10 @@ window.READING12 = {
       "pages": 216,
       "level": "보통",
       "ebook": {
-        "stores": [
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": ["밀리의 서재"],
+        "audio": true,
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -5415,11 +5403,9 @@ window.READING12 = {
       "pages": 188,
       "level": "쉬움(분량) · 생각은 깊게",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": [],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -5563,11 +5549,9 @@ window.READING12 = {
       "pages": 168,
       "level": "쉬움(분량) · 생각은 깊게",
       "ebook": {
-        "stores": [
-          "교보",
-          "알라딘"
-        ],
-        "subs": []
+        "stores": ["교보"],
+        "subs": ["밀리의 서재"],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -5712,11 +5696,10 @@ window.READING12 = {
       "pages": 227,
       "level": "보통",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "리디"],
+        "subs": [],
+        "audio": true,
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -5860,11 +5843,10 @@ window.READING12 = {
       "pages": 160,
       "level": "쉬움(분량) · 생각은 깊게",
       "ebook": {
-        "stores": [
-          "교보",
-          "리디"
-        ],
-        "subs": []
+        "stores": ["교보", "예스24", "리디"],
+        "subs": ["밀리의 서재"],
+        "audio": true,
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,
@@ -6018,13 +6000,9 @@ window.READING12 = {
       "pages": 234,
       "level": "보통 · 재미있게",
       "ebook": {
-        "stores": [
-          "교보",
-          "알라딘",
-          "리디",
-          "예스24"
-        ],
-        "subs": []
+        "stores": ["예스24", "리디"],
+        "subs": ["밀리의 서재"],
+        "checked": "2026-12"
       },
       "grade": "6",
       "checking": true,

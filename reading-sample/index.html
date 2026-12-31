@@ -558,7 +558,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261231b"></script>
+<script src="data.js?v=20261231c"></script>
 <script>
 (function(){
 'use strict';
@@ -2262,6 +2262,7 @@ function ebookHTML(b){
   return `<div class="ebook">
       <p><b>전자책:</b> 있음${e.note ? '(' + esc(e.note) + ')' : ''} · ${esc(e.stores.join(', '))}</p>
       ${e.subs && e.subs.length ? `<p><b>구독:</b> ${esc(e.subs.join(', '))}</p>` : ''}
+      ${e.audio ? `<p>오디오북도 있어요</p>` : ''}
       ${when ? `<small>${when}</small>` : ''}
     </div>`;
 }
