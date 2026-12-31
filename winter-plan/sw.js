@@ -1,5 +1,5 @@
 /** 지호의 겨울방학 계획표 서비스 워커: 오프라인에서도 홈 화면 앱처럼 열립니다. */
-const CACHE = 'jiho-winterplan-v3';
+const CACHE = 'jiho-winterplan-v4';
 const CORE = [
   './',
   './index.html',

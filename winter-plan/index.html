@@ -22,7 +22,7 @@
 /* 지호의 겨울방학 하루 계획표 (winter-plan)
    - 기기 다크모드와 상관없이 항상 밝은 화면으로 고정
    - 외부 인터넷 없이 동작: 글꼴은 fonts/ 안의 파일만 읽고, 기록은 이 기기의 localStorage에만 저장
-   - 색: 오전 공부 = 노랑 · 점심/오후(전화영어·복싱) = 하늘 · 늦은 오후(그램15) = 보라 · 저녁 = 초록 */
+   - 색: 오전 공부 = 노랑 · 점심/오후(전화영어·복싱) = 하늘 · 늦은 오후(컴퓨터) = 보라 · 저녁 = 초록 */
 @font-face{font-family:'Jua';src:url('fonts/Jua-Regular.subset.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Regular.subset.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Bold.subset.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -225,7 +225,7 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:90;background:#26283A;color:#fff;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:999px;transition:all .22s;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ── 넓은 화면(그램 15 등) ── */
+/* ── 넓은 화면(컴퓨터 등) ── */
 @media (min-width:640px){
   .overlay{align-items:center;padding:20px}
   .sheet{border-radius:24px;padding-bottom:18px}
@@ -289,7 +289,7 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
   </section>
 
   <div class="install-tip" id="installTip">
-    <span id="installText">📲 <b>지호 폰</b>: 크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요. · <b>그램 15</b>는 주소창 오른쪽의 설치 아이콘을 누르면 돼요.</span>
+    <span id="installText">📲 <b>지호 폰</b>: 크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요. · <b>컴퓨터</b>는 주소창 오른쪽의 설치 아이콘을 누르면 돼요.</span>
     <button type="button" class="btn primary sm" id="btnInstall" hidden>앱으로 설치</button>
   </div>
 </main>
@@ -378,8 +378,8 @@ var SECTIONS = [
     { id:'phoneEng', type:'phoneEng' },
     { id:'boxing',  start:'14:30', end:'16:30',     title:'복싱학원', detail:'이동 포함 · 120분', boxing:true }
   ]},
-  { id:'afternoon', tone:'violet', emoji:'💻', title:'늦은 오후 · 그램 15', meta:'한컴 타자 · AI 대화 120분', items:[
-    { id:'typing',  start:'16:30', end:'18:30',     title:'한컴 타자 · AI랑 대화하기', detail:'120분 · 그램 15 활용' },
+  { id:'afternoon', tone:'violet', emoji:'💻', title:'늦은 오후 · 컴퓨터', meta:'한컴 타자 · AI 대화 120분', items:[
+    { id:'typing',  start:'16:30', end:'18:30',     title:'한컴 타자 · AI랑 대화하기', detail:'120분 · 컴퓨터 활용' },
     { id:'free',    start:'18:30', end:'19:30',     title:'자유시간', detail:'60분' }
   ]},
   { id:'evening', tone:'green', emoji:'🌙', title:'저녁 · 생활', meta:'저녁 식사 · 가족 시간 150분', items:[
