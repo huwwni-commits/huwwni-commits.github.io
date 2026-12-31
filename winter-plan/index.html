@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="겨울방학 계획표">
 <title>지호의 겨울방학 계획표</title>
-<meta name="description" content="지호(예비 초5)의 겨울방학 하루 계획표 — 시간표를 하나씩 체크하고, 오늘의 달성률과 최근 7일 기록을 한눈에 봐요. 전화영어 시간과 복싱 요일도 설정에서 바꿀 수 있어요.">
+<meta name="description" content="지호(예비 초5)의 겨울방학 하루 계획표 — 기상부터 취침까지 10개 시간 블록을 하나씩 체크하고, 오늘의 달성률과 최근 7일 기록을 한눈에 봐요.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="지호의 겨울방학 계획표">
 <meta property="og:description" content="겨울방학 하루 계획표 — 체크하고, 달성률을 보고, 최근 7일 기록을 남겨요.">
@@ -22,7 +22,7 @@
 /* 지호의 겨울방학 하루 계획표 (winter-plan)
    - 기기 다크모드와 상관없이 항상 밝은 화면으로 고정
    - 외부 인터넷 없이 동작: 글꼴은 fonts/ 안의 파일만 읽고, 기록은 이 기기의 localStorage에만 저장
-   - 색: 오전 공부 = 노랑 · 점심/복싱 = 하늘 · 늦은 오후(그램15) = 보라 · 저녁 = 초록 · 폰·게임 = 분홍 */
+   - 색: 오전 공부 = 노랑 · 점심/오후(전화영어·복싱) = 하늘 · 늦은 오후(그램15) = 보라 · 저녁 = 초록 */
 @font-face{font-family:'Jua';src:url('fonts/Jua-Regular.subset.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Regular.subset.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Pretendard';src:url('fonts/Pretendard-Bold.subset.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -104,30 +104,22 @@ h1,h2,h3,p{margin:0}
 .tone-sky{--sec-bg:#E6F4FF;--sec-bd:#8BC4F2;--sec-bd2:#6FB4EC;--sec-ink:#0F4F7C;--sec-accent:#2E9BE6}
 .tone-violet{--sec-bg:#F0ECFF;--sec-bd:#B7A4F5;--sec-bd2:#A18BF0;--sec-ink:#432A9E;--sec-accent:#7C5CFC}
 .tone-green{--sec-bg:#E7F8EE;--sec-bd:#8FD5B2;--sec-bd2:#6FC59B;--sec-ink:#0B5D3B;--sec-accent:#1FAE6B}
-.tone-weekend{--sec-bg:#EAF7FF;--sec-bd:#9BD3F5;--sec-bd2:#7EC3EE;--sec-ink:#0E4C74;--sec-accent:#2E9BE6}
 .sec-head{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:2px;padding:2px 6px 8px;border-bottom:2px dashed var(--sec-bd2);margin-bottom:6px}
 .sec-title{font-family:var(--display);font-weight:400;font-size:19.5px;line-height:1.2;color:var(--sec-ink);display:flex;align-items:center;gap:6px}
 .sec-title .em{font-size:17px;line-height:1}
 .sec-meta{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--sec-ink);opacity:.72;white-space:nowrap}
 .sec-body{display:flex;flex-direction:column;gap:2px}
 
-.item{display:grid;grid-template-columns:92px minmax(0,1fr) 32px;align-items:center;column-gap:8px;width:100%;text-align:left;padding:8px 8px 8px 10px;border-radius:14px;background:transparent;min-height:54px;transition:background .15s,transform .08s}
+.item{display:grid;grid-template-columns:104px minmax(0,1fr) 42px;align-items:center;column-gap:8px;width:100%;text-align:left;padding:10px 10px 10px 12px;border-radius:14px;background:transparent;min-height:66px;transition:background .15s,transform .08s}
 .item:active{transform:scale(.985)}
-.item .t{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--sec-ink);white-space:nowrap;line-height:1.25}
+.item .t{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:var(--sec-ink);white-space:nowrap;line-height:1.25}
 .item .body{display:flex;flex-direction:column;min-width:0;gap:1px}
-.item .title{font-size:15.5px;font-weight:700;color:#26283A;line-height:1.3;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-.item .detail{font-size:12px;font-weight:500;color:#73778D;line-height:1.35}
-.item .check{justify-self:end;width:30px;height:30px;border-radius:50%;border:2.5px solid #C2C5D6;background:#fff;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.item .title{font-size:17px;font-weight:700;color:#26283A;line-height:1.3;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.item .detail{font-size:12.5px;font-weight:500;color:#73778D;line-height:1.35}
+.item .check{justify-self:end;width:36px;height:36px;border-radius:50%;border:2.8px solid #C2C5D6;background:#fff;display:grid;place-items:center;transition:background .15s,border-color .15s}
 @media(hover:hover){.item:hover{background:rgba(255,255,255,.6)}}
 
-/* 폰·게임 줄 — 분홍 */
-.item.is-phone{background:#FFE4EF;box-shadow:inset 4px 0 0 #F0468C;border-radius:12px}
-.item.is-phone .t{color:#A80D4E}
-.item.is-phone .title{color:#8E0B40}
-.item.is-phone .detail{color:#B3426C}
-.item.is-phone .check{border-color:#E7A2BE}
-
-/* 전화영어 — 오늘 강조 / 월·금 자유·복습 */
+/* 전화영어 — 매일, 주황 테두리로 강조 */
 .item.is-phoneeng.is-on{background:#FFF3DC;box-shadow:inset 0 0 0 2px #F5A300;animation:phoneGlow 2.2s ease-in-out 2}
 .item.is-phoneeng.is-on .t{color:#B45600}
 .item.is-phoneeng.is-on .title{color:#8A3E00}
@@ -135,44 +127,18 @@ h1,h2,h3,p{margin:0}
 .item.is-phoneeng.is-on .check{border-color:#E7BD7A}
 @keyframes phoneGlow{0%,100%{box-shadow:inset 0 0 0 2px #F5A300}50%{box-shadow:inset 0 0 0 2px #F5A300,0 0 0 5px rgba(255,200,61,.45)}}
 .badge{display:inline-block;background:#F08C00;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;line-height:1.5;white-space:nowrap}
-.item.is-free{background:#fff;box-shadow:inset 0 0 0 1.5px #EDE3C7}
-.item.is-free .t{color:#6A5A2A}
-
 /* 복싱 쉬는 날 */
 .item.is-off{opacity:.75;cursor:default}
 .item.is-off .off-mark{justify-self:end;font-weight:800;color:#9AA0B4}
 .item.is-off .detail{color:#8A8FA3}
 
-/* 이동 안내 줄 */
-.transit{display:grid;grid-template-columns:92px 1fr;column-gap:8px;align-items:center;padding:1px 10px;color:#7D8298;font-size:12px;font-weight:600;min-height:24px}
-
 /* 완료 표시 */
 .item.done .check{background:var(--green);border-color:var(--green)}
-.item.done .check::after{content:"";width:12px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-2px);border-radius:1px}
+.item.done .check::after{content:"";width:14px;height:7px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-3px);border-radius:1px}
 .item.done .title{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#B9BFD1}
 .item.done{background:rgba(255,255,255,.66)}
-.item.is-phone.done{background:#FFE4EF}
-.item.is-phone.done .title{color:#A0557B}
 .item.is-phoneeng.is-on.done{background:#FFF3DC}
 .item.is-phoneeng.is-on.done .title{color:#A07A4B}
-.item.is-free.done{background:#fff}
-
-/* 주말 */
-.item.wk{grid-template-columns:36px minmax(0,1fr) 32px}
-.item.wk .wk-e{font-size:22px;justify-self:start;line-height:1;font-variant-numeric:normal}
-.wk-note{margin:8px 6px 2px;font-size:12.5px;color:var(--sec-ink);opacity:.82;font-weight:600;line-height:1.45}
-
-/* 평일 시간표 미리 보기 (주말용) */
-.peek{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:2px 12px;box-shadow:var(--shadow)}
-.peek summary{cursor:pointer;font-weight:800;font-size:14px;color:#4A4F66;padding:11px 2px;list-style:none;display:flex;align-items:center;justify-content:space-between}
-.peek summary::-webkit-details-marker{display:none}
-.peek summary::after{content:"▾";color:#9AA0B4}
-.peek[open] summary::after{content:"▴"}
-.peek-body{padding:0 2px 12px;display:flex;flex-direction:column;gap:10px}
-.pk-head{font-weight:800;font-size:13px;color:#3A3D55;margin-bottom:3px}
-.pk-row{display:grid;grid-template-columns:84px 1fr;gap:8px;font-size:12.5px;color:#5C6079;padding:2px 0;line-height:1.4}
-.pk-row span:first-child{font-weight:800;font-variant-numeric:tabular-nums;color:#3A3D55;white-space:nowrap}
-.pk-tr{color:#8A8FA3}
 
 /* 바로가기 · 설치 안내 */
 .card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
@@ -218,8 +184,8 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
 .hint-inline{font-size:12.5px;font-weight:700;color:#7B8096}
 .hint{margin-top:8px;font-size:12.5px;line-height:1.5;color:#6A6E85;font-weight:500}
 .hint b{font-weight:800;color:#4A4F66}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.daychip{min-height:52px;border-radius:14px;border:2px solid #DDE0EE;background:#F7F8FC;color:#8A90A6;font-size:18px;font-weight:800}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.daychip{min-height:48px;border-radius:12px;border:2px solid #DDE0EE;background:#F7F8FC;color:#8A90A6;font-size:16px;font-weight:800;padding:0}
 .daychip[aria-pressed="true"]{background:#4C6FFF;border-color:#4C6FFF;color:#fff;box-shadow:0 3px 0 #2A43C2}
 .sheet-actions{display:flex;align-items:center;gap:8px;margin-top:14px}
 .spacer{flex:1}
@@ -304,9 +270,9 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
     <div class="pc-main">
       <div class="pc-top">
         <span class="pc-label">오늘의 달성</span>
-        <span class="pc-count"><b id="doneNum">0</b> / <span id="totalNum">19</span> 완료 <em id="pcPct">0%</em></span>
+        <span class="pc-count"><b id="doneNum">0</b> / <span id="totalNum">10</span> 완료 <em id="pcPct">0%</em></span>
       </div>
-      <div class="bar" id="bar" role="progressbar" aria-label="오늘 완료율" aria-valuemin="0" aria-valuemax="19" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
+      <div class="bar" id="bar" role="progressbar" aria-label="오늘 완료율" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="bar-fill" id="barFill"></div></div>
       <p class="pc-msg" id="pcMsg">첫 칸을 눌러서 시작해 볼까요?</p>
     </div>
     <div class="pc-side">
@@ -336,23 +302,25 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
       <button type="button" class="x" data-close-settings aria-label="설정 닫기">✕</button>
     </div>
     <div class="field">
-      <label for="setPhoneTime">📞 전화영어 시간 <span class="chip">화 · 수 · 목</span></label>
+      <label for="setPhoneTime">📞 전화영어 시간 <span class="chip">매일</span></label>
       <div class="time-row">
         <input type="time" id="setPhoneTime" step="300" required>
         <span class="hint-inline">30분 수업</span>
       </div>
-      <p class="hint">지금은 <b>19:00이 예시</b>예요. 수업 시간이 정해지면 여기에서 바꿔 주세요. 바꾸면 오늘 화면에 바로 반영돼요.</p>
+      <p class="hint">매일 <b>14:00</b>에 시작해요(30분 수업). 시간이 바뀌면 여기에서 바꿔 주세요. 바꾸면 오늘 화면에 바로 반영돼요.</p>
     </div>
     <div class="field">
       <span class="flabel">🥊 복싱학원 가는 요일</span>
       <div class="days" id="boxingDays">
+        <button type="button" class="daychip" data-day="0" aria-pressed="true">일</button>
         <button type="button" class="daychip" data-day="1" aria-pressed="true">월</button>
         <button type="button" class="daychip" data-day="2" aria-pressed="true">화</button>
         <button type="button" class="daychip" data-day="3" aria-pressed="true">수</button>
         <button type="button" class="daychip" data-day="4" aria-pressed="true">목</button>
         <button type="button" class="daychip" data-day="5" aria-pressed="true">금</button>
+        <button type="button" class="daychip" data-day="6" aria-pressed="true">토</button>
       </div>
-      <p class="hint">정해진 요일만 켜 두세요. 기본은 <b>월~금 모두</b>예요. 끈 요일은 오늘 체크 목록에서 복싱이 빠져요.</p>
+      <p class="hint">기본은 <b>매일 (일~토 모두)</b>이에요. 쉬는 날만 꺼 두면 그날은 복싱이 목록에서 빠져요.</p>
     </div>
     <div class="sheet-actions">
       <button type="button" class="btn ghost" id="setReset">기본값으로</button>
@@ -395,47 +363,29 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
 
 /* ────────────── 기본 자료 ────────────── */
 var DAY = ['일','월','화','수','목','금','토'];
-var KEY = 'jiho-winter-plan-v1';
-var DEF_SETTINGS = { phoneTime:'19:00', boxingDays:[1,2,3,4,5] };
-var PHONE_DAYS = [2,3,4];   // 화·수·목 = 전화영어 / 월·금 = 자유·복습
+var KEY = 'jiho-winter-plan-v2';
+var DEF_SETTINGS = { phoneTime:'14:00', boxingDays:[0,1,2,3,4,5,6] };
 
+// 정훈님이 확정한 최종 시간표 — 매일 똑같이 10개 블록 (9개 활동 + 취침)
 var SECTIONS = [
-  { id:'morning', tone:'amber', emoji:'🌅', title:'오전 · 공부 집중', meta:'공부 1시간 20분', items:[
-    { id:'wake',    start:'09:00', end:'09:30', title:'기상 · 아침 식사 · 씻기' },
-    { id:'idiom',   start:'09:30', end:'09:50', title:'관용어구 쓰기', detail:'20분 · 뜻·예문 적기' },
-    { id:'study40', start:'09:50', end:'10:20', title:'40일 선행학습 앱', detail:'30분 · 국어/수학/영단어/과학/사회' },
-    { id:'break1',  start:'10:20', end:'10:35', title:'휴식 · 간식' },
-    { id:'read',    start:'10:35', end:'11:05', title:'독서', detail:'30분 · 책 탐험대 / 한국사' },
-    { id:'free1',   start:'11:05', end:'12:00', title:'자유시간' }
+  { id:'morning', tone:'amber', emoji:'🌅', title:'오전 · 공부', meta:'관용어·앱 60분 + 독서 90분', items:[
+    { id:'wake',    time:'~10:00',                  title:'기상 · 아침 식사 · 씻기' },
+    { id:'idiom',   start:'10:00', end:'11:00',     title:'관용어구 쓰기 · 40일 선행학습 앱', detail:'60분' },
+    { id:'read',    start:'11:00', end:'12:30',     title:'독서', detail:'90분 · 책 탐험대 / 한국사' }
   ]},
-  { id:'lunch', tone:'sky', emoji:'🥊', title:'점심 · 복싱학원', meta:'복싱 90분', items:[
-    { id:'lunch',  start:'12:00', end:'13:30', title:'점심 · 휴식' },
-    { id:'phone1', start:'13:30', end:'14:15', title:'폰·게임 1차', detail:'45분 · 복싱 준비', phone:true },
-    { transit:true, start:'14:15', end:'14:30', text:'복싱학원 가는 길 (15분)' },
-    { id:'boxing', start:'14:30', end:'16:00', title:'복싱학원', detail:'90분', boxing:true },
-    { id:'snack',  start:'16:00', end:'16:40', title:'간식 · 씻기 · 휴식' }
-  ]},
-  { id:'afternoon', tone:'violet', emoji:'💻', title:'늦은 오후 · 그램 15 노트북', meta:'50분 (타자 20 + AI 30)', items:[
-    { id:'typing', start:'16:40', end:'17:00', title:'한컴 타자 연습', detail:'20분 · 자리→낱말→짧은 글' },
-    { id:'ai',     start:'17:00', end:'17:30', title:'AI랑 대화하기', detail:'30분 · 영어 말하기 / 궁금한 주제' },
-    { id:'free2',  start:'17:30', end:'18:00', title:'자유시간' }
-  ]},
-  { id:'evening', tone:'green', emoji:'🌙', title:'저녁 · 생활', meta:'폰·게임은 하루 총 2시간', items:[
-    { id:'freeEve', start:'18:00', end:'19:00', title:'자유시간 · 복습', detail:'저녁 식사 전 여유 시간' },
+  { id:'midday', tone:'sky', emoji:'☀️', title:'점심 · 오후', meta:'전화영어 매일 30분 · 복싱 120분 (이동 포함)', items:[
+    { id:'lunch',   start:'12:30', end:'14:00',     title:'휴식 · 점심', detail:'90분' },
     { id:'phoneEng', type:'phoneEng' },
-    { id:'dinner',  start:'19:30', end:'20:30', title:'저녁 식사 · 가족 시간' },
-    { id:'phone2',  start:'20:30', end:'21:45', title:'폰·게임 2차', detail:'1시간 15분 · 하루 총 2시간 · 정리', phone:true },
-    { id:'brush',   start:'21:45', end:'22:00', title:'양치 · 잠자리 준비' },
-    { id:'sleep',   start:'22:00', end:'',      title:'취침' }
+    { id:'boxing',  start:'14:30', end:'16:30',     title:'복싱학원', detail:'이동 포함 · 120분', boxing:true }
+  ]},
+  { id:'afternoon', tone:'violet', emoji:'💻', title:'늦은 오후 · 그램 15', meta:'한컴 타자 · AI 대화 120분', items:[
+    { id:'typing',  start:'16:30', end:'18:30',     title:'한컴 타자 · AI랑 대화하기', detail:'120분 · 그램 15 활용' },
+    { id:'free',    start:'18:30', end:'19:30',     title:'자유시간', detail:'60분' }
+  ]},
+  { id:'evening', tone:'green', emoji:'🌙', title:'저녁 · 생활', meta:'저녁 식사 · 가족 시간 150분', items:[
+    { id:'dinner',  start:'19:30', end:'22:00',     title:'저녁 식사 · 가족 시간', detail:'150분' },
+    { id:'sleep',   start:'22:00', end:'',          title:'취침' }
   ]}
-];
-
-// 주말 (토·일) — 휴식·독서 위주로 가볍게
-var WEEKEND_ITEMS = [
-  { id:'wk-read',  emoji:'📖', title:'책 읽기', detail:'30분 이상' },
-  { id:'wk-move',  emoji:'🏃', title:'밖에서 놀거나 운동하기', detail:'몸을 신나게 움직여요' },
-  { id:'wk-rest',  emoji:'🛋️', title:'푹 쉬기', detail:'아무것도 안 해도 괜찮아요' },
-  { id:'wk-phone', emoji:'📱', title:'폰·게임은 가족과 정한 만큼만', detail:'정한 시간을 지켜요' }
 ];
 
 // 링크는 모두 실제로 열리는지 확인(HTTP 200)한 주소만 넣었어요 (2026-12-31 확인)
@@ -459,7 +409,7 @@ function addMinutes(t, m){
 function timeRange(start, end){ return end ? start + '–' + end : start; }
 
 /* ────────────── 저장(localStorage) ────────────── */
-function defaultState(){ return { v:1, settings:{ phoneTime:DEF_SETTINGS.phoneTime, boxingDays:DEF_SETTINGS.boxingDays.slice() }, days:{} }; }
+function defaultState(){ return { v:2, settings:{ phoneTime:DEF_SETTINGS.phoneTime, boxingDays:DEF_SETTINGS.boxingDays.slice() }, days:{} }; }
 function loadState(){
   try {
     var raw = localStorage.getItem(KEY);
@@ -470,7 +420,7 @@ function loadState(){
       var st = p.settings || {};
       if (typeof st.phoneTime === 'string' && /^\d{2}:\d{2}$/.test(st.phoneTime)) s.settings.phoneTime = st.phoneTime;
       if (Object.prototype.toString.call(st.boxingDays) === '[object Array]'){
-        s.settings.boxingDays = st.boxingDays.filter(function(n){ return n >= 1 && n <= 5; });
+        s.settings.boxingDays = st.boxingDays.filter(function(n){ return n >= 0 && n <= 6; });
       }
       if (p.days && typeof p.days === 'object') s.days = p.days;
     }
@@ -487,11 +437,9 @@ function ensureRec(key){
 
 /* ────────────── 오늘의 항목 ────────────── */
 function applicableIds(dow, settings){
-  if (dow === 0 || dow === 6) return WEEKEND_ITEMS.map(function(it){ return it.id; });
   var ids = [];
   SECTIONS.forEach(function(sec){
     sec.items.forEach(function(it){
-      if (it.transit) return;
       if (it.boxing && settings.boxingDays.indexOf(dow) < 0) return;
       ids.push(it.id);
     });
@@ -504,7 +452,6 @@ var todayKey = dateKey(new Date());
 function statsFor(key){
   var d = keyToDate(key);
   var dow = d.getDay();
-  var weekend = (dow === 0 || dow === 6);
   var rec = state.days[key];
   var ids = applicableIds(dow, state.settings);
   var total = (rec && typeof rec.total === 'number' && rec.total > 0) ? rec.total : ids.length;
@@ -512,15 +459,10 @@ function statsFor(key){
   var done = 0;
   if (rec && rec.checks) done = ids.filter(function(id){ return rec.checks[id]; }).length;
   if (done > total) done = total;
-  return { key:key, d:d, dow:dow, weekend:weekend, done:done, total:total };
+  return { key:key, d:d, dow:dow, weekend:(dow === 0 || dow === 6), done:done, total:total };
 }
 
 function stampFor(st){
-  if (st.weekend){
-    if (st.done === 0) return { e:'🍃', l:'주말', tone:'rest' };
-    if (st.total > 0 && st.done >= st.total) return { e:'🌈', l:'주말 완료', tone:'gold' };
-    return { e:'☀️', l:'주말', tone:'good' };
-  }
   if (st.done === 0) return { e:'💤', l:'기록 없음', tone:'rest' };
   if (st.total > 0 && st.done >= st.total) return { e:'🏅', l:'완벽 달성', tone:'gold' };
   var f = st.done / st.total;
@@ -540,35 +482,22 @@ function msgFor(done, total){
 }
 
 /* ────────────── 화면 만들기 ────────────── */
-function bannerHTML(dow, isWeekend, st){
-  if (isWeekend) return '<span class="bn-emoji" aria-hidden="true">🌈</span><span>오늘은 <b>주말</b>! 휴식·독서 위주로 가볍게 보내요.</span>';
-  if (PHONE_DAYS.indexOf(dow) >= 0){
-    var note = (st.phoneTime === '19:00') ? ' <em class="bn-note">(예시 시간)</em>' : '';
-    return '<span class="bn-emoji" aria-hidden="true">📞</span><span>오늘은 <b>전화영어</b> 있는 날! <b>' + st.phoneTime + '</b>에 시작해요' + note + '</span>';
-  }
-  return '<span class="bn-emoji" aria-hidden="true">📖</span><span>오늘은 <b>자유·복습</b>하는 날 · 전화영어는 화·수·목에 해요</span>';
+function bannerHTML(dow, st, boxingOn){
+  if (dow === 0 || dow === 6) return '<span class="bn-emoji" aria-hidden="true">🌈</span><span>오늘은 <b>주말</b>! 휴식·독서 위주로 가볍게 보내요.</span>';
+  if (!boxingOn) return '<span class="bn-emoji" aria-hidden="true">🥊</span><span>오늘은 <b>복싱 쉬는 날</b>! 나머지 시간표를 차근차근 체크해요.</span>';
+  return '<span class="bn-emoji" aria-hidden="true">📞</span><span><b>전화영어</b>는 매일 <b>' + (st.phoneTime || '14:00') + '</b>에 시작해요 · <b>복싱</b> 14:30~16:30</span>';
 }
 
-function phoneEngHTML(dow, done){
-  var isPhone = PHONE_DAYS.indexOf(dow) >= 0;
-  if (isPhone){
-    var start = state.settings.phoneTime || '19:00';
-    var end = addMinutes(start, 30);
-    var isDefault = (start === '19:00');
-    var note = isDefault ? '19:00은 예시 시간이에요 · 수업 시간에 맞춰 조정' : '수업 시간에 맞춰 조정되는 시간이에요';
-    return '<button type="button" class="item is-phoneeng is-on' + (done ? ' done' : '') + '" data-check="phoneEng" aria-pressed="' + done + '">' +
-      '<span class="t">' + timeRange(start, end) + '</span>' +
-      '<span class="body"><span class="title">📞 전화영어 <span class="badge">오늘!</span></span><span class="detail">' + note + '</span></span>' +
-      '<span class="check" aria-hidden="true"></span></button>';
-  }
-  return '<button type="button" class="item is-free' + (done ? ' done' : '') + '" data-check="phoneEng" aria-pressed="' + done + '">' +
-    '<span class="t">19:00–19:30</span>' +
-    '<span class="body"><span class="title">📖 자유·복습</span><span class="detail">전화영어는 화·수·목에 해요</span></span>' +
+function phoneEngHTML(done){
+  var start = state.settings.phoneTime || '14:00';
+  var end = addMinutes(start, 30);
+  return '<button type="button" class="item is-phoneeng is-on' + (done ? ' done' : '') + '" data-check="phoneEng" aria-pressed="' + done + '">' +
+    '<span class="t">' + timeRange(start, end) + '</span>' +
+    '<span class="body"><span class="title">📞 전화영어 <span class="badge">매일</span></span><span class="detail">매일 · 30분</span></span>' +
     '<span class="check" aria-hidden="true"></span></button>';
 }
 
-function buildSchedule(dow, isWeekend){
-  if (isWeekend) return buildWeekend();
+function buildSchedule(dow){
   var rec = state.days[todayKey];
   var checks = rec ? rec.checks : {};
   var boxingOn = state.settings.boxingDays.indexOf(dow) >= 0;
@@ -578,17 +507,13 @@ function buildSchedule(dow, isWeekend){
     html += '<section class="sec tone-' + sec.tone + '" aria-labelledby="sec-' + sec.id + '">';
     html += '<div class="sec-head"><h2 class="sec-title" id="sec-' + sec.id + '"><span class="em" aria-hidden="true">' + sec.emoji + '</span>' + sec.title + '</h2>';
     var meta = sec.meta;
-    if (sec.id === 'lunch' && !boxingOn) meta = '오늘은 복싱 쉬는 날';
+    if (sec.id === 'midday' && !boxingOn) meta = '오늘은 복싱 쉬는 날';
     html += '<span class="sec-meta">' + meta + '</span></div>';
     html += '<div class="sec-body">';
 
     sec.items.forEach(function(it){
-      if (it.transit){
-        if (boxingOn) html += '<div class="transit" aria-hidden="true"><span class="t">' + timeRange(it.start, it.end) + '</span><span class="trl">↓ ' + it.text + '</span></div>';
-        return;
-      }
       if (it.type === 'phoneEng'){
-        html += phoneEngHTML(dow, !!checks.phoneEng);
+        html += phoneEngHTML(!!checks.phoneEng);
         return;
       }
       if (it.boxing && !boxingOn){
@@ -598,10 +523,10 @@ function buildSchedule(dow, isWeekend){
         return;
       }
       var done = !!checks[it.id];
-      var detail = (it.id === 'phone1' && !boxingOn) ? '45분' : it.detail;
-      html += '<button type="button" class="item' + (it.phone ? ' is-phone' : '') + (done ? ' done' : '') + '" data-check="' + it.id + '" aria-pressed="' + done + '">' +
-        '<span class="t">' + timeRange(it.start, it.end) + '</span>' +
-        '<span class="body"><span class="title">' + it.title + '</span>' + (detail ? '<span class="detail">' + detail + '</span>' : '') + '</span>' +
+      var label = it.time ? it.time : timeRange(it.start, it.end);
+      html += '<button type="button" class="item' + (done ? ' done' : '') + '" data-check="' + it.id + '" aria-pressed="' + done + '">' +
+        '<span class="t">' + label + '</span>' +
+        '<span class="body"><span class="title">' + it.title + '</span>' + (it.detail ? '<span class="detail">' + it.detail + '</span>' : '') + '</span>' +
         '<span class="check" aria-hidden="true"></span></button>';
     });
 
@@ -609,40 +534,6 @@ function buildSchedule(dow, isWeekend){
   });
 
   return html;
-}
-
-function buildWeekend(){
-  var rec = state.days[todayKey];
-  var checks = rec ? rec.checks : {};
-  var html = '<section class="sec tone-weekend" aria-labelledby="sec-weekend">' +
-    '<div class="sec-head"><h2 class="sec-title" id="sec-weekend"><span class="em" aria-hidden="true">🌈</span>주말 가볍게</h2><span class="sec-meta">숙제 없이 가볍게!</span></div>' +
-    '<div class="sec-body">';
-
-  WEEKEND_ITEMS.forEach(function(it){
-    var done = !!checks[it.id];
-    html += '<button type="button" class="item wk' + (done ? ' done' : '') + '" data-check="' + it.id + '" aria-pressed="' + done + '">' +
-      '<span class="t wk-e" aria-hidden="true">' + it.emoji + '</span>' +
-      '<span class="body"><span class="title">' + it.title + '</span>' + (it.detail ? '<span class="detail">' + it.detail + '</span>' : '') + '</span>' +
-      '<span class="check" aria-hidden="true"></span></button>';
-  });
-
-  html += '</div><p class="wk-note">토·일은 휴식·독서 위주로 가볍게 보내요. 하고 싶은 것만 체크해도 좋아요 😊</p></section>';
-  html += '<details class="peek"><summary>평일 시간표 미리 보기</summary><div class="peek-body">' + peekHTML() + '</div></details>';
-  return html;
-}
-
-function peekHTML(){
-  var h = '';
-  SECTIONS.forEach(function(sec){
-    h += '<div class="pk-sec"><div class="pk-head">' + sec.emoji + ' ' + sec.title + '</div>';
-    sec.items.forEach(function(it){
-      if (it.transit){ h += '<div class="pk-row pk-tr"><span>' + timeRange(it.start, it.end) + '</span><span>↓ ' + it.text + '</span></div>'; return; }
-      if (it.type === 'phoneEng'){ h += '<div class="pk-row"><span>19:00–19:30</span><span>📞 [화·수·목] 전화영어 (시간은 설정에서) · [월·금] 자유·복습</span></div>'; return; }
-      h += '<div class="pk-row"><span>' + timeRange(it.start, it.end) + '</span><span>' + it.title + (it.detail ? ' · ' + it.detail : '') + '</span></div>';
-    });
-    h += '</div>';
-  });
-  return h;
 }
 
 function buildShortcuts(){
@@ -696,15 +587,16 @@ function renderAll(){
   todayKey = dateKey(today);
   var dow = today.getDay();
   var isWeekend = (dow === 0 || dow === 6);
+  var boxingOn = state.settings.boxingDays.indexOf(dow) >= 0;
 
   document.getElementById('dateTitle').textContent = (today.getMonth()+1) + '월 ' + today.getDate() + '일 ' + DAY[dow] + '요일';
   document.title = (today.getMonth()+1) + '월 ' + today.getDate() + '일 (' + DAY[dow] + ') · 지호의 겨울방학 계획표';
 
   var bn = document.getElementById('dayBanner');
-  bn.className = 'banner ' + (isWeekend ? 'is-weekend' : (PHONE_DAYS.indexOf(dow) >= 0 ? 'is-phone' : 'is-free'));
-  bn.innerHTML = bannerHTML(dow, isWeekend, state.settings);
+  bn.className = 'banner ' + (isWeekend ? 'is-weekend' : (boxingOn ? 'is-phone' : 'is-free'));
+  bn.innerHTML = bannerHTML(dow, state.settings, boxingOn);
 
-  document.getElementById('schedule').innerHTML = buildSchedule(dow, isWeekend);
+  document.getElementById('schedule').innerHTML = buildSchedule(dow);
 
   if (state.days[todayKey]) state.days[todayKey].total = applicableIds(dow, state.settings).length;
   updateProgress();
@@ -743,7 +635,7 @@ var lastFocus = null;
 
 function openSettings(){
   lastFocus = document.activeElement;
-  document.getElementById('setPhoneTime').value = state.settings.phoneTime || '19:00';
+  document.getElementById('setPhoneTime').value = state.settings.phoneTime || '14:00';
   var chips = document.querySelectorAll('#boxingDays .daychip');
   for (var i = 0; i < chips.length; i++){
     var on = state.settings.boxingDays.indexOf(Number(chips[i].dataset.day)) >= 0;
@@ -760,7 +652,7 @@ function closeSettings(){
 }
 function saveSettings(){
   var t = document.getElementById('setPhoneTime').value;
-  if (!/^\d{2}:\d{2}$/.test(t)) t = '19:00';
+  if (!/^\d{2}:\d{2}$/.test(t)) t = '14:00';
   var chips = document.querySelectorAll('#boxingDays .daychip');
   var days = [];
   for (var i = 0; i < chips.length; i++){
@@ -794,10 +686,8 @@ function openWeek(){
 
     if (st.done > 0){
       recorded++;
-      if (!st.weekend){
-        if (stamp.tone === 'gold') perfect++;
-        else if (stamp.tone === 'good') good++;
-      }
+      if (stamp.tone === 'gold') perfect++;
+      else if (stamp.tone === 'good') good++;
     }
 
     rows += '<div class="wk-row' + (isToday ? ' is-today' : '') + '">' +
@@ -901,7 +791,7 @@ document.addEventListener('click', function(e){
   if (t.closest('[data-close-week]')){ closeWeek(); return; }
   if (t.closest('#setSave')){ saveSettings(); return; }
   if (t.closest('#setReset')){
-    document.getElementById('setPhoneTime').value = '19:00';
+    document.getElementById('setPhoneTime').value = '14:00';
     var chips = document.querySelectorAll('#boxingDays .daychip');
     for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'true');
     return;
