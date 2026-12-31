@@ -82,6 +82,10 @@ main.home .foot{color:var(--sub);font-size:14px;padding-top:22px;line-height:1.5
 body.reading{background:radial-gradient(circle at calc(100% - 132px) 132px, rgba(207,224,216,.5) 0 130px, transparent 131px),
   radial-gradient(circle at 4% 98%, rgba(215,229,238,.5) 0 160px, transparent 161px),#eef3ec;color:var(--ink)}
 .bar{position:sticky;top:0;z-index:6;padding-top:env(safe-area-inset-top);background:#f4f8f3;color:var(--ink);border-bottom:3px solid var(--map-green)}
+.mhome{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:#FFD54A;color:#3b2a00;border:2px solid #3b2a00;box-shadow:0 2px 0 #3b2a00;font:400 17px/1 "Jua",sans-serif;text-decoration:none;white-space:nowrap}
+.mhome:active{transform:translateY(2px);box-shadow:none}
+.cover .mhome{margin-bottom:12px}
+.bar .mhome{padding:0 11px;flex:none}
 .bar .wrap{display:flex;align-items:center;gap:10px;height:56px;max-width:640px;padding-left:44px;padding-right:max(16px,env(safe-area-inset-right))}
 .bar button{min-height:40px;padding:0 12px;background:#fff;font:400 17px "Jua",sans-serif;flex:none;border:2px solid var(--map-green);color:var(--map-green);border-radius:999px}
 .bar span{font:400 19px/1.2 "Jua",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -419,6 +423,7 @@ function home(){
   const started = readN > 0;
   app.innerHTML =
   `<header class="cover"><div class="wrap">
+    <a class="mhome" href="https://huwwni-commits.github.io/Study-40/" aria-label="미리쏙 처음 화면으로">🏠 처음으로</a>
     <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>한국사 탐험</h1></div>
     <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 근현대사까지</p>
     <p class="appinfo">반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 무료 미리쏙 과정입니다.</p>
@@ -510,7 +515,7 @@ function reader(i){
   /* 읽음 처리는 진입 즉시 하지 않고, 마지막 컷을 지나 완독 지점에 닿았을 때만 해요.
      기존 기록(hist6_read_<id>)은 같은 키를 그대로 써서 이어집니다. */
 
-  app.innerHTML = `<div class="bar"><div class="wrap"><button id="back" type="button">← 목록</button><span>${e.no}화 · ${esc(e.title)}</span><button id="tts" class="tts" type="button" aria-pressed="false">🔊 읽어 주기</button></div><div class="prog"><i id="pg"></i></div></div>
+  app.innerHTML = `<div class="bar"><div class="wrap"><a class="mhome" href="https://huwwni-commits.github.io/Study-40/" aria-label="미리쏙 처음 화면으로">🏠</a><button id="back" type="button">← 목록</button><span>${e.no}화 · ${esc(e.title)}</span><button id="tts" class="tts" type="button" aria-pressed="false">🔊 읽어 주기</button></div><div class="prog"><i id="pg"></i></div></div>
   <main class="wrap reader" style="--era:${e.color}">
     <div class="eph"><div class="no">${e.no}화</div><h2>${esc(e.title)}</h2><span class="era">${esc(e.era)} · ${esc(e.years)}</span></div>
     ${e.panels.map((pn, pi) => panelHTML(pn, pi)).join('')}
