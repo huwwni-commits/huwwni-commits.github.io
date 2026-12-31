@@ -1451,9 +1451,15 @@ function sumTopicHTML(){
 const RECAP_DEFAULT = ['이 책에 나오는 주요 인물들은 서로 어떤 사이일까? 한 사람씩 한 줄로 적어 보자.', '이야기를 처음·가운데·끝으로 나누어 한 문장씩 정리해 보자.'];
 const recapQ = i => (Array.isArray(B.recap) && B.recap[i]) || RECAP_DEFAULT[i];
 const RECAP = [
-  { k: 'who', title: '👥 인물 관계', ph: '○○은(는) ○○의 … / ○○와 ○○는 …' },
-  { k: 'plot', title: '🧭 줄거리 정리', ph: '처음에는 … 가운데에서는 … 끝에서는 …' }
+  { k: 'who', title: '👥 인물 관계', short: '인물 관계', ph: '○○은(는) ○○의 … / ○○와 ○○는 …' },
+  { k: 'plot', title: '🧭 줄거리 정리', short: '줄거리', ph: '처음에는 … 가운데에서는 … 끝에서는 …' }
 ];
+/* 2026-12-31: 3학년 읽은 후 정리 질문은 인물 관계·줄거리가 아니라서, 질문에 맞는 제목·예시로 보여 줘요(저장 칸 who/plot은 그대로). */
+const RECAP23 = [
+  { k: 'who', title: '🔎 다시 떠올리기', short: '다시 떠올리기', ph: '책에서 기억나는 일을 떠올려 써 봐.' },
+  { k: 'plot', title: '✏️ 내 말로 정리하기', short: '내 말로 정리하기', ph: '내 말로 짧게 써 봐.' }
+];
+const recapList = () => is23() ? RECAP23 : RECAP;
 const THINK = [
   { k: 'scene', no: '3', title: '📖 책에서 찾은 장면', help: '고른 주제와 이어지는 장면을 찾아 적어 봐. 몇 쪽쯤인지도 적으면 좋아.', ph: '○○쪽쯤, …하는 장면' },
   { k: 'mine', no: '4', title: '💭 내 생각', help: '그 장면을 보고 나는 어떻게 생각했어? 왜 그렇게 생각했는지도 적어 봐.', ph: '나는 …라고 생각해. 왜냐하면 …' },
@@ -1461,10 +1467,10 @@ const THINK = [
 ];
 /* 완료에 필요한 칸과, 비어 있을 때 보여 줄 이름 */
 const THINK_FIELDS = [
-  ['인물 관계', S => S.who], ['줄거리', S => S.plot], ['주제', () => topicText()], ['장면', S => S.scene], ['내 생각', S => S.mine],
+  [() => recapList()[0].short, S => S.who], [() => recapList()[1].short, S => S.plot], ['주제', () => topicText()], ['장면', S => S.scene], ['내 생각', S => S.mine],
   ['다른 사람이라면?', S => S.other], ['주장', S => S.claim], ['근거 1', S => S.reasons[0]], ['근거 2', S => S.reasons[1]]
 ];
-const thinkMissing = () => THINK_FIELDS.filter(f => !String(f[1](state.debate.sum) || '').trim()).map(f => f[0]);
+const thinkMissing = () => THINK_FIELDS.filter(f => !String(f[1](state.debate.sum) || '').trim()).map(f => typeof f[0] === 'function' ? f[0]() : f[0]);
 /* 받침에 따라 조사 고르기: 은/는, 이라면/라면 */
 function hasBatchim(w){ const t = String(w).replace(/['"‘’“”\s]+$/g, ''); const c = t.charCodeAt(t.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; }
 const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
@@ -1563,7 +1569,7 @@ function renderDebate(){
   <article class="think">
     <h3><span class="tagno">1</span>📚 읽은 후 정리</h3>
     <p class="small" style="margin:0 0 6px">책을 다 읽었으면 내용을 짧게 정리해 보자. 생각을 키우기 전에 이야기를 한 번 더 떠올리는 거야.</p>
-    ${RECAP.map((r, i) => `
+    ${recapList().map((r, i) => `
     <label class="sum-label" for="recap-${r.k}">${r.title}</label>
     <p class="qtext" style="margin:2px 0 6px">${esc(recapQ(i))}</p>
     <textarea class="ta" id="recap-${r.k}" data-field="think" data-k="${r.k}" rows="3" maxlength="${r.k === 'plot' ? 800 : 600}" placeholder="${r.ph}">${esc(S[r.k])}</textarea>`).join('')}
@@ -2073,7 +2079,7 @@ function renderArchive(){
     <h3>③ 토론 <span class="arc-meta">${state.debate.done ? fmtDate(state.debate.done.at) + ' 완료' : '아직 완료 전'}</span></h3>
     <div class="arc-item">
       <p class="arc-q">📚 읽은 후 정리</p>
-      ${RECAP.map(r => state.debate.sum[r.k].trim() ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">${r.title}</span><br>${esc(state.debate.sum[r.k])}</p>` : '').join('') || '<p class="arc-a empty">아직 쓰지 않았어요.</p>'}
+      ${recapList().map(r => state.debate.sum[r.k].trim() ? `<p class="arc-a" style="margin-top:6px"><span class="arc-meta">${r.title}</span><br>${esc(state.debate.sum[r.k])}</p>` : '').join('') || '<p class="arc-a empty">아직 쓰지 않았어요.</p>'}
     </div>
     <div class="arc-item">
       <p class="arc-q">🌱 생각 키우기 — ${topicName(state.debate.sum.topic)}${topicText().trim() ? '. ' + esc(topicText()) : ''}</p>
