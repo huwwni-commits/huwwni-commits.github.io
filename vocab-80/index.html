@@ -281,7 +281,9 @@ body{background-color:#f4f6fb;color:#1e2433}
 .w{min-height:44px;padding:2px 4px 2px 7px;margin:0;margin-right:0;vertical-align:baseline}
 .level-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .level-toggle{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper2);font-weight:800;font-size:13.5px;color:var(--ink)}
-.speed-pill{border:1.5px solid var(--line);background:var(--paper2);color:var(--ink);font:inherit;font-weight:800;min-height:44px;cursor:pointer}
+.listen-pair{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.speed-btn{background:var(--paper2);color:var(--ink);border:1.5px solid var(--line)}
+.q-listen{gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -295,7 +297,6 @@ body{background-color:#f4f6fb;color:#1e2433}
       <div class="pills">
         <span class="pill streak" id="streakPill">🔥 0일 연속</span>
         <span class="pill prog" id="progPill">⭐ 0/50</span>
-        <button type="button" class="pill speed-pill" id="speedPill" aria-label="듣기 속도 바꾸기">🐢 느리게</button>
       </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="메뉴">
@@ -526,12 +527,12 @@ function setPlaying(btn, on){
 }
 /* 듣기 속도: 기본 느리게(초등학생용), 미리쏙과 같은 저장 키 */
 function slowListen(){ try{ return localStorage.getItem('miri_listen_speed') !== 'normal'; }catch(e){ return true; } }
-function paintSpeed(){ const s = document.getElementById('speedPill'); if(s) s.textContent = slowListen() ? '🐢 느리게' : '🐇 보통'; }
-document.getElementById('speedPill') && document.getElementById('speedPill').addEventListener('click', () => {
+function speedText(iconOnly){ return slowListen() ? (iconOnly ? '🐢' : '🐢 느리게') : (iconOnly ? '🐇' : '🐇 보통'); }
+function paintSpeed(){ document.querySelectorAll('.js-speed').forEach(s => { s.textContent = speedText(s.dataset.icon === '1'); }); }
+function toggleSpeed(){
   try{ localStorage.setItem('miri_listen_speed', slowListen() ? 'normal' : 'slow'); }catch(e){}
   paintSpeed(); showToast(slowListen() ? '🐢 천천히 들려줄게요' : '🐇 보통 빠르기로 들려줄게요');
-});
-paintSpeed();
+}
 function speakWord(en,btn){
   if(!('speechSynthesis' in window)){ showToast('이 단어의 소리를 찾을 수 없어요.'); return; }
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(en); u.lang='en-US'; u.rate=slowListen()?.7:.9;
@@ -568,6 +569,8 @@ $$('#audioBank audio').forEach(a => {
   });
 });
 document.addEventListener('click', e => {
+  const sp = e.target.closest('.js-speed');
+  if(sp){ e.stopPropagation(); toggleSpeed(); return; }
   const b = e.target.closest('.js-listen');
   if(b){ e.stopPropagation(); playWord(b.dataset.en, b); }
 });
@@ -576,7 +579,9 @@ function listenBtn(en, opts){
   const small = opts.small ? ' small' : '';
   const idle = opts.idle || (opts.iconOnly ? '🔊' : '🔊 듣기');
   const play = opts.play || (opts.iconOnly ? '♪' : '♪ 재생 중');
-  return '<button type="button" class="listen-btn js-listen' + small + '" data-en="' + en + '" data-idle="' + idle + '" data-play="' + play + '" aria-label="' + en + ' 발음 듣기" aria-pressed="false">' + idle + '</button>';
+  const btn = '<button type="button" class="listen-btn js-listen' + small + '" data-en="' + en + '" data-idle="' + idle + '" data-play="' + play + '" aria-label="' + en + ' 발음 듣기" aria-pressed="false">' + idle + '</button>';
+  const sp = '<button type="button" class="listen-btn speed-btn js-speed' + small + '" data-icon="' + (opts.iconOnly ? '1' : '0') + '" aria-label="듣기 속도 바꾸기">' + speedText(!!opts.iconOnly) + '</button>';
+  return '<span class="listen-pair">' + btn + sp + '</span>';
 }
 
 /* ── 상태 ── */
@@ -695,8 +700,8 @@ function renderToday(){
       card.querySelector('.wc-tap').classList.toggle('hide', open);
       card.querySelector('.wc-more').classList.toggle('hide', !open);
     };
-    card.addEventListener('click', e => { if(e.target.closest('.js-listen')) return; toggle(); });
-    card.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if(!e.target.closest('.js-listen')) toggle(); } });
+    card.addEventListener('click', e => { if(e.target.closest('.js-listen,.js-speed')) return; toggle(); });
+    card.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if(!e.target.closest('.js-listen,.js-speed')) toggle(); } });
   });
 
   const rv = getReviewWords(currentDay);
@@ -720,8 +725,8 @@ function renderToday(){
         card.querySelector('.rv-cta').classList.toggle('hide', open);
         card.querySelector('.rv-ko').classList.toggle('hide', !open);
       };
-      card.addEventListener('click', e => { if(e.target.closest('.js-listen')) return; toggle(); });
-      card.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.js-listen')){ e.preventDefault(); toggle(); } });
+      card.addEventListener('click', e => { if(e.target.closest('.js-listen,.js-speed')) return; toggle(); });
+      card.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.js-listen,.js-speed')){ e.preventDefault(); toggle(); } });
     });
   }
 
@@ -862,7 +867,7 @@ function renderQuizBody(){
   }).join('');
   const main = isKo
     ? '<div class="q-word">' + esc(q.word.en) + '</div><div class="q-pron">[' + esc(q.word.pron) + ']</div>'
-    : '<div class="q-listen"><button type="button" class="q-listen-btn js-listen" id="qListen" data-en="' + q.word.en + '" data-idle="🔊 다시 듣기" data-play="♪ 재생 중" aria-label="' + q.word.en + ' 발음 듣기">🔊 다시 듣기</button></div>';
+    : '<div class="q-listen"><button type="button" class="q-listen-btn js-listen" id="qListen" data-en="' + q.word.en + '" data-idle="🔊 다시 듣기" data-play="♪ 재생 중" aria-label="' + q.word.en + ' 발음 듣기">🔊 다시 듣기</button> <button type="button" class="listen-btn speed-btn js-speed" data-icon="0" aria-label="듣기 속도 바꾸기">' + speedText(false) + '</button></div>';
 
   body.innerHTML = '<div class="quiz-card">' +
     '<div class="quiz-dots">' + dots + '</div>' +
