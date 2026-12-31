@@ -159,6 +159,15 @@ h1,h2,h3,p{margin:0}
 .install-tip b{font-weight:800;color:#26305A}
 .install-tip.is-app{background:#E9F8F0;border-color:#A8DFC0;color:#0B5D3B}
 
+/* 아빠한테 보내기 */
+.share-card{display:flex;flex-direction:column;align-items:center;gap:9px;background:linear-gradient(135deg,#FFF7DC 0%,#EAF6FF 100%);border:1.5px solid #F4CE6A;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 16px 14px}
+.share-desc{font-size:13px;font-weight:600;color:#5D6178;text-align:center;line-height:1.5}
+.btn.share-main{width:100%;min-height:54px;font-size:17px;border-radius:16px;background:linear-gradient(135deg,#FFB020 0%,#FF8A3D 100%);color:#fff;box-shadow:0 4px 0 #D96A1C}
+.btn.share-main:active{transform:scale(.98)}
+.sms-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:12px;font-size:13.5px;font-weight:800;color:#2D6DB5;text-decoration:none;background:#fff;border:1.5px solid #B9D8F5}
+.sms-link:active{transform:scale(.97)}
+.sms-link[hidden]{display:none !important}
+
 /* 버튼 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:14px;font-weight:800;font-size:15px;transition:transform .1s}
 .btn:active{transform:scale(.97)}
@@ -181,6 +190,8 @@ h1,h2,h3,p{margin:0}
 .time-row{display:flex;align-items:center;gap:10px}
 input[type=time]{font:inherit;font-weight:800;font-size:20px;padding:6px 12px;border-radius:14px;border:2px solid #D9DCEB;background:#fff;color:#26283A;min-height:50px}
 input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(76,111,255,.16)}
+input[type=tel]{font:inherit;font-weight:700;font-size:17px;padding:8px 12px;border-radius:14px;border:2px solid #D9DCEB;background:#fff;color:#26283A;min-height:50px;width:100%}
+input[type=tel]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(76,111,255,.16)}
 .hint-inline{font-size:12.5px;font-weight:700;color:#7B8096}
 .hint{margin-top:8px;font-size:12.5px;line-height:1.5;color:#6A6E85;font-weight:500}
 .hint b{font-weight:800;color:#4A4F66}
@@ -288,6 +299,12 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
     <div class="shortcut-grid" id="shortcutGrid"></div>
   </section>
 
+  <section class="share-card" id="shareCard" aria-label="아빠한테 보내기">
+    <p class="share-desc">오늘 체크한 시간표를 시간별로 정리해서<br>카톡·문자로 아빠한테 보내요.</p>
+    <button type="button" class="btn share-main" id="btnShare">📤 아빠한테 보내기</button>
+    <a class="sms-link" id="btnSms" href="sms:">💬 문자로 보내기</a>
+  </section>
+
   <div class="install-tip" id="installTip">
     <span id="installText">📲 <b>지호 폰</b>: 크롬 오른쪽 위 <b>⋮</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 깔려요. · <b>컴퓨터</b>는 주소창 오른쪽의 설치 아이콘을 누르면 돼요.</span>
     <button type="button" class="btn primary sm" id="btnInstall" hidden>앱으로 설치</button>
@@ -321,6 +338,11 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
         <button type="button" class="daychip" data-day="6" aria-pressed="true">토</button>
       </div>
       <p class="hint">기본은 <b>매일 (일~토 모두)</b>이에요. 쉬는 날만 꺼 두면 그날은 복싱이 목록에서 빠져요.</p>
+    </div>
+    <div class="field">
+      <label for="setDadPhone">📱 아빠 번호 <span class="chip">선택</span></label>
+      <input type="tel" id="setDadPhone" inputmode="tel" autocomplete="off" placeholder="010-0000-0000" maxlength="20">
+      <p class="hint"><b>💬 문자로 보내기</b>를 누를 때 받는 번호로 써요. 이 기기에만 저장되고 다른 곳으로 보내지 않아요. 비워 두면 문자 앱에서 받는 사람을 직접 골라요.</p>
     </div>
     <div class="sheet-actions">
       <button type="button" class="btn ghost" id="setReset">기본값으로</button>
@@ -364,7 +386,7 @@ input[type=time]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4p
 /* ────────────── 기본 자료 ────────────── */
 var DAY = ['일','월','화','수','목','금','토'];
 var KEY = 'jiho-winter-plan-v2';
-var DEF_SETTINGS = { phoneTime:'14:00', boxingDays:[0,1,2,3,4,5,6] };
+var DEF_SETTINGS = { phoneTime:'14:00', boxingDays:[0,1,2,3,4,5,6], dadPhone:'' };
 
 // 정훈님이 확정한 최종 시간표 — 매일 똑같이 10개 블록 (9개 활동 + 취침)
 var SECTIONS = [
@@ -409,7 +431,7 @@ function addMinutes(t, m){
 function timeRange(start, end){ return end ? start + '–' + end : start; }
 
 /* ────────────── 저장(localStorage) ────────────── */
-function defaultState(){ return { v:2, settings:{ phoneTime:DEF_SETTINGS.phoneTime, boxingDays:DEF_SETTINGS.boxingDays.slice() }, days:{} }; }
+function defaultState(){ return { v:2, settings:{ phoneTime:DEF_SETTINGS.phoneTime, boxingDays:DEF_SETTINGS.boxingDays.slice(), dadPhone:'' }, days:{} }; }
 function loadState(){
   try {
     var raw = localStorage.getItem(KEY);
@@ -422,6 +444,7 @@ function loadState(){
       if (Object.prototype.toString.call(st.boxingDays) === '[object Array]'){
         s.settings.boxingDays = st.boxingDays.filter(function(n){ return n >= 0 && n <= 6; });
       }
+      if (typeof st.dadPhone === 'string') s.settings.dadPhone = st.dadPhone.replace(/[^0-9+\-\s]/g, '').slice(0, 20);
       if (p.days && typeof p.days === 'object') s.days = p.days;
     }
     return s;
@@ -580,6 +603,7 @@ function updateProgress(){
   bar.setAttribute('aria-valuenow', String(done));
   document.getElementById('pcMsg').textContent = msgFor(done, total);
   renderStrip();
+  updateSmsLink();
 }
 
 function renderAll(){
@@ -636,6 +660,7 @@ var lastFocus = null;
 function openSettings(){
   lastFocus = document.activeElement;
   document.getElementById('setPhoneTime').value = state.settings.phoneTime || '14:00';
+  document.getElementById('setDadPhone').value = state.settings.dadPhone || '';
   var chips = document.querySelectorAll('#boxingDays .daychip');
   for (var i = 0; i < chips.length; i++){
     var on = state.settings.boxingDays.indexOf(Number(chips[i].dataset.day)) >= 0;
@@ -660,6 +685,7 @@ function saveSettings(){
   }
   state.settings.phoneTime = t;
   state.settings.boxingDays = days;
+  state.settings.dadPhone = document.getElementById('setDadPhone').value.replace(/[^0-9+\-\s]/g, '').trim().slice(0, 20);
   if (state.days[todayKey]){
     state.days[todayKey].total = applicableIds(keyToDate(todayKey).getDay(), state.settings).length;
   }
@@ -777,6 +803,83 @@ function toast(msg){
   toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
 }
 
+/* ────────────── 아빠한테 보내기 ────────────── */
+function shareTimeLabel(it){
+  if (it.type === 'phoneEng'){
+    var s = state.settings.phoneTime || '14:00';
+    return timeRange(s, addMinutes(s, 30));
+  }
+  return it.time ? it.time : timeRange(it.start, it.end);
+}
+function buildShareText(){
+  var d = keyToDate(todayKey);
+  var dow = d.getDay();
+  var rec = state.days[todayKey];
+  var checks = (rec && rec.checks) || {};
+  var boxingOn = state.settings.boxingDays.indexOf(dow) >= 0;
+  var lines = [], done = 0, total = 0;
+  SECTIONS.forEach(function(sec){
+    sec.items.forEach(function(it){
+      if (it.boxing && !boxingOn) return;
+      var ok = !!checks[it.id];
+      var title = (it.type === 'phoneEng') ? '전화영어' : it.title;
+      total++;
+      if (ok) done++;
+      lines.push((ok ? '✅' : '⬜') + ' ' + shareTimeLabel(it) + ' ' + title);
+    });
+  });
+  var head = '[지호 겨울방학 계획표] ' + (d.getMonth()+1) + '/' + d.getDate() + '(' + DAY[dow] + ') — ' + done + '/' + total + ' 완료';
+  return head + '\n' + lines.join('\n');
+}
+function buildSmsHref(text){
+  var num = String(state.settings.dadPhone || '').replace(/[^0-9+]/g, '');
+  var body = encodeURIComponent(text);
+  return 'sms:' + num + '?body=' + body;
+}
+function updateSmsLink(){
+  var a = document.getElementById('btnSms');
+  if (a) a.href = buildSmsHref(buildShareText());
+}
+function copyToClipboard(text){
+  if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function'){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function(resolve, reject){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    } catch(e){ reject(e); }
+  });
+}
+function copyAndNotify(text){
+  copyToClipboard(text).then(function(){
+    toast('복사됐어요! 카톡·문자에 붙여 넣어 보내세요');
+  }).catch(function(){
+    toast('복사가 안 됐어요. 길게 눌러 복사해 주세요');
+  });
+}
+function sendToDad(){
+  var text = buildShareText();
+  if (typeof navigator.share === 'function'){
+    try {
+      navigator.share({ title:'지호의 겨울방학 계획표', text:text }).then(function(){
+      }).catch(function(){
+        // 공유 시트를 취소했거나 실패하면 클립보드에 복사해 두고 안내해요.
+        copyAndNotify(text);
+      });
+      return;
+    } catch(e){ /* 아래 복사로 넘어가요 */ }
+  }
+  copyAndNotify(text);
+}
+
 /* ────────────── 이벤트 연결 ────────────── */
 document.addEventListener('click', function(e){
   var t = e.target;
@@ -805,6 +908,7 @@ document.addEventListener('click', function(e){
   if (t === celebrateEl){ closeCelebrate(); return; }
   if (t === settingsOverlay){ closeSettings(); return; }
   if (t === weekOverlay){ closeWeek(); return; }
+  if (t.closest('#btnShare')){ sendToDad(); return; }
   if (t.closest('#btnInstall')){ installApp(); return; }
 });
 
@@ -861,6 +965,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 /* ────────────── 시작 ────────────── */
 buildShortcuts();
 renderAll();
+updateSmsLink();
 })();
 </script>
 </body>
