@@ -49,6 +49,9 @@ img{max-width:100%}
 /* ── 상단 바 ── */
 .topbar{position:sticky;top:0;z-index:30;background:var(--header);color:#fff;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .topbar-in{max-width:720px;margin:0 auto}
+.mhome{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:#FFD54A;color:#3b2a00;border:2px solid #3b2a00;box-shadow:0 2px 0 #3b2a00;font-weight:900;font-size:15px;line-height:1;text-decoration:none;white-space:nowrap;font-family:inherit}
+.mhome:active{transform:translateY(2px);box-shadow:none}
+.brand>.mhome{order:1}.brand>.pills{order:2}.brand>div:not(.pills){order:3;flex-basis:100%}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .brand h1{margin:0;font:400 clamp(20px,5.4vw,26px)/1.2 Jua,Pretendard,sans-serif;letter-spacing:-.01em}
 .brand p{margin:2px 0 0;font-size:12px;font-weight:600;opacity:.92}
@@ -290,6 +293,7 @@ body{background-color:#f4f6fb;color:#1e2433}
 <div class="topbar">
   <div class="topbar-in">
     <div class="brand">
+      <a class="mhome" href="https://huwwni-commits.github.io/Study-40/" aria-label="미리쏙 처음 화면으로">🏠 처음으로</a>
       <div>
         <h1>🔤 초등100</h1>
         <p>하루 2단어 · 필수 100단어 · 50일</p>
