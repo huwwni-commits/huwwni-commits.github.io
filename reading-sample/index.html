@@ -558,7 +558,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261230f"></script>
+<script src="data.js?v=20261231a"></script>
 <script>
 (function(){
 'use strict';
@@ -599,7 +599,7 @@ const BOOKS45 = D.books;
 const BOOKS23 = D.books23 || [];
 let GRADE = store.get('read12.ui.grade') === '23' ? '23' : '45';
 let BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
-const gradeName = g => (g || GRADE) === '23' ? '2·3학년' : '4·5학년';
+const gradeName = g => (g || GRADE) === '23' ? '3학년' : '4·5학년';
 const is23 = () => GRADE === '23' && B.grade === '23';
 const RETIRED = D.retired || [];  /* 서재에서 빠진 책: 예전 기록을 기록 보관함에서만 봐요 */
 const preText = q => typeof q === 'string' ? q : q.q;
@@ -620,7 +620,7 @@ function setGrade(g, view){
   go(view || (isParent() ? 'phome' : 'home'));
 }
 const gradePickHTML = () => `<div class="grade-pick" role="group" aria-label="학년 묶음 고르기">
-  <button data-grade="23" aria-pressed="${GRADE === '23'}">2·3학년</button>
+  <button data-grade="23" aria-pressed="${GRADE === '23'}">3학년</button>
   <button data-grade="45" aria-pressed="${GRADE === '45'}">4·5학년</button>
 </div>`;
 let PREFIX = 'read12.book.' + B.id + '.';
@@ -997,7 +997,7 @@ function treeHTML(title){
 function corrHTML(){
   if(is23()) return `<article class="corr">
     <h3>✍️ AI 첨삭 안내 <span class="soon-chip">준비 중</span></h3>
-    <p class="small" style="margin:0 0 6px">2·3학년 첨삭은 맞춤법을 지적하지 않아요. 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요.</p>
+    <p class="small" style="margin:0 0 6px">3학년 첨삭은 맞춤법을 지적하지 않아요. 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요.</p>
     <div class="corr-row"><b>잘한 점</b><span>하나 — 아직 없어요</span></div>
     <div class="corr-row"><b>다음에 해 볼 것</b><span>하나 — 아직 없어요</span></div>
   </article>`;
