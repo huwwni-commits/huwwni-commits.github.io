@@ -281,6 +281,7 @@ body{background-color:#f4f6fb;color:#1e2433}
 .w{min-height:44px;padding:2px 4px 2px 7px;margin:0;margin-right:0;vertical-align:baseline}
 .level-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .level-toggle{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper2);font-weight:800;font-size:13.5px;color:var(--ink)}
+.speed-pill{border:1.5px solid var(--line);background:var(--paper2);color:var(--ink);font:inherit;font-weight:800;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -294,6 +295,7 @@ body{background-color:#f4f6fb;color:#1e2433}
       <div class="pills">
         <span class="pill streak" id="streakPill">🔥 0일 연속</span>
         <span class="pill prog" id="progPill">⭐ 0/50</span>
+        <button type="button" class="pill speed-pill" id="speedPill" aria-label="듣기 속도 바꾸기">🐢 느리게</button>
       </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="메뉴">
@@ -522,9 +524,17 @@ function setPlaying(btn, on){
   if(btn.dataset && btn.dataset.idle && btn.dataset.play) btn.innerHTML = on ? btn.dataset.play : btn.dataset.idle;
   if(btn.setAttribute) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+/* 듣기 속도: 기본 느리게(초등학생용), 미리쏙과 같은 저장 키 */
+function slowListen(){ try{ return localStorage.getItem('miri_listen_speed') !== 'normal'; }catch(e){ return true; } }
+function paintSpeed(){ const s = document.getElementById('speedPill'); if(s) s.textContent = slowListen() ? '🐢 느리게' : '🐇 보통'; }
+document.getElementById('speedPill') && document.getElementById('speedPill').addEventListener('click', () => {
+  try{ localStorage.setItem('miri_listen_speed', slowListen() ? 'normal' : 'slow'); }catch(e){}
+  paintSpeed(); showToast(slowListen() ? '🐢 천천히 들려줄게요' : '🐇 보통 빠르기로 들려줄게요');
+});
+paintSpeed();
 function speakWord(en,btn){
   if(!('speechSynthesis' in window)){ showToast('이 단어의 소리를 찾을 수 없어요.'); return; }
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(en); u.lang='en-US'; u.rate=.85;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(en); u.lang='en-US'; u.rate=slowListen()?.7:.9;
     if(btn) setPlaying(btn,true);
     u.onend=u.onerror=()=>{ if(btn) setPlaying(btn,false); };
     speechSynthesis.speak(u);
@@ -536,6 +546,7 @@ function playWord(en, btn){
   if(currentAudio && currentAudio !== a){ try { currentAudio.pause(); currentAudio.currentTime = 0; } catch(e){} }
   if(currentBtn && currentBtn !== btn) setPlaying(currentBtn, false);
   try { a.currentTime = 0; } catch(e){}
+  try { a.preservesPitch = true; a.playbackRate = slowListen() ? 0.75 : 1; } catch(e){}
   currentAudio = a; currentBtn = btn || null;
   if(btn) setPlaying(btn, true);
   let p;
