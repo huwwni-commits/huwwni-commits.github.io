@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B8DFF"/>
+      <stop offset="1" stop-color="#6A55E8"/>
+    </linearGradient>
+    <linearGradient id="ok" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2AD28A"/>
+      <stop offset="1" stop-color="#18B26F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="436" cy="84" r="130" fill="#ffffff" opacity=".10"/>
+  <circle cx="64" cy="452" r="150" fill="#ffffff" opacity=".08"/>
+  <!-- calendar sheet -->
+  <rect x="122" y="118" width="268" height="286" rx="52" fill="#ffffff"/>
+  <!-- binder rings -->
+  <rect x="170" y="88" width="34" height="62" rx="17" fill="#FFC83D"/>
+  <rect x="308" y="88" width="34" height="62" rx="17" fill="#FFC83D"/>
+  <!-- header bar dots -->
+  <rect x="158" y="156" width="72" height="14" rx="7" fill="#DCE4FB"/>
+  <rect x="282" y="156" width="72" height="14" rx="7" fill="#DCE4FB"/>
+  <!-- big check circle -->
+  <circle cx="256" cy="274" r="80" fill="url(#ok)"/>
+  <path d="M218 276 L246 304 L298 246" fill="none" stroke="#ffffff" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- sparkle -->
+  <path d="M392 132 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9 z" fill="#FFE27A"/>
+  <path d="M120 116 l6 15 15 6 -15 6 -6 15 -6 -15 -15 -6 15 -6 z" fill="#FFE27A" opacity=".9"/>
+</svg>
