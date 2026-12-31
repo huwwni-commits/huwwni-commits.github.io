@@ -642,7 +642,7 @@ function route(){
   const i = EPISODES.findIndex(e => e.id === id);
   if(i >= 0){
     /* 미리쏙 무료 체험 5일이 끝났고 이 화를 아직 안 열었으면 잠금 안내를 띄우고 목록에 머물러요 */
-    if(window.MiriLock && MiriLock.stop('history-6', i)){ home(); return; }
+    if(window.MiriLock && MiriLock.stop('history-6', i)){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} home(); return; }
     reader(i);
   } else home();
 }

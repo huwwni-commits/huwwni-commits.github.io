@@ -731,8 +731,8 @@ function renderToday(){
 
   const prev = $('#prevDay'), next = $('#nextDay');
   prev.disabled = currentDay <= 1; next.disabled = currentDay >= DAYS.length;
-  prev.onclick = () => { if(currentDay > 1){ currentDay--; ssSet('jiho-vocab-80-view-day', String(currentDay)); resetQuizIfOtherDay(); renderToday(); window.scrollTo(0, 0); } };
-  next.onclick = () => { if(currentDay < DAYS.length){ currentDay++; ssSet('jiho-vocab-80-view-day', String(currentDay)); resetQuizIfOtherDay(); renderToday(); window.scrollTo(0, 0); } };
+  prev.onclick = () => { if(currentDay > 1){ if(ML() && ML().stop('vocab-80', currentDay - 2)) return; currentDay--; ssSet('jiho-vocab-80-view-day', String(currentDay)); resetQuizIfOtherDay(); renderToday(); window.scrollTo(0, 0); } };
+  next.onclick = () => { if(currentDay < DAYS.length){ if(ML() && ML().stop('vocab-80', currentDay)) return; currentDay++; ssSet('jiho-vocab-80-view-day', String(currentDay)); resetQuizIfOtherDay(); renderToday(); window.scrollTo(0, 0); } };
 }
 
 /* ── 만화 탭 ── */
