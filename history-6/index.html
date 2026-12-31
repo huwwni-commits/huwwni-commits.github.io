@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="한국사 탐험">
 <meta name="theme-color" content="#eef3ec">
-<meta name="description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 미리쏙 과정입니다(미리쏙 전체 처음 5일 무료 체험, 학년 이용권에 포함). 지호와 아빠가 시간 나침반을 타고 여행하는 웹툰 · 퀴즈 · 유물 카드 수집">
+<meta name="description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 무료 미리쏙 과정입니다. 지호와 아빠가 시간 나침반을 타고 여행하는 웹툰 · 퀴즈 · 유물 카드 수집">
 <meta property="og:type" content="website">
 <meta property="og:title" content="한국사 탐험">
 <meta property="og:description" content="반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 꼭 알아야 할 핵심만 가볍게 살펴보는 앱입니다.">
@@ -289,7 +289,7 @@ body,body.reading{background-color:#eef3ec;color:#22343a}
 <body>
 <div id="app"><div class="wrap" style="padding-top:40px;font:400 22px 'Jua',sans-serif">한국사 탐험을 여는 중…</div></div>
 
-<!-- 미리쏙 잠금(같은 주소의 기록을 함께 써요): 앱 전체 무료 체험 5일, 그다음 학년 이용권 4,500원(한국사·영단어 포함) -->
+<!-- 미리쏙 잠금(같은 주소의 기록을 함께 써요): 지금은 무료(PAID_MODE=false), 켜면 5일 체험 뒤 학년 이용권 -->
 <script src="../Study-40/miri/lock.js"></script>
 <script src="data.js"></script>
 <script>
@@ -421,7 +421,7 @@ function home(){
   `<header class="cover"><div class="wrap">
     <div class="brand"><span style="font-size:38px" aria-hidden="true">🧭</span><h1>한국사 탐험</h1></div>
     <p class="sub">아빠와 함께 시간 나침반을 타고 떠나는 한국사 웹툰 · 구석기부터 근현대사까지</p>
-    <p class="appinfo">반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 미리쏙 과정입니다(미리쏙 전체 처음 5일 무료 체험, 학년 이용권에 포함).</p>
+    <p class="appinfo">반만년 역사를 한 번에 다 알기는 어렵죠. 한국사 탐험은 초등 고학년(5·6학년)이 구석기부터 근현대사까지 총 12화를 웹툰으로 읽고 퀴즈를 풀며 핵심만 가볍게 살펴보는 무료 미리쏙 과정입니다.</p>
     <div class="heroCard"><img src="assets/bg/cover.webp" width="1000" height="750" alt="시간 소용돌이 앞에서 빛나는 시간 나침반을 든 지호와 아빠"></div>
     <div class="stats"><span class="stat">읽은 화 <b>${readN}</b>/${EPISODES.length}</span><span class="stat">유물 카드 <b>${cardN}</b>/${EPISODES.length}</span></div>
     <button class="go" id="go" type="button">${started ? `이어 읽기 · ${next.no}화 ${esc(next.title)}` : '1화부터 읽기'}</button>
@@ -450,7 +450,7 @@ function home(){
     <section class="promo" aria-label="쏙쏙연구소 소개">
       <div class="pk">쏙쏙연구소</div>
       <h3>미리쏙 · 속닥속닥도 만나 보세요</h3>
-      <p>쏙쏙연구소는 방학 40일 하루 10분, 학기 동안 뭘 배우는지 미리 알아보는 <b>미리쏙</b>과 읽기 전 질문으로 책을 열고 부모와 찬반 토론하는 독서앱 속닥속닥을 만들고 있어요. 이 한국사 앱은 미리쏙 과정이라 처음 5일은 무료로 체험할 수 있고, 미리쏙 학년 이용권(4,500원)에 함께 들어 있어요.</p>
+      <p>쏙쏙연구소는 방학 40일 하루 10분, 학기 동안 뭘 배우는지 미리 알아보는 <b>미리쏙</b>과 읽기 전 질문으로 책을 열고 부모와 찬반 토론하는 독서앱 속닥속닥을 만들고 있어요. 이 한국사 앱은 미리쏙 과정이라 모두 무료로 쓸 수 있어요.</p>
       <a href="https://www.instagram.com/mirissok.app/" target="_blank" rel="noopener">인스타그램 @mirissok.app</a>
       <a class="alt" href="https://huwwni-commits.github.io/Study-40/">🏠 미리쏙으로 돌아가기</a>
       <p class="priv"><a href="https://huwwni-commits.github.io/Study-40/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
