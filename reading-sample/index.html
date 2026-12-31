@@ -558,7 +558,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261231a"></script>
+<script src="data.js?v=20261231b"></script>
 <script>
 (function(){
 'use strict';
@@ -593,36 +593,45 @@ const ss = {
 
 const D = window.READING12;
 const THEMES = D.themes;
-/* 2026-12-30(게시판 33행): 학년 묶음 선택. 4·5학년은 기존 books 그대로, 2·3학년은 books23(7권 + 준비 중 5칸).
-   고른 묶음은 기기에 저장하고, 기록은 책 id가 달라 묶음별로 따로 저장돼요. */
-const BOOKS45 = D.books;
-const BOOKS23 = D.books23 || [];
-let GRADE = store.get('read12.ui.grade') === '23' ? '23' : '45';
-let BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
-const gradeName = g => (g || GRADE) === '23' ? '3학년' : '4·5학년';
-const is23 = () => GRADE === '23' && B.grade === '23';
+/* 2026-12-31(게시판 57행): 학년 묶음은 data.js의 grades 목록 하나로 정해요.
+   묶음마다 id·화면 이름(name)·책 목록(booksKey)·쓰기 방식(writing: easy=고르기·빈칸, standard=4·5학년 방식)·
+   논술 글자 수(essayLength 안내 / essayNeed 완성 판정)·지금 펼친 책 저장 키(bookKey)를 적어 둡니다.
+   기존 저장 키는 그대로예요: 고른 묶음 read12.ui.grade, 3학년 read12.ui.book.23, 4·5학년 read12.ui.book.
+   6학년은 read12.ui.book.6을 새로 씁니다. 기록은 책 id가 달라 묶음별로 따로 저장돼요. */
+const GRADES = (D.grades || []).map(g => Object.assign({}, g, { books: D[g.booksKey] || [] }));
+const gradeOf = id => GRADES.find(g => g.id === id) || GRADES.find(g => g.id === '45') || GRADES[0];
+const booksOf = id => gradeOf(id).books;
+const gradeIdOfBook = b => (b && b.grade && GRADES.some(g => g.id === b.grade)) ? b.grade
+  : (GRADES.find(g => g.books.indexOf(b) !== -1) || gradeOf('45')).id;
+let GRADE = GRADES.some(g => g.id === store.get('read12.ui.grade')) ? store.get('read12.ui.grade') : '45';
+let BOOKS = booksOf(GRADE);
+const gradeName = g => gradeOf(g || GRADE).name;
+const isEasy = () => gradeOf(gradeIdOfBook(B)).writing === 'easy';
 const RETIRED = D.retired || [];  /* 서재에서 빠진 책: 예전 기록을 기록 보관함에서만 봐요 */
 const preText = q => typeof q === 'string' ? q : q.q;
 const preTag = q => (q && q.tag === 'predict') ? '<span class="qtag">🔮 짐작해 보기</span>' : '';
 /* 책마다 기록을 따로 저장해요: read12.book.<책 id>.… (소리 질러, 운동장은 예전 그대로 read12.book.sori.…)
    지금 펼친 책은 read12.ui.book 에 기억해요. */
-const bookKey = g => (g || GRADE) === '23' ? 'read12.ui.book.23' : 'read12.ui.book';
+const bookKey = g => gradeOf(g || GRADE).bookKey || ('read12.ui.book.' + (g || GRADE));
 const playable = b => !!(b && b.pre && b.during && b.debate && b.essay);
-const pickBook = list => list.find(b => b.id === store.get(bookKey(list === BOOKS23 ? '23' : '45')) && playable(b)) || list.find(playable);
-let B = pickBook(BOOKS) || BOOKS45.find(playable);
-const findAnyBook = id => BOOKS45.find(x => x.id === id) || BOOKS23.find(x => x.id === id);
-function setGrade(g, view){
-  GRADE = g === '23' ? '23' : '45';
+const pickBook = gid => { const list = booksOf(gid || GRADE);
+  return list.find(b => b.id === store.get(bookKey(gid || GRADE)) && playable(b)) || list.find(playable); };
+let B = pickBook(GRADE) || booksOf('45').find(playable);
+const findAnyBook = id => { for(const g of GRADES){ const b = g.books.find(x => x.id === id); if(b) return b; } return null; };
+function setGrade(gid, view){
+  GRADE = GRADES.some(g => g.id === gid) ? gid : '45';
   store.set('read12.ui.grade', GRADE);
-  BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
-  const nb = pickBook(BOOKS);
+  BOOKS = booksOf(GRADE);
+  const nb = pickBook(GRADE);
   if(nb && nb !== B) setBook(nb);
   go(view || (isParent() ? 'phome' : 'home'));
 }
 const gradePickHTML = () => `<div class="grade-pick" role="group" aria-label="학년 묶음 고르기">
-  <button data-grade="23" aria-pressed="${GRADE === '23'}">3학년</button>
-  <button data-grade="45" aria-pressed="${GRADE === '45'}">4·5학년</button>
+  ${GRADES.map(g => `<button data-grade="${g.id}" aria-pressed="${GRADE === g.id}">${esc(g.name)}</button>`).join('')}
 </div>`;
+/* 4주 흐름(grades의 plan이 있는 묶음만): 책 소개와 읽는 중 화면에 보여요 */
+const planHTML = () => { const p = gradeOf(gradeIdOfBook(B)).plan;
+  return p ? `<article class="arc-card"><h3>🗓 4주 흐름</h3><ul class="gp-list">${p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>` : ''; };
 let PREFIX = 'read12.book.' + B.id + '.';
 const pagesText = b => typeof b.pages === 'number' ? b.pages + '쪽' : String(b.pages || '');
 const kindShort = () => String(B.essay.kind || '').split(' (')[0];
@@ -746,7 +755,7 @@ function fmtDate(iso){
   return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 const themeOf = id => THEMES.find(t => t.id === id) || THEMES[0];
-let ESSAY_NEED = B.grade === '23' ? 80 : Math.ceil(B.essay.length * 0.7);
+let ESSAY_NEED = gradeOf(gradeIdOfBook(B)).essayNeed || Math.ceil(B.essay.length * 0.7);
 
 /* ── 부모 코멘트 (부모 모드에서 쓰고, 아이 화면에서는 읽기만) ── */
 const FB_NAME = { essay: '④ 논술', debate: '③ 토론' };
@@ -826,7 +835,7 @@ function essayAuto(){
   const paras = txt.split(/\n+/).filter(x => x.trim()).length;
   const found = REASON_WORDS.filter(w => txt.indexOf(w) !== -1);
   const q = a => a.map(w => `‘${w}’`).join(', ');
-  const paraNeed = is23() ? 2 : PARA_NEED, reasonNeed = is23() ? 1 : REASON_NEED;
+  const paraNeed = isEasy() ? 2 : PARA_NEED, reasonNeed = isEasy() ? 1 : REASON_NEED;
   const items = [
     { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED && easyEssayReady(),
       good: `${ESSAY_NEED}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
@@ -855,7 +864,7 @@ const STAGES = [
   { k: 'debate', no: '③', nav: '토론', name: '토론', desc: '읽은 후 정리 → 주제 고르기 → 장면·내 생각·다른 사람이라면? → 주장 1줄·근거 2개' },
   { k: 'essay', no: '④', nav: '논술', name: '논술 쓰기', desc: '' }
 ];
-const stageDesc = s => s.k === 'pre' ? `질문 ${B.pre.length}개 · 흥미 질문 + 내용 짐작해 보기` : s.k === 'essay' ? (is23() ? `생각 쓰기 · 80~150자 · 고르기 → 빈칸 채우기 → 한 줄 더` : `${kindShort()} · ${B.essay.length}자(70%=${ESSAY_NEED}자) · 조건 ${B.essay.conditions.length}가지`) : s.desc;
+const stageDesc = s => s.k === 'during' && gradeOf(gradeIdOfBook(B)).plan ? '1~3주 구간 읽기 · 4주 토론·논술' : s.k === 'pre' ? `질문 ${B.pre.length}개 · 흥미 질문 + 내용 짐작해 보기` : s.k === 'essay' ? (isEasy() ? `생각 쓰기 · 80~150자 · 고르기 → 빈칸 채우기 → 한 줄 더` : `${kindShort()} · ${B.essay.length}자 안내 · ${ESSAY_NEED}자 이상 완성 · 조건 ${B.essay.conditions.length}가지`) : s.desc;
 function bookProgress(id){
   const p = 'read12.book.' + id + '.';
   return ['pre', 'during', 'debate', 'essay'].filter(k => store.get(p + k + '.done')).length;
@@ -864,7 +873,7 @@ function setBook(b){
   if(!playable(b)) return false;
   B = b;
   PREFIX = 'read12.book.' + b.id + '.';
-  ESSAY_NEED = B.grade === '23' ? 80 : Math.ceil(B.essay.length * 0.7);
+  ESSAY_NEED = gradeOf(gradeIdOfBook(B)).essayNeed || Math.ceil(B.essay.length * 0.7);
   state.pre = { q: B.pre.map(() => ''), done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
@@ -877,8 +886,8 @@ function setBook(b){
 function openBook(id){
   const b = findAnyBook(id);
   if(!playable(b)){ openBookModal(id); return; }
-  const g = b.grade === '23' ? '23' : '45';
-  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45; }
+  const g = gradeIdOfBook(b);
+  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = booksOf(GRADE); }
   if(b !== B) setBook(b);
   if(!isParent()) store.set(bookKey(), b.id);
   go('intro');
@@ -995,9 +1004,9 @@ function treeHTML(title){
 
 /* ── 첨삭 결과 자리 (결정표: 고칠 문장 3곳 · 칭찬 1곳 · 다음 목표 1개 + 토론 짧은 코멘트). AI 연결 전이라 빈 칸만 ── */
 function corrHTML(){
-  if(is23()) return `<article class="corr">
+  if(isEasy()) return `<article class="corr">
     <h3>✍️ AI 첨삭 안내 <span class="soon-chip">준비 중</span></h3>
-    <p class="small" style="margin:0 0 6px">3학년 첨삭은 맞춤법을 지적하지 않아요. 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요.</p>
+    <p class="small" style="margin:0 0 6px">${gradeName(gradeIdOfBook(B))} 첨삭은 맞춤법을 지적하지 않아요. 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요.</p>
     <div class="corr-row"><b>잘한 점</b><span>하나 — 아직 없어요</span></div>
     <div class="corr-row"><b>다음에 해 볼 것</b><span>하나 — 아직 없어요</span></div>
   </article>`;
@@ -1084,10 +1093,11 @@ function bookGuideHTML(b){
   const list = (a, f) => Array.isArray(a) && a.length ? a.map(f).join('') : '';
   return `<article class="arc-card guide-p">
     <h3>📖 책 요약 (부모님용)${g.guideStatus ? ` <span class="arc-meta">${esc(g.guideStatus)}</span>` : ''} <span class="arc-meta">책을 읽지 않아도 아이와 이야기할 수 있게</span></h3>
-    ${g.plot ? `<p class="gp-label">줄거리 <span class="arc-meta">결말이 들어 있어요</span></p><div class="gp-plot">${list(g.plot, x => `<p>${esc(x)}</p>`)}</div>` : ''}
+    ${g.plot ? `<p class="gp-label">줄거리 <span class="arc-meta">${esc(g.plotNote || '결말이 들어 있어요')}</span></p><div class="gp-plot">${list(g.plot, x => `<p>${esc(x)}</p>`)}</div>` : ''}
     ${g.cast ? `<p class="gp-label">등장인물</p><ul class="gp-list">${list(g.cast, x => `<li><b>${esc(x[0])}</b> ${esc(x[1])}</li>`)}</ul>` : ''}
     ${g.scenes ? `<p class="gp-label">꼭 알아 둘 장면</p><ul class="gp-list">${list(g.scenes, x => `<li>${esc(x)}</li>`)}</ul>` : ''}
     ${g.ask ? `<p class="gp-label">💬 아이에게 물어볼 질문</p><ul class="gp-list ask">${list(g.ask, x => `<li>${esc(x)}</li>`)}</ul>` : ''}
+    ${g.sensitive ? `<p class="gp-label">⚠️ 민감 내용 안내 <span class="arc-meta">부모님만 봐요</span></p><p class="small" style="margin:0">${esc(g.sensitive)}</p>` : ''}
   </article>`;
 }
 
@@ -1193,8 +1203,8 @@ function openParentBook(id){
   if(!pinUnlocked()){ go('phome'); return; }
   const b = findAnyBook(id);
   if(!b || !playable(b)) return;
-  const g = b.grade === '23' ? '23' : '45';
-  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45; }
+  const g = gradeIdOfBook(b);
+  if(g !== GRADE){ GRADE = g; store.set('read12.ui.grade', GRADE); BOOKS = booksOf(GRADE); }
   if(!setBook(b)) return;
   go('archive');
 }
@@ -1204,7 +1214,7 @@ function switchApp(a){
   try{ history.replaceState(null, '', location.pathname + (APP === 'parent' ? '?app=parent' : '')); }catch(e){}
   document.documentElement.classList.toggle('app-parent', APP === 'parent');
   if(APP === 'child'){
-    const nb = pickBook(BOOKS);
+    const nb = pickBook(GRADE);
     if(nb && nb !== B) setBook(nb);
   }
   go(APP === 'parent' ? 'phome' : 'home');
@@ -1291,6 +1301,7 @@ function renderIntro(){
     </div>
   </article>
 
+  ${planHTML()}
   <h2 class="sec-title" style="margin-top:20px">4단계 지도 <span class="cnt">${n} / 4</span></h2>
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-label="4단계 진행" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
   <div class="map">
@@ -1384,13 +1395,14 @@ function renderDuring(){
     <div><h2>읽는 중 질문</h2><p class="small">구간을 읽을 때마다 '읽었어요'를 체크하고, 짧게 생각을 적어 보자.</p></div>
     ${mascotImg('book', 'thinking')}
   </div>
+  ${planHTML()}
   <div class="prog-head" style="margin-top:8px"><span>읽은 구간</span><span><b id="durCount">0</b> / 3</span></div>
   <div class="bar" style="margin-bottom:8px"><i id="durBar" style="width:0%"></i></div>
   <div class="one" id="one-during">
   ${B.during.map((d, i) => `
     <div class="qcard dur" id="durCard${i}">
       <div class="dur-top">
-        <span class="range-chip">${esc(d.range)} · ${esc(d.pages)}</span>
+        <span class="range-chip">${esc(d.range)}${d.pages ? ' · ' + esc(d.pages) : ''}</span>
         <button class="toggle" role="switch" aria-checked="${state.during.g[i] ? 'true' : 'false'}" data-toggle="during" data-i="${i}">
           <span class="tick">✓</span> 이 구간 읽었어요
         </button>
@@ -1466,7 +1478,7 @@ function otherHintHTML(){
       ${String(state.debate.sum.other || '').trim() ? '' : `<button class="linkbtn" data-act="otherFrame">✍️ 이 문장 틀로 시작하기</button>`}</div>`
     : (P.length ? '<p class="small" style="margin:6px 0 0">막히면 위의 인물 이름을 눌러 봐. 그 인물이 할 법한 생각을 알려 줄게.</p>' : '');
 }
-/* ── 2·3학년 쉽게 쓰기: 고르기 → 빈칸 채우기 → 한 줄 더(선택) ── */
+/* ── 쉽게 쓰기(writing: easy인 묶음만): 고르기 → 빈칸 채우기 → 한 줄 더(선택) ── */
 const easyFrame = kind => kind === 'essay' ? (B.essay.frame || '') : '나는 ___라고 생각해. 왜냐하면 ___ 때문이야.';
 const easyChoices = kind => {
   if(kind === 'essay') return B.essay.choices || [];
@@ -1475,7 +1487,7 @@ const easyChoices = kind => {
 };
 const easyExtraFrame = kind => kind === 'essay' ? (B.essay.extra || '나라면 ___') : '나라면 ___';
 function easyHTML(kind){
-  if(!is23()) return '';
+  if(!isEasy()) return '';
   const E = state.easy[kind], frame = easyFrame(kind), parts = frame.split('___');
   const extraParts = easyExtraFrame(kind).split('___');
   return `<div class="easy" id="easy-${kind}">
@@ -1511,7 +1523,7 @@ function easyCompose(kind){
 /* 쉽게 쓰기로 모은 글은 빈칸을 다 채워야 완성으로 세요.
    아래 칸에 직접 고쳐 쓴 글(모은 글과 다른 글)은 그대로 글자 수로 세요. */
 function easyEssayReady(){
-  if(!is23()) return true;
+  if(!isEasy()) return true;
   const E = state.easy.essay;
   const usedEasy = !!(E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim()));
   if(!usedEasy) return true;
@@ -1687,21 +1699,21 @@ function renderEssay(){
   <article class="brief">
     <span class="kind">${esc(e.kind)}</span>
     <h3 class="topic">${esc(e.topic)}</h3>
-    ${is23() && e.thinkHint ? `<p class="small" style="margin:6px 0 0">💡 생각 힌트: ${esc(e.thinkHint)}</p>` : ''}
+    ${e.thinkHint ? `<p class="small" style="margin:6px 0 0">💡 생각 힌트: ${esc(e.thinkHint)}</p>` : ''}
     <div class="brief-grid">
-      <div class="brief-box"><b>분량 기준</b>${is23() ? '<span class="big">80~150자</span><br>3~5문장이면 돼요' : `<span class="big">${e.length}자</span><br>70% ${ESSAY_NEED}자 이상이면 '완성'`}</div>
+      <div class="brief-box"><b>분량 기준</b>${isEasy() ? '<span class="big">80~150자</span><br>3~5문장이면 돼요' : `<span class="big">${e.length}자</span><br>${ESSAY_NEED}자 이상이면 '완성'`}</div>
       <div class="brief-box"><b>조건</b>${e.conditions.length}가지 — 아래 체크리스트로 확인해요</div>
     </div>
     <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
   </article>
   <div id="boneBox" class="bone">${boneHTML()}</div>
   ${easyHTML('essay')}
-  ${is23() ? '<p class="small">AI 첨삭은 맞춤법 지적 없이, 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요. (준비 중)</p>' : ''}
+  ${isEasy() ? '<p class="small">AI 첨삭은 맞춤법 지적 없이, 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요. (준비 중)</p>' : ''}
   ${fbViewHTML('essay')}
   <article class="editor">
     <div class="counter">
       <span><b id="cntWith">0</b>자 (공백 포함) · <b id="cntNo">0</b>자 (공백 제외)</span>
-      <span id="cntGoal">${is23() ? '기준 80~150자' : `기준 ${e.length}자 · 70% ${ESSAY_NEED}자`}</span>
+      <span id="cntGoal">${isEasy() ? '기준 80~150자' : `기준 ${e.length}자 안내 · 완성 ${ESSAY_NEED}자`}</span>
     </div>
     <div class="bar essay-bar" aria-hidden="true"><i id="essayBar" style="width:0%"></i><span class="mark"></span></div>
     <textarea class="ta essay-ta" id="essayText" data-field="essay" aria-label="논술 본문" placeholder="여기에 논술을 써 보세요. ${esc(B.essay.hint || '제안 → 이유와 근거 → 실천 방법 순서로 쓰면 좋아요.')}">${esc(state.essay.text)}</textarea>
@@ -1758,7 +1770,7 @@ function updateEssayLive(){
   $('cntNo').textContent = noSp;
   const ok = withSp >= ESSAY_NEED && easyEssayReady();
   const bar = $('essayBar');
-  if(bar){ bar.style.width = Math.min(100, withSp / (is23() ? 150 : B.essay.length) * 100) + '%'; bar.classList.toggle('ok', ok); }
+  if(bar){ bar.style.width = Math.min(100, withSp / (isEasy() ? 150 : B.essay.length) * 100) + '%'; bar.classList.toggle('ok', ok); }
   const a = essayAuto();
   $('autoList').innerHTML = autoListHTML(a);
   $('autoCount').textContent = a.pass + ' / ' + a.items.length;
@@ -1794,7 +1806,7 @@ function submitEssay(){
     ${mascotImg('pencil', 'like', 'react-img')}
     <div style="flex:1;min-width:0">
       <b class="rb-title">조금만 더 써 볼까?</b>
-      <p>${!easyEssayReady() ? '② 빈칸 채우기를 모두 채워야 완성으로 세어요. 빈칸에 내 생각을 써 볼까?' : `지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 70%(${ESSAY_NEED}자)를 넘어! 이유나 방법을 한 줄 더 붙여 보자.`} 종이에 썼다면 위에서 사진을 올려도 돼.</p>
+      <p>${!easyEssayReady() ? '② 빈칸 채우기를 모두 채워야 완성으로 세어요. 빈칸에 내 생각을 써 볼까?' : `지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 완성 기준(${ESSAY_NEED}자)을 넘어! 이유나 방법을 한 줄 더 붙여 보자.`} 종이에 썼다면 위에서 사진을 올려도 돼.</p>
       <div class="row">
         <button class="btn primary small" data-act="writeMore">한 줄 더 쓰기</button>
         <button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>
@@ -1982,7 +1994,7 @@ function renderDone(){
     <div class="done-stats">
       ${photos.length ? `<span class="chip">📷 손글씨 사진 ${photos.length}장</span>` : ''}
       ${withSp > 0 || !photos.length ? `<span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>` : ''}
-      <span class="chip">🎯 기준 ${is23() ? '80~150' : B.essay.length}자</span>
+      <span class="chip">🎯 기준 ${isEasy() ? '80~150' : B.essay.length}자</span>
       <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
       <span class="chip">🔎 자동 점검 ${auto.pass}/${auto.items.length}</span>
       ${allDone ? '<span class="chip" style="color:var(--ok)">🏆 4단계 모두 완료</span>' : ''}
@@ -2051,7 +2063,7 @@ function renderArchive(){
     <h3>② 읽는 중 질문 <span class="arc-meta">${state.during.done ? fmtDate(state.during.done.at) + ' 완료' : '아직 완료 전'} · 읽은 구간 ${state.during.g.filter(Boolean).length}/3</span></h3>
     ${B.during.map((d, i) => `
       <div class="arc-item">
-        <p class="arc-meta" style="margin-bottom:2px">${state.during.g[i] ? '읽음 ✓' : '아직 안 읽음'} · ${esc(d.range)} (${esc(d.pages)})</p>
+        <p class="arc-meta" style="margin-bottom:2px">${state.during.g[i] ? '읽음 ✓' : '아직 안 읽음'} · ${esc(d.range)}${d.pages ? ' (' + esc(d.pages) + ')' : ''}</p>
         <p class="arc-q">${esc(d.q)}</p>
         <p class="arc-a ${state.during.a[i].trim() ? '' : 'empty'}">${state.during.a[i].trim() ? esc(state.during.a[i]) : '아직 쓰지 않았어요.'}</p>
       </div>`).join('')}
@@ -2225,9 +2237,9 @@ async function applyImport(){
   state.essay = { text: '', c: [false, false, false], photos: [], done: null };
   state.fb = { essay: null, debate: null };
   state.easy = { think: { choice: '', blanks: [], extra: '' }, essay: { choice: '', blanks: [], extra: '' } };
-  const savedGrade = store.get('read12.ui.grade') === '23' ? '23' : '45';
-  GRADE = savedGrade; BOOKS = GRADE === '23' ? BOOKS23 : BOOKS45;
-  const nb = pickBook(BOOKS) || B;
+  const savedGrade = GRADES.some(g => g.id === store.get('read12.ui.grade')) ? store.get('read12.ui.grade') : '45';
+  GRADE = savedGrade; BOOKS = booksOf(GRADE);
+  const nb = pickBook(GRADE) || B;
   if(!setBook(nb)) loadState();
   const before = state.essay.photos.length;
   state.essay.photos = state.essay.photos.filter(x => have.has(x.id));
@@ -2286,7 +2298,7 @@ function go(view){
   if(isParent() && view === 'archive' && !pinUnlocked()) view = 'phome';
   if(!isParent() && view === 'phome') view = 'home';
   if(B.retired && view !== 'archive' && !isParent()){
-    const nb = pickBook(BOOKS);
+    const nb = pickBook(GRADE);
     if(nb) setBook(nb);
   }
   cur = view;
