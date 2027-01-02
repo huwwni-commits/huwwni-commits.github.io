@@ -451,6 +451,10 @@ h2.sec-title{font:400 23px/1.25 "Jua","Pretendard",sans-serif;margin:0 0 4px;dis
 .lib-side .mine{padding:12px}
 .lib-side .mine-grid{display:flex;overflow-x:auto;gap:6px;margin:10px 0 8px;padding-bottom:4px;scroll-snap-type:x proximity}
 .lib-side .slot{flex:0 0 52px;scroll-snap-align:start}
+.mine-more{display:none;margin:0;font-size:12.5px;color:var(--sub);text-align:right}
+@media (max-width:899px){.lib-side .mine-more{display:block}}
+.chip.grey{color:#8a8a8a;background:#efefef;border-color:#ddd}
+.easy-undo{margin-top:8px}
 @media (min-width:900px){
   html[data-wide].home-wide .top, html[data-wide].home-wide main{max-width:1200px}
   .lib{grid-template-columns:minmax(0,4fr) minmax(210px,1fr);align-items:start;gap:18px}
@@ -587,7 +591,7 @@ html.app-parent header{background:var(--main-d)}
 
 <div id="toast" class="toast hide" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=20261231d"></script>
+<script src="data.js?v=20270102b"></script>
 <script>
 (function(){
 'use strict';
@@ -773,6 +777,7 @@ function loadState(){
       extra: o && typeof o.extra === 'string' ? o.extra.slice(0, 200) : ''
     };
   });
+  easyPrev = { think: easyCompose('think'), essay: easyCompose('essay') };
 }
 
 const isoNow = () => new Date().toISOString();
@@ -858,20 +863,33 @@ function setFbText(t, v){
 /* ── 논술 자동 점검 (앱이 저절로 봐 줘요. 아이가 누르는 조건 체크리스트와 따로) ── */
 const PARA_NEED = 3, REASON_NEED = 2;
 const REASON_WORDS = ['왜냐하면', '때문에', '그래서', '따라서', '예를 들어', '예를 들면', '첫째', '둘째', '셋째', '만약'];
+/* 자동 점검은 문장 틀·'내가 고른 생각' 라벨을 빼고 아이가 쓴 말만 세요(게시판 71행).
+   문단은 빈 줄(줄바꿈 두 번) 기준으로 세요. 쉽게 쓰기는 틀을 뺀 내 말 기준이라
+   글자 수 기준도 40자로 낮춰요(완성 판정 80자는 본문 전체 기준 그대로). */
+function ownEssayText(){
+  let txt = (state.essay.text || '').replace(/^내가 고른 생각:.*$/m, '').replace(/…/g, ' ');
+  if(isEasy()){
+    const lits = easyFrame('essay').split('___').concat(easyExtraFrame('essay').split('___'))
+      .filter(x => x.trim().length > 2);
+    lits.forEach(x => { txt = txt.split(x).join(' '); });
+  }
+  return txt;
+}
 function essayAuto(){
-  const txt = state.essay.text || '';
-  const n = txt.length;
-  const paras = txt.split(/\n+/).filter(x => x.trim()).length;
-  const found = REASON_WORDS.filter(w => txt.indexOf(w) !== -1);
+  const own = ownEssayText();
+  const n = own.replace(/\s+/g, ' ').trim().length;
+  const paras = own.split(/\n\s*\n/).filter(x => x.trim()).length;
+  const found = REASON_WORDS.filter(w => own.indexOf(w) !== -1);
   const q = a => a.map(w => `‘${w}’`).join(', ');
   const paraNeed = isEasy() ? 2 : PARA_NEED, reasonNeed = isEasy() ? 1 : REASON_NEED;
+  const charNeed = isEasy() ? 40 : ESSAY_NEED;
   const items = [
-    { name: '글자 수', val: n + '자', ok: n >= ESSAY_NEED && easyEssayReady(),
-      good: `${ESSAY_NEED}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
-      hint: !easyEssayReady() ? '빈칸을 모두 채워야 완성으로 세어요. ② 빈칸 채우기를 먼저 해 볼까?' : n ? `${ESSAY_NEED}자까지 ${ESSAY_NEED - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `${ESSAY_NEED}자 넘게 써 보자.` },
+    { name: '내가 쓴 말', val: n + '자', ok: n >= charNeed && easyEssayReady(),
+      good: `내 말로 ${charNeed}자를 넘었어! 하고 싶은 말을 충분히 썼구나.`,
+      hint: !easyEssayReady() ? '빈칸을 모두 채워야 완성으로 세어요. ② 빈칸 채우기를 먼저 해 볼까?' : n ? `내 말 ${charNeed}자까지 ${charNeed - n}자 남았어. 이유를 한 줄 더 붙여 볼까?` : `내 말로 ${charNeed}자 넘게 써 보자.` },
     { name: '문단', val: paras + '개', ok: paras >= paraNeed,
       good: '문단을 잘 나눴어! 읽는 사람이 따라가기 쉬워.',
-      hint: `줄을 바꿔서 ${paraNeed}문단으로 나눠 보자. ${B.essay.hint ? '(' + B.essay.hint.replace(/ 순서로.*$/, '') + ')' : '제안 → 이유 → 실천 방법'}` },
+      hint: isEasy() ? '③ 한 줄 더를 채우면 문단이 하나 더 생겨요.' : `빈 줄을 넣어 ${paraNeed}문단으로 나눠 보자. ${B.essay.hint ? '(' + B.essay.hint.replace(/ 순서로.*$/, '') + ')' : '제안 → 이유 → 실천 방법'}` },
     { name: '근거 표현', val: found.length + '개', ok: found.length >= reasonNeed,
       good: `${q(found.slice(0, 3))} 같은 말로 이유를 잘 이어 줬어!`,
       hint: found.length ? `${q(found)} 잘 썼어! ‘왜냐하면’, ‘예를 들어’ 같은 말을 하나 더 써 보자.` : '‘왜냐하면’, ‘예를 들어’, ‘그래서’ 같은 말로 이유를 이어 보자.' }
@@ -918,7 +936,16 @@ function bookWeeks(b){
     !!store.get(p + 'debate.done') && !!store.get(p + 'essay.done')
   ];
 }
-const cardEarned = b => !!store.get('read12.book.' + b.id + '.essay.done');
+/* 카드는 4주 도장이 다 찍히고, 논술이 너무 짧지 않을 때만 받아요(게시판 71행).
+   손글씨 사진이 있으면 글자 수와 상관없이 받아요. */
+const cardMinChars = b => gradeOf(gradeIdOfBook(b)).writing === 'easy' ? 30 : 100;
+function cardEarned(b){
+  const p = 'read12.book.' + b.id + '.';
+  if(!store.get(p + 'essay.done')) return false;
+  if(!bookWeeks(b).every(Boolean)) return false;
+  if(photoListParse(store.get(p + 'essay.photos')).length) return true;
+  return (store.get(p + 'essay.text') || '').trim().length >= cardMinChars(b);
+}
 const cardsCount = gid => booksOf(gid || GRADE).filter(cardEarned).length;
 /* 축하 토스트는 이 책을 연 뒤 새로 찍힌 도장만: 열 때 기준을 잡아 두면 예전 도장은 조용히 채워져요 */
 let stampBaseline = null, pendingCard = null;
@@ -953,7 +980,7 @@ function cardHTML(b){
     : `<div class="card-mascot">${mascotImg(who, 'basic')}</div>`;
   return `<div class="bcard" aria-label="${no}번 책 카드 — ${esc(b.cardTitle || b.title)}">
     <span class="cno">${no}</span>${art}
-    <div class="ct"><b>${esc(b.cardTitle || b.title)}</b><small>『${esc(b.title)}』</small></div>
+    <div class="ct"><b>${esc(b.cardTitle || b.title)}</b>${b.cardTitle && b.cardTitle !== b.title ? `<small>『${esc(b.title)}』</small>` : ''}</div>
   </div>`;
 }
 function renderCards(){
@@ -961,7 +988,7 @@ function renderCards(){
   $('view-cards').innerHTML = `
   <div class="stage-head">
     <span class="sh-no">🃏</span>
-    <div><h2>카드함</h2><p class="small">${gradeName()} 책 카드를 모아요. 책 한 권의 논술을 완성하면 카드 1장을 받아요.</p></div>
+    <div><h2>카드함</h2><p class="small">${gradeName()} 책 카드를 모아요. 4주 도장을 다 찍고 논술을 완성하면 카드 1장을 받아요.</p></div>
     ${mascotImg('eraser', 'praise')}
   </div>
   ${gradePickHTML()}
@@ -1007,7 +1034,7 @@ function nextStage(){
 /* ── 책 표지 그리기 ── */
 function coverRibbon(b){
   if(!playable(b)) return '<span class="ribbon soon">준비 중</span>';
-  if(b.checking && bookProgress(b.id) === 0 && b.id !== B.id) return '<span class="ribbon soon">확인중</span>';
+  if(b.checking && isParent() && bookProgress(b.id) === 0 && b.id !== B.id) return '<span class="ribbon soon">확인중</span>';
   const n = bookProgress(b.id);
   if(n === 4) return '<span class="ribbon">완성 ✓</span>';
   if(b.id === B.id) return '<span class="ribbon">읽는 중</span>';
@@ -1038,8 +1065,9 @@ function mineHTML(){
   };
   return `<section class="sec mine">
     <h2 class="sec-title">내 책장 <span class="cnt">${full} / ${list.length}</span></h2>
-    <p class="small" style="margin:0">한 달에 한 권씩 채워요 · 이번 달: ${B.no}번 ${esc(B.title)}</p>
+    <p class="small" style="margin:0">한 달에 한 권씩 채워요 · 지금 펼친 책: ${B.no}번 ${esc(B.title)}</p>
     <div class="mine-grid">${list.map(slot).join('')}</div>
+    <p class="mine-more">옆으로 밀면 나머지 책도 있어요 →</p>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${full}" aria-label="내 책장"><i style="width:${Math.round(full / list.length * 100)}%"></i></div>
   </section>`;
 }
@@ -1336,7 +1364,7 @@ function renderHome(){
       ${gradePickHTML()}
       <div class="crew">
         <span class="imgs">${mascotImg('book', 'basic')}${mascotImg('pencil', 'like')}${mascotImg('eraser', 'curious')}</span>
-        <p>${gradeName()} 서재야. 읽고 싶은 책을 눌러 봐! 이번 달 책은 ${B.no}번 『${esc(B.title)}』이야.</p>
+        <p>${gradeName()} 서재야. 읽고 싶은 책을 눌러 봐! 지금 펼친 책은 ${B.no}번 『${esc(B.title)}』이야.</p>
       </div>
       <h2 class="sec-title">${gradeName()} 12권 서재 <span class="cnt">4묶음 × 3권</span></h2>
       <p class="small" style="margin:0 0 4px">4개 주제 묶음 × 3권, 모두 12권이에요. 책을 누르면 그 책의 소개와 4단계가 열려요. 기록은 책마다 따로 저장돼요.</p>
@@ -1383,7 +1411,7 @@ function renderIntro(){
     <div class="hero-top">
       ${coverHTML(B, 'hero-cover')}
       <div class="hero-info">
-        <span class="pill">${t.emoji} ${esc(t.name)} · ${B.no}번 책${B.checking ? ' · 확인중' : ''}</span>
+        <span class="pill">${t.emoji} ${esc(t.name)} · ${B.no}번 책${B.checking && isParent() ? ' · 확인중' : ''}</span>
         <h2>${esc(B.title)}</h2>
         <p class="meta">${esc(B.authorFull)}<br>${esc(B.publisher)}</p>
       </div>
@@ -1396,6 +1424,7 @@ function renderIntro(){
     ${ebookHTML(B)}
     <p class="sum"><b>한 줄 소개</b>${esc(B.summary)}</p>
     ${B.why ? `<div class="why"><b>왜 이 책을 골랐어요?</b><p>${esc(B.why)}</p></div>` : ''}
+    ${Array.isArray(B.words) && B.words.length ? `<div class="why"><b>어려운 낱말 풀이</b><p>${B.words.map(w => `${esc(w[0])} — ${esc(w[1])}`).join('<br>')}</p></div>` : ''}
     <div class="hero-guide">
       ${mascotImg('book', n === 4 ? 'praise' : n > 0 ? 'like' : 'basic')}
       <p>${n === 4 ? '4단계를 모두 끝냈어! 정말 멋져.' : n > 0 ? '잘하고 있어! ' + nm.nav + ' 단계부터 이어서 해 보자.' : '안녕! 나랑 같이 이 책을 탐험해 볼까?'}</p>
@@ -1576,7 +1605,15 @@ const THINK_FIELDS = [
   [() => recapList()[0].short, S => S.who], [() => recapList()[1].short, S => S.plot], ['주제', () => topicText()], ['장면', S => S.scene], ['내 생각', S => S.mine],
   ['다른 사람이라면?', S => S.other], ['주장', S => S.claim], ['근거 1', S => S.reasons[0]], ['근거 2', S => S.reasons[1]]
 ];
-const thinkMissing = () => THINK_FIELDS.filter(f => !String(f[1](state.debate.sum) || '').trim()).map(f => typeof f[0] === 'function' ? f[0]() : f[0]);
+const thinkMissing = () => {
+  const m = THINK_FIELDS.filter(f => !String(f[1](state.debate.sum) || '').trim()).map(f => typeof f[0] === 'function' ? f[0]() : f[0]);
+  if(isEasy()){
+    const E = state.easy.think;
+    const used = !!(E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim()));
+    if(used && !easyBlanksFilled('think') && m.indexOf('내 생각') === -1) m.push('내 생각 빈칸');
+  }
+  return m;
+};
 /* 받침에 따라 조사 고르기: 은/는, 이라면/라면 */
 function hasBatchim(w){ const t = String(w).replace(/['"‘’“”\s]+$/g, ''); const c = t.charCodeAt(t.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; }
 const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
@@ -1591,7 +1628,57 @@ function otherHintHTML(){
     : (P.length ? '<p class="small" style="margin:6px 0 0">막히면 위의 인물 이름을 눌러 봐. 그 인물이 할 법한 생각을 알려 줄게.</p>' : '');
 }
 /* ── 쉽게 쓰기(writing: easy인 묶음만): 고르기 → 빈칸 채우기 → 한 줄 더(선택) ── */
-const easyFrame = kind => kind === 'essay' ? (B.essay.frame || '') : '나는 ___라고 생각해. 왜냐하면 ___ 때문이야.';
+const easyFrame = kind => kind === 'essay' ? (B.essay.frame || '')
+  : (Array.isArray(B.thinkFrames) && B.thinkFrames[state.debate.sum.topic]) || '나는 ___라고 생각해. 왜냐하면 ___ 때문이야.';
+/* 쉽게 쓰기가 이미 쓴 글을 덮어쓰지 않게(게시판 71행): 본문이 비어 있거나
+   쉽게 쓰기로 모은 글 그대로일 때만 바로 넣고, 직접 쓴 글이 있으면 확인을 받아요.
+   덮어쓴 직후에는 되돌리기 버튼으로 원래 글로 돌아갈 수 있어요. */
+let easyPrev = { think: '', essay: '' }, easyUndo = null;
+const easyTarget = kind => kind === 'think' ? state.debate.sum.mine : state.essay.text;
+function easyManual(kind){
+  const t = easyTarget(kind) || '';
+  return !!(t.trim() && t !== easyPrev[kind] && t !== easyCompose(kind));
+}
+function guardEasy(kind){
+  if(!easyManual(kind)) return true;
+  if(!window.confirm('지금 쓴 글을 쉽게 쓴 글로 바꿀까요? 바꾼 뒤에는 되돌리기 버튼으로 원래 글로 돌아갈 수 있어요.')) return false;
+  easyUndo = { kind, text: easyTarget(kind), easy: JSON.parse(JSON.stringify(state.easy[kind])) };
+  return true;
+}
+function refreshEasy(kind){
+  const box = $(kind === 'think' ? 'easyThinkBox' : 'easyEssayBox');
+  if(box) box.innerHTML = easyHTML(kind);
+}
+function showEasyUndo(kind){
+  if(!easyUndo || easyUndo.kind !== kind) return;
+  const box = $('easy-' + kind);
+  if(box && !box.querySelector('[data-easyundo]')){
+    const b = document.createElement('button');
+    b.className = 'btn ghost small easy-undo'; b.dataset.easyundo = kind; b.textContent = '↩ 원래 글로 되돌리기';
+    box.appendChild(b);
+  }
+}
+function undoEasy(kind){
+  if(!easyUndo || easyUndo.kind !== kind) return;
+  state.easy[kind] = easyUndo.easy;
+  const E = state.easy[kind];
+  const any = E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim());
+  if(any) store.set(PREFIX + 'easy.' + kind, JSON.stringify(E)); else store.del(PREFIX + 'easy.' + kind);
+  if(kind === 'think'){
+    state.debate.sum.mine = easyUndo.text;
+    const ta = $('think-mine'); if(ta) ta.value = easyUndo.text;
+    saveSum(); syncDone('debate');
+  } else {
+    state.essay.text = easyUndo.text;
+    store.set(K.essText, easyUndo.text);
+    const ta = $('essayText'); if(ta) ta.value = easyUndo.text;
+    updateEssayLive();
+  }
+  easyPrev[kind] = easyCompose(kind);
+  easyUndo = null;
+  refreshEasy(kind);
+  toast('원래 글로 되돌렸어요.');
+}
 const easyChoices = kind => {
   if(kind === 'essay') return B.essay.choices || [];
   const t = state.debate.sum.topic;
@@ -1602,17 +1689,21 @@ function easyHTML(kind){
   if(!isEasy()) return '';
   const E = state.easy[kind], frame = easyFrame(kind), parts = frame.split('___');
   const extraParts = easyExtraFrame(kind).split('___');
+  const myTopic = kind === 'think' && state.debate.sum.topic === 3;
   return `<div class="easy" id="easy-${kind}">
     <h4>✏️ 쉽게 써 보기</h4>
-    <p class="step">① 고르기 — 내 생각과 가까운 것을 눌러 봐</p>
+    ${myTopic
+      ? '<p class="step">① 내 주제 — 고르기 없이 빈칸에 직접 써 봐</p>'
+      : `<p class="step">① 고르기 — 내 생각과 가까운 것을 눌러 봐 (빈칸에 자동으로 들어가요)</p>
     <div class="easy-choices" role="group" aria-label="고르기 보기">
       ${easyChoices(kind).map(c => `<button data-easychoice="${kind}" data-v="${esc(c)}" aria-pressed="${E.choice === c}">${esc(c)}</button>`).join('')}
-    </div>
+    </div>`}
     <p class="step">② 빈칸 채우기</p>
     <div class="easy-frame">${parts.map((part, i) => `${esc(part)}${i < parts.length - 1 ? `<input data-field="easyblank" data-kind="${kind}" data-i="${i}" maxlength="200" autocomplete="off" aria-label="빈칸 ${i + 1}" placeholder="여기에 써 봐" value="${esc(E.blanks[i] || '')}">` : ''}`).join('')}</div>
     <p class="step">③ 한 줄 더 (선택)</p>
     <div class="easy-frame">${extraParts.map((part, i) => `${esc(part)}${i < extraParts.length - 1 ? `<input data-field="easyextra" data-kind="${kind}" maxlength="200" autocomplete="off" aria-label="한 줄 더" placeholder="쓰고 싶으면 써 봐" value="${esc(E.extra || '')}">` : ''}`).join('')}</div>
-    <p class="small" style="margin:8px 0 0">고르고 채운 내용은 아래 칸에 자동으로 모여요.</p>
+    <p class="small" style="margin:8px 0 0">고르고 채운 내용은 아래 칸에 자동으로 모여요. 고른 말은 빈칸에서 고쳐 쓸 수 있어요.</p>
+    ${easyUndo && easyUndo.kind === kind ? `<button class="btn ghost small easy-undo" data-easyundo="${kind}">↩ 원래 글로 되돌리기</button>` : ''}
   </div>`;
 }
 function easyBlanksFilled(kind){
@@ -1623,14 +1714,15 @@ function easyBlanksFilled(kind){
 function easyCompose(kind){
   const E = state.easy[kind];
   const parts = easyFrame(kind).split('___');
-  /* 빈칸을 다 채우기 전에는 문장 틀을 글에 넣지 않아요.
-     '___'가 글자 수로 세지거나, 고르기만으로 분량을 넘기는 일을 막기 위해서예요. */
-  let frameText = easyBlanksFilled(kind)
-    ? parts.map((part, i) => part + (i < parts.length - 1 ? E.blanks[i].trim() : '')).join('')
+  /* 빈칸을 하나라도 채우면 문장 틀을 보여 줘요(못 채운 빈칸은 '…').
+     완성 판정은 easyBlanksFilled로 따로 해서 고르기만으로 분량을 넘기지 못해요. */
+  const anyBlank = E.blanks.some(x => (x || '').trim());
+  let frameText = anyBlank
+    ? parts.map((part, i) => part + (i < parts.length - 1 ? (E.blanks[i] || '').trim() || '…' : '')).join('')
     : '';
   const extraParts = easyExtraFrame(kind).split('___');
   const extraText = E.extra.trim() ? extraParts.map((part, i) => part + (i < extraParts.length - 1 ? E.extra.trim() : '')).join('') : '';
-  return [E.choice ? '내가 고른 생각: ' + E.choice : '', frameText, extraText].filter(Boolean).join('\n');
+  return [frameText, extraText].filter(Boolean).join('\n\n');
 }
 /* 쉽게 쓰기로 모은 글은 빈칸을 다 채워야 완성으로 세요.
    아래 칸에 직접 고쳐 쓴 글(모은 글과 다른 글)은 그대로 글자 수로 세요. */
@@ -1647,6 +1739,7 @@ function saveEasy(kind){
   const any = E.choice || E.extra.trim() || E.blanks.some(x => (x || '').trim());
   if(any) store.set(PREFIX + 'easy.' + kind, JSON.stringify(E)); else store.del(PREFIX + 'easy.' + kind);
   const text = easyCompose(kind);
+  easyPrev[kind] = text;
   if(kind === 'think'){
     state.debate.sum.mine = text;
     const ta = $('think-mine'); if(ta) ta.value = text;
@@ -1659,9 +1752,13 @@ function saveEasy(kind){
   }
 }
 function pickEasyChoice(kind, v){
-  state.easy[kind].choice = state.easy[kind].choice === v ? '' : v;
-  document.querySelectorAll('[data-easychoice="' + kind + '"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === state.easy[kind].choice)));
+  const E = state.easy[kind], old = E.choice;
+  if(!guardEasy(kind)) return;
+  E.choice = old === v ? '' : v;
+  if(E.choice) E.blanks[0] = E.choice;
+  else if(E.blanks[0] === old) E.blanks[0] = '';
   saveEasy(kind);
+  refreshEasy(kind);
 }
 function renderDebate(){
   const S = state.debate.sum, T = topicList(), P = peopleList();
@@ -1819,7 +1916,7 @@ function renderEssay(){
     <div class="cond-tags">${e.conditions.map(c => `<span>${esc(c)}</span>`).join('')}</div>
   </article>
   <div id="boneBox" class="bone">${boneHTML()}</div>
-  ${easyHTML('essay')}
+  <div id="easyEssayBox">${easyHTML('essay')}</div>
   ${isEasy() ? '<p class="small">AI 첨삭은 맞춤법 지적 없이, 잘한 점 하나와 다음에 해 볼 것 하나만 알려 줘요. (준비 중)</p>' : ''}
   ${fbViewHTML('essay')}
   <article class="editor">
@@ -1896,13 +1993,13 @@ function updateEssayLive(){
   if(sv) sv.textContent = withSp > 0 ? '자동 저장됨 ✓' : '쓰는 대로 자동 저장돼요';
 }
 function saveEssayDone(short, hand){
-  const firstCard = !state.essay.done;
+  const wasCard = cardEarned(B);
   const { withSp, noSp } = essayCounts();
   const rec = { done: true, at: isoNow(), short: !!short, chars: withSp, charsNo: noSp };
   if(hand) rec.hand = state.essay.photos.length;
   state.essay.done = rec;
   store.set(K.essDone, JSON.stringify(rec));
-  if(firstCard) pendingCard = B.id;
+  if(!wasCard && cardEarned(B)) pendingCard = B.id;
   stampBaseline = bookWeeks(B);
   go('done');
 }
@@ -1924,7 +2021,7 @@ function submitEssay(){
       <p>${!easyEssayReady() ? '② 빈칸 채우기를 모두 채워야 완성으로 세어요. 빈칸에 내 생각을 써 볼까?' : `지금 <b>${withSp}자</b> 썼어. <b>${ESSAY_NEED - withSp}자</b>만 더 쓰면 완성 기준(${ESSAY_NEED}자)을 넘어! 이유나 방법을 한 줄 더 붙여 보자.`} 종이에 썼다면 위에서 사진을 올려도 돼.</p>
       <div class="row">
         <button class="btn primary small" data-act="writeMore">한 줄 더 쓰기</button>
-        <button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>
+        ${withSp >= cardMinChars(B) ? '<button class="btn ghost small" data-act="submitAnyway">그래도 제출하기</button>' : `<span class="small">한 문장(${cardMinChars(B)}자) 이상 쓰면 제출할 수 있어요.</span>`}
       </div>
     </div>
   </div>`;
@@ -2113,11 +2210,14 @@ function renderDone(){
       ${photos.length ? `<span class="chip">📷 손글씨 사진 ${photos.length}장</span>` : ''}
       ${withSp > 0 || !photos.length ? `<span class="chip">📝 ${withSp}자 (공백 제외 ${noSp}자)</span>` : ''}
       <span class="chip">🎯 기준 ${isEasy() ? '80~150' : B.essay.length}자</span>
-      <span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>
+      ${cc === 0
+        ? `<span class="chip grey">조건 0/${B.essay.conditions.length} · 아직이에요</span>`
+        : `<span class="chip">✅ 조건 ${cc}/${B.essay.conditions.length}</span>`}
       <span class="chip">🔎 자동 점검 ${auto.pass}/${auto.items.length}</span>
       ${allDone ? '<span class="chip" style="color:var(--ok)">🏆 4단계 모두 완료</span>' : ''}
     </div>
-    ${showCard ? `<div class="card-reward">${cardHTML(B)}<p>${allCards ? '🏆 카드 12장 완성! 다 모았어!' : '🃏 새 카드를 받았어! 카드함 ' + cardsCount() + ' / ' + BOOKS.length}</p></div>` : ''}
+    ${showCard ? `<div class="card-reward">${cardHTML(B)}<p>${allCards ? '🏆 카드 12장 완성! 다 모았어!' : '🃏 새 카드를 받았어! 카드함 ' + cardsCount() + ' / ' + BOOKS.length}</p></div>`
+      : rec && !cardEarned(B) ? `<p class="small">🃏 카드는 4주 도장을 다 찍고 논술을 ${cardMinChars(B)}자 이상(또는 손글씨 사진) 쓰면 받아요.</p>` : ''}
     ${fbViewHTML('essay')}
     ${corrHTML()}
     <div class="done-actions" style="margin-top:12px">
@@ -2296,15 +2396,20 @@ let pendingImport = null, pendingPhotos = null;
 async function exportRecords(){
   const data = {};
   store.keys().forEach(k => { const v = store.get(k); if(v !== null) data[k] = v; });
+  /* 모든 책의 손글씨 사진을 책 id와 함께 담아요(게시판 71행) */
   const photos = [];
   let missing = 0;
-  for(const ph of state.essay.photos){
-    try{
-      const rec = await pdb.get(ph.id);
-      if(rec && rec.blob) photos.push({ id: ph.id, data: await blobToDataURL(rec.blob) }); else missing++;
-    }catch(e){ missing++; }
+  for(const k of Object.keys(data)){
+    const m = /^read12\.book\.([\w-]+)\.essay\.photos$/.exec(k);
+    if(!m) continue;
+    for(const ph of photoListParse(data[k])){
+      try{
+        const rec = await pdb.get(ph.id);
+        if(rec && rec.blob) photos.push({ book: m[1], id: ph.id, data: await blobToDataURL(rec.blob) }); else missing++;
+      }catch(e){ missing++; }
+    }
   }
-  const payload = { app: BACKUP_APP, version: 2, book: B.id, exportedAt: isoNow(), data, photos };
+  const payload = { app: BACKUP_APP, version: 3, book: B.id, exportedAt: isoNow(), data, photos };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const d = new Date();
   const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
@@ -2315,7 +2420,7 @@ async function exportRecords(){
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast(!Object.keys(data).length ? '아직 기록이 없지만 빈 파일을 저장했어요.'
-    : photos.length ? `기록 파일을 저장했어요. (손글씨 사진 ${photos.length}장 포함${missing ? `, ${missing}장은 못 넣음` : ''})` : '기록 파일을 저장했어요.');
+    : photos.length ? `기록 파일을 저장했어요. (모든 책 손글씨 사진 ${photos.length}장 포함${missing ? `, ${missing}장은 못 넣음` : ''})` : '기록 파일을 저장했어요.');
 }
 function readImportFile(file){
   if(!file) return;
@@ -2327,10 +2432,11 @@ function readImportFile(file){
     if(!ok){ pendingImport = null; pendingPhotos = null; toast('속닥속닥 기록 파일이 아니에요. 다른 파일을 골라 주세요.'); return; }
     pendingImport = o.data;
     pendingPhotos = Array.isArray(o.photos)
-      ? o.photos.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id) && typeof x.data === 'string' && x.data.indexOf('data:image/') === 0).slice(0, 12)
+      ? o.photos.filter(x => x && typeof x.id === 'string' && /^p[\w-]{1,40}$/.test(x.id) && typeof x.data === 'string' && x.data.indexOf('data:image/') === 0)
+          .map(x => ({ book: typeof x.book === 'string' && /^[\w-]{1,40}$/.test(x.book) ? x.book : '', id: x.id, data: x.data })).slice(0, 216)
       : [];
     const when = o.exportedAt ? fmtDate(o.exportedAt) + '에 저장한 ' : '';
-    $('importMsg').innerHTML = `<b>${esc(when)}기록 파일로 바꿀까요?</b>${pendingPhotos.length ? `<br>손글씨 사진 ${pendingPhotos.length}장도 들어 있어요.` : ''}<br>지금 이 기기에 있는 기록${state.essay.photos.length ? '과 사진' : ''}은 지워지고 파일의 기록으로 바뀌어요.`;
+    $('importMsg').innerHTML = `<b>${esc(when)}기록 파일로 바꿀까요?</b>${pendingPhotos.length ? `<br>손글씨 사진 ${pendingPhotos.length}장도 들어 있어요.` : ''}<br>글 기록은 파일의 기록으로 바뀌고, 손글씨 사진은 지금 기기 사진과 책별로 합쳐져요(기존 사진은 지우지 않아요).`;
     $('importConfirm').classList.remove('hide');
   };
   r.onerror = () => toast('파일을 읽지 못했어요.');
@@ -2340,12 +2446,17 @@ async function applyImport(){
   if(!pendingImport) return;
   const data = pendingImport, photos = pendingPhotos || [];
   pendingImport = null; pendingPhotos = null;
+  /* 기존 사진 목록을 책별로 모아 둬요. 불러오기는 사진을 지우지 않고 합쳐요(게시판 71행). */
+  const oldLists = {};
+  store.keys().forEach(k => {
+    const m = /^read12\.book\.([\w-]+)\.essay\.photos$/.exec(k);
+    if(m) oldLists[m[1]] = photoListParse(store.get(k));
+  });
   store.keys().forEach(k => store.del(k));
   Object.keys(data).forEach(k => store.set(k, data[k]));
   forgetPhotoURLs();
   const have = new Set();
   try{
-    await pdb.clear();
     for(const ph of photos){
       const blob = dataURLToBlob(ph.data);
       if(!blob) continue;
@@ -2353,6 +2464,22 @@ async function applyImport(){
       have.add(ph.id);
     }
   }catch(e){}
+  /* 책별 사진 목록 합치기: 파일 목록 + 기존 목록(같은 id는 한 번만, 책마다 최대 6장) */
+  const bookIds = new Set(Object.keys(oldLists));
+  Object.keys(data).forEach(k => {
+    const m = /^read12\.book\.([\w-]+)\.essay\.photos$/.exec(k);
+    if(m) bookIds.add(m[1]);
+  });
+  photos.forEach(ph => { if(ph.book) bookIds.add(ph.book); });
+  bookIds.forEach(id => {
+    const key = 'read12.book.' + id + '.essay.photos';
+    const merged = [], seen = new Set();
+    const push = x => { if(x && !seen.has(x.id) && merged.length < PHOTO_MAX){ seen.add(x.id); merged.push(x); } };
+    photoListParse(store.get(key)).forEach(push);
+    (oldLists[id] || []).forEach(push);
+    photos.filter(ph => ph.book === id).forEach(ph => push({ id: ph.id, at: '', w: 0, h: 0, size: 0 }));
+    if(merged.length) store.set(key, JSON.stringify(merged)); else store.del(key);
+  });
   state.pre = { q: B.pre.map(() => ''), done: null };
   state.during = { g: [false, false, false], a: ['', '', ''], done: null };
   state.debate = { mode: 'together', side: ['', '', ''], note: ['', '', ''], text: ['', '', ''], talk: [[], [], []], sum: emptySum(), done: null };
@@ -2363,11 +2490,8 @@ async function applyImport(){
   GRADE = savedGrade; BOOKS = booksOf(GRADE);
   const nb = pickBook(GRADE) || B;
   if(!setBook(nb)) loadState();
-  const before = state.essay.photos.length;
-  state.essay.photos = state.essay.photos.filter(x => have.has(x.id));
-  if(state.essay.photos.length !== before) savePhotoList();
   go('archive');
-  toast(before > state.essay.photos.length ? '기록을 불러왔어요. 사진 일부는 파일에 없어서 빠졌어요.' : '파일의 기록을 불러왔어요.');
+  toast('파일의 기록을 불러왔어요. 손글씨 사진은 기존 사진과 합쳤어요.');
 }
 
 /* ── 도서정보: 전자책 표기 (2026-12-30, 피클 조사 기준, 확인된 곳만) ── */
@@ -2486,7 +2610,9 @@ function doAct(act){
     case 'pinLock': ss.set(PIN_OPEN, ''); go('phome'); break;
     case 'essaySubmit': submitEssay(); break;
     case 'writeMore': $('essayShort').innerHTML = ''; if($('essayText')) $('essayText').focus(); break;
-    case 'submitAnyway': saveEssayDone(true); break;
+    case 'submitAnyway':
+      if(essayCounts().withSp < cardMinChars(B) && !state.essay.photos.length){ toast('한 문장 이상 써야 제출할 수 있어요.'); break; }
+      saveEssayDone(true); break;
     case 'resetShow': if($('resetConfirm')) $('resetConfirm').classList.remove('hide'); if($('btnReset')) $('btnReset').classList.add('hide'); break;
     case 'resetCancel': if($('resetConfirm')) $('resetConfirm').classList.add('hide'); if($('btnReset')) $('btnReset').classList.remove('hide'); break;
     case 'resetGo': if(($('resetWord') || {}).value === '지우기') resetAll(); break;
@@ -2495,10 +2621,11 @@ function doAct(act){
 
 /* ── 이벤트 (한 곳에서 위임) ── */
 document.addEventListener('click', e => {
-  const tg = e.target.closest('[data-go],[data-book],[data-pbook],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-sumtopic],[data-open],[data-oldbook],[data-one],[data-other],[data-grade],[data-easychoice]');
+  const tg = e.target.closest('[data-go],[data-book],[data-pbook],[data-toggle],[data-star],[data-fbclear],[data-act],[data-photo-open],[data-photo-del],[data-sumtopic],[data-open],[data-oldbook],[data-one],[data-other],[data-grade],[data-easychoice],[data-easyundo]');
   if(!tg) return;
   if(tg.dataset.grade){ setGrade(tg.dataset.grade, cur === 'cards' ? 'cards' : undefined); return; }
   if(tg.dataset.easychoice){ pickEasyChoice(tg.dataset.easychoice, tg.dataset.v); return; }
+  if(tg.dataset.easyundo){ undoEasy(tg.dataset.easyundo); return; }
   if(tg.dataset.one){ oneGo(tg.dataset.one, tg); return; }
   if(tg.dataset.other !== undefined){ pickOther(Number(tg.dataset.other)); return; }
   if(tg.dataset.open){ openBook(tg.dataset.open); return; }
@@ -2526,8 +2653,14 @@ document.addEventListener('input', e => {
   else if(t.dataset.field === 'resetword'){ const b = $('resetGoBtn'); if(b) b.disabled = t.value.trim() !== '지우기'; }
   else if(t.dataset.field === 'sumclaim'){ state.debate.sum.claim = t.value; saveSum(); syncDone('debate'); }
   else if(t.dataset.field === 'sumreason' && (i === 0 || i === 1)){ state.debate.sum.reasons[i] = t.value; saveSum(); syncDone('debate'); }
-  else if(t.dataset.field === 'easyblank' && state.easy[t.dataset.kind]){ state.easy[t.dataset.kind].blanks[i] = t.value; saveEasy(t.dataset.kind); }
-  else if(t.dataset.field === 'easyextra' && state.easy[t.dataset.kind]){ state.easy[t.dataset.kind].extra = t.value; saveEasy(t.dataset.kind); }
+  else if(t.dataset.field === 'easyblank' && state.easy[t.dataset.kind]){
+    if(!guardEasy(t.dataset.kind)){ t.value = state.easy[t.dataset.kind].blanks[i] || ''; return; }
+    state.easy[t.dataset.kind].blanks[i] = t.value; saveEasy(t.dataset.kind); showEasyUndo(t.dataset.kind);
+  }
+  else if(t.dataset.field === 'easyextra' && state.easy[t.dataset.kind]){
+    if(!guardEasy(t.dataset.kind)){ t.value = state.easy[t.dataset.kind].extra || ''; return; }
+    state.easy[t.dataset.kind].extra = t.value; saveEasy(t.dataset.kind); showEasyUndo(t.dataset.kind);
+  }
   else if(t.dataset.field === 'essay'){ state.essay.text = t.value; store.set(K.essText, t.value); updateEssayLive(); }
   else if(t.dataset.field === 'fb' && FB_NAME[t.dataset.t]){ setFbText(t.dataset.t, t.value); }
 });
